@@ -1,859 +1,879 @@
 {
-  "ott": {
-    "INDICATORS": {
-      "citizen": {
-        "name": "Appels initiés par des citoyens",
-        "note": "Demande du public pour une intervention policière mobile.",
-        "reading": "À lire comme une charge de travail venant du public, et non comme un taux de criminalité.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : appels initiés par des citoyens 156 150 (159 970 en 2024)."
-      },
-      "officer": {
-        "name": "Appels initiés par des policiers",
-        "note": "Activité proactive, générée par les policiers.",
-        "reading": "Une hausse ici reflète la charge de travail et les priorités, pas une hausse de la criminalité.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : appels initiés par des policiers 71 020 (63 270 en 2024)."
-      },
-      "overdose": {
-        "name": "Appels pour surdose",
-        "note": "Appels où une surdose était en cause. Il s'agit d'un compte de la police, pas d'un recensement de santé publique.",
-        "reading": "Baisse la plus marquée de l'ensemble des indicateurs. Ne la prenez pas pour le portrait complet des surdoses dans la ville.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : appels pour surdose 810 (1 480 en 2024)."
-      },
-      "total": {
-        "name": "Criminalité totale (sauf la circulation)",
-        "note": "Toutes les infractions au Code criminel, sauf celles liées à la circulation. Compte préliminaire du portail.",
-        "reading": "Le SPO indique +1 %. Le chiffre affiché à côté du compte est la variation calculée. Le volume est presque stable. La composition, elle, ne l'est pas.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : criminalité totale, sauf la circulation, 51 360 (50 610 en 2024). Le Rapport annuel 2025 arrondit les infractions à 51 100. Ne voyez pas là deux comptes concurrents."
-      },
-      "violent": {
-        "name": "Crimes violents",
-        "note": "Crimes contre la personne.",
-        "reading": "En légère hausse, alors que les victimes d'homicide et les fusillades ont reculé. Le total des crimes violents n'est pas la même chose que la violence armée grave.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : crimes violents 8 480 (8 260 en 2024)."
-      },
-      "property": {
-        "name": "Crimes contre les biens",
-        "note": "L'essentiel du volume de criminalité à Ottawa.",
-        "reading": "Presque inchangés au total. Les vols de 5 000 $ ou moins, qui font partie de ce groupe, ont bien augmenté.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : crimes contre les biens 35 950 (35 820 en 2024)."
-      },
-      "homicide": {
-        "name": "Victimes d'homicide",
-        "note": "Des victimes, pas des incidents. Le Rapport annuel 2025 fait état de 19 incidents, dont 15 résolus.",
-        "reading": "Parlez de victimes ou d'incidents, pas des deux dans la même phrase. Une ligne narrative de 2024 cite 21 incidents et 26 victimes.",
-        "citation": "Service de police d'Ottawa, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : 19 victimes d'homicide (26 en 2024). Rapport annuel 2025 du SPO : 19 incidents, 15 résolus."
-      },
-      "assaults": {
-        "name": "Voies de fait",
-        "note": "Plus importante catégorie de crimes violents de cet ensemble.",
-        "reading": "Le moteur du volume au sein des crimes violents. Un petit pourcentage ici représente un grand nombre.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : voies de fait 4 630 (4 480 en 2024)."
-      },
-      "theft": {
-        "name": "Vol de 5 000 $ ou moins",
-        "note": "La plus grande catégorie d'infractions de la ville.",
-        "reading": "C'est pourquoi la criminalité totale peut rester stable pendant que les fusillades reculent. Les crimes de volume et la violence grave suivent des voies différentes.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : vol de 5 000 $ ou moins 21 050 (20 000 en 2024)."
-      },
-      "shootings": {
-        "name": "Fusillades",
-        "note": "Incidents de décharge d'arme à feu, dans la paire d'indicateurs.",
-        "reading": "Utilisez 38 contre 52 quand vous présentez une paire. Une ligne narrative de 2024 cite 53 fusillades, contre 73 en 2023. Nommez la série.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : fusillades 38 (52 en 2024)."
-      },
-      "sexual": {
-        "name": "Infractions sexuelles",
-        "note": "Infractions sexuelles signalées.",
-        "reading": "Une baisse des infractions signalées n'est pas, en soi, une baisse des cas réels.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : infractions sexuelles 850 (918 en 2024)."
-      },
-      "bne": {
-        "name": "Introduction par effraction",
-        "note": "Résidences et commerces combinés dans cet indicateur.",
-        "reading": "En baisse d'environ un dixième. L'une des améliorations les plus nettes du côté des biens, à côté de la hausse des vols qualifiés.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : introduction par effraction 2 350 (2 600 en 2024)."
-      },
-      "guns": {
-        "name": "Armes à feu criminelles saisies",
-        "note": "Armes à feu saisies en tant qu'armes utilisées à des fins criminelles.",
-        "reading": "Moins de saisies d'armes criminelles, et moins de fusillades. Les saisies dépendent aussi de l'application de la loi, et pas seulement du nombre d'armes en circulation.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : armes à feu criminelles saisies 77 (104 en 2024)."
-      },
-      "robbery": {
-        "name": "Vols qualifiés",
-        "note": "L'une des rares catégories à avoir fortement augmenté.",
-        "reading": "C'est la catégorie à placer à côté de la baisse des fusillades. Le portrait de la violence ne va pas dans une seule direction.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : vols qualifiés 561 (488 en 2024)."
-      },
-      "mvt": {
-        "name": "Vol de véhicules à moteur",
-        "note": "La baisse se poursuit depuis le sommet des vols d'autos. Le service avait déjà signalé une baisse de 21 % en 2024.",
-        "reading": "Le chiffre de 21 % est la baisse de l'année précédente, pas celle de cette année. La paire de cette année est 1 440 contre 1 670.",
-        "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : vol de véhicules à moteur 1 440 (1 670 en 2024)."
-      }
-    },
-    "PARA": {
-      "targets": {
-        "life": {
-          "label": "Menace pour la vie",
-          "window": "en moins de 8 minutes",
-          "note": "Cible atteinte en 2024. Elle était de 68 % en 2023."
-        },
-        "urgent": {
-          "label": "Urgent",
-          "window": "en moins de 10 minutes",
-          "note": "Cible atteinte en 2024. Elle était de 68,8 % en 2023."
-        },
-        "arrest": {
-          "label": "Arrêt cardiaque soudain",
-          "window": "en moins de 6 minutes",
-          "note": "70,2 % des occasions en 2024. Le service y voit une amélioration."
-        }
-      }
-    },
-    "COVERAGE": [
-      {
-        "service": "Police",
-        "year": "2025 préliminaire + 2026 à ce jour (en direct)",
-        "what": "Indicateurs du portail, Rapport annuel 2025 et flux quotidien de la carte de la criminalité"
-      },
-      {
-        "service": "Incendies",
-        "year": "2025 (publié en mai 2026), ventilation de 2024",
-        "what": "Rapports annuels du Service des incendies d'Ottawa"
-      },
-      {
-        "service": "Paramédics",
-        "year": "2025 (publié en juin 2026)",
-        "what": "Rapport annuel 2025, salle de presse de la Ville, rapports annuels antérieurs pour les tendances"
-      },
-      {
-        "service": "9-1-1",
-        "year": "2025 (publié en juin 2026)",
-        "what": "Rapport annuel du 9-1-1 présenté au Comité des services de protection et de préparation aux situations d'urgence"
-      },
-      {
-        "service": "Règlements municipaux",
-        "year": "2025 (publié en avril 2026)",
-        "what": "Rapport annuel des Services des règlements municipaux"
-      },
-      {
-        "service": "Statistique Canada",
-        "year": "2025 (publié le 22 juillet 2026)",
-        "what": "Indice de gravité de la criminalité, RMR d'Ottawa, partie ontarienne"
-      },
-      {
-        "service": "Flux en direct",
-        "year": "Vérifiés toutes les heures",
-        "what": "Alertes météo, temps d'attente à la frontière, circulation de la Ville, Centre pour la cybersécurité, CISA KEV"
-      }
-    ],
-    "SITREP": "Portrait de la sécurité publique à Ottawa, 20 novembre 2026. Il s'agit d'une synthèse publiée, pas d'un flux de répartition en direct. Police, chiffres préliminaires de 2025 : la criminalité totale, sauf la circulation, est de 51 360, soit +1 % selon le SPO par rapport à 50 610 en 2024. Les fusillades sont passées de 52 à 38. Les victimes d'homicide sont passées de 26 à 19. Les vols qualifiés ont grimpé de 488 à 561. Les vols de 5 000 $ ou moins ont grimpé à 21 050. Le Rapport annuel 2025 arrondit les infractions à 51 100 et cite environ 381 000 appels et signalements en ligne. Ces chiffres viennent d'une autre publication et ne doivent pas être opposés au total du portail. Incendies, 2024 : 34 372 incidents, dont 1 408 incendies, 8 307 interventions médicales et 11 827 fausses alarmes. Les appels reçus (114 851), les incidents (34 372) et les interventions des véhicules (85 511) ne sont pas interchangeables. Paramédics : 121 461 appels en 2024, contre 127 107 en 2023. Le niveau zéro, soit les minutes sans ambulance disponible, était de 73 060 en 2022, de 11 372 en 2024 et de 866 en 2025. Les cibles de temps d'intervention ont été atteintes en 2024 pour la première fois depuis 2020. Statistique Canada place l'indice de gravité de la criminalité (IGC) de la RMR d'Ottawa à 53,8 en 2024, sous celui du Canada, à 77,9. Le SPO publie son propre indice, à 55. Ne faites pas la moyenne de ces séries. Les chiffres de 2025 de la police sont préliminaires et peuvent être révisés.",
-    "BEATS": [
-      {
-        "title": "Le volume policier est presque stable. La composition, non.",
-        "text": "La criminalité totale, sauf la circulation, est de 51 360, soit +1 % selon le SPO par rapport à 50 610. Les fusillades ont reculé à 38. Les vols qualifiés ont grimpé à 561. Les vols de 5 000 $ ou moins ont grimpé à 21 050."
-      },
-      {
-        "title": "La demande en incendies a augmenté, et la plupart n'ont rien d'un incendie.",
-        "text": "34 372 incidents en 2024, contre 28 663 en 2022. Les incendies réels étaient au nombre de 1 408. Les fausses alarmes, de 11 827. Les interventions médicales, de 8 307, en hausse de 18 % selon les rapports."
-      },
-      {
-        "title": "La disponibilité des paramédics est le vrai changement opérationnel.",
-        "text": "Le niveau zéro, soit les minutes sans ambulance disponible, est passé de 73 060 en 2022 à 866 en 2025. Les cibles d'intervention ont été atteintes en 2024 pour la première fois depuis 2020."
-      }
-    ],
-    "CAVEATS": [
-      {
-        "title": "N'opposez pas 51 360 à 51 100",
-        "text": "51 360 est le total préliminaire du portail, soit la criminalité sauf la circulation. 51 100 est le chiffre arrondi des infractions du rapport annuel. Même année, deux publications, deux règles d'arrondi."
-      },
-      {
-        "title": "Ne classez pas les trois services sur un même axe",
-        "text": "Une infraction policière, un incident d'incendie et un appel paramédic sont des unités différentes. La direction au sein de chaque service est comparable. Une course entre eux ne l'est pas."
-      },
-      {
-        "title": "Ne prenez pas un point sur la carte pour une adresse",
-        "text": "Le SPO masque la géolocalisation pour qu'un point ne puisse pas être relié à une victime. Servez-vous des quartiers et de l'Ottawa Neighbourhood Study pour repérer des tendances, pas pour viser une maison ou une rue."
-      },
-      {
-        "title": "Ne qualifiez pas les chiffres policiers de 2025 de définitifs",
-        "text": "Ils sont préliminaires. Les signalements tardifs révisent les comptes. Dites « préliminaire » chaque fois que vous parlez de 2025."
-      },
-      {
-        "title": "Ne présentez pas la baisse des surdoses comme un résultat de santé",
-        "text": "810 est un nombre d'appels à la police, en baisse par rapport à 1 480. Il se lit à côté de l'unité paramédic du ByWard Market et de l'Équipe d'intervention en matière de bien-être mental, pas à leur place."
-      },
-      {
-        "title": "N'additionnez pas les trois grands chiffres des incendies",
-        "text": "114 851 appels de communications, 34 372 incidents et 85 511 interventions de véhicules répondent à trois questions différentes. Un seul incident peut mobiliser plusieurs camions."
-      }
-    ],
-    "FINDINGS": [
-      {
-        "kicker": "Constat 01 · Police",
-        "title": "La violence grave a reculé. La criminalité de tous les jours, non.",
-        "text": "Victimes d'homicide : 19. Fusillades : 38. Armes à feu criminelles saisies : 77. Les vols de 5 000 $ ou moins sont à 21 050 et les vols qualifiés, à 561. Cette composition est la synthèse, pas le titre de +1 %."
-      },
-      {
-        "kicker": "Constat 02 · Incendies",
-        "title": "Le service des incendies répond surtout à des alarmes et à des urgences médicales.",
-        "text": "Les incendies réels représentent 4,1 % des 34 372 incidents. Les fausses alarmes et les interventions médicales, ensemble, dépassent la moitié. Le volume d'appels peut augmenter sans qu'il y ait plus d'incendies."
-      },
-      {
-        "kicker": "Constat 03 · Paramédics",
-        "title": "La disponibilité, et pas seulement la rapidité, est la percée.",
-        "text": "Niveau zéro : 24 310 minutes en 2021, 73 060 en 2022, 52 995 en 2023, 11 372 en 2024, 866 en 2025. Un système qui a presque toujours une équipe disponible est un autre système."
-      },
-      {
-        "kicker": "Constat 04 · Surdoses",
-        "title": "La baisse des appels à la police doit se lire avec le contexte paramédic.",
-        "text": "Les appels pour surdose ont reculé à 810. L'Équipe d'intervention en matière de bien-être mental et l'unité du ByWard Market, lancée en juillet 2024, font partie du même portrait du centre-ville."
-      },
-      {
-        "kicker": "Constat 05 · Lieux",
-        "title": "Les totaux de la ville masquent les différences entre quartiers.",
-        "text": "L'Ottawa Neighbourhood Study établit des portraits de sécurité à partir des données policières, par quartier, par type d'infraction et selon le jour ou la nuit. Ce volet n'invente pas de classement que les sources ne publient pas."
-      },
-      {
-        "kicker": "Constat 06 · Contexte",
-        "title": "Ottawa se situe sous l'indice de gravité national.",
-        "text": "Statistique Canada : IGC d'Ottawa de 53,8 en 2024, taux de criminalité de 4 298 pour 100 000 habitants. Canada : 77,9 et 5 672. Le SPO publie son propre IGC, à 55. Ne faites pas la moyenne des deux séries."
-      }
-    ],
-    "WATCH": [
-      {
-        "tag": "À surveiller",
-        "title": "Vols qualifiés en hausse, à 561",
-        "text": "Contre 488 en 2024, alors que les fusillades et les introductions par effraction ont reculé. Les voies de fait ont aussi augmenté, à 4 630.",
-        "figure": "561"
-      },
-      {
-        "tag": "Pression",
-        "title": "Interventions médicales des incendies : 8 307",
-        "text": "En hausse de 18 % selon les rapports, avec l'intervention à paliers. Seulement 4,1 % des incidents d'incendie étaient de vrais incendies.",
-        "figure": "8 307"
-      },
-      {
-        "tag": "En amélioration",
-        "title": "Le niveau zéro a presque disparu",
-        "text": "866 minutes pour toute l'année 2025, contre 11 372 en 2024 et 73 060 en 2022. Le MPDS a été lancé en avril 2024.",
-        "figure": "866"
-      },
-      {
-        "tag": "En amélioration",
-        "title": "Fusillades et vols d'autos en baisse",
-        "text": "Fusillades : 38 contre 52. Vol de véhicules à moteur : 1 440 contre 1 670. Introduction par effraction : 2 350 contre 2 600.",
-        "figure": "38"
-      }
-    ],
-    "SOURCES": [
-      {
-        "title": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire",
-        "desc": "Source principale. Carte de la criminalité mise à jour chaque jour, fusillades et décharges d'armes à feu, appels pour surdose, appels de service, crimes par quartier, crimes haineux, vols d'autos, vols de vélos et homicides. Les emplacements sont masqués.",
-        "meta": [
-          "Principale",
-          "Carte quotidienne de la criminalité",
-          "Téléchargements"
-        ],
-        "btn": "Ouvrir le portail",
-        "kw": "police criminalité carte fusillades surdose appels quartier haine vol auto vélo homicide"
-      },
-      {
-        "title": "SPO, à propos du Portail de données sur la sécurité communautaire",
-        "desc": "Explication officielle : ce qui est publié, comment fonctionne la reddition de comptes, et des liens vers les plans stratégiques, les rapports annuels, les sondages et les vérifications. Le Rapport annuel 2025 note plus de 12 000 visites mensuelles du portail et plus d'un million d'enregistrements.",
-        "meta": [
-          "Page officielle",
-          "Rapports annuels"
-        ],
-        "btn": "Ouvrir la page du SPO",
-        "kw": "police portail rapport annuel transparence sondage vérification"
-      },
-      {
-        "title": "Open Ottawa",
-        "desc": "Données ouvertes municipales. Les ensembles de sécurité publique comprennent le volume total d'incidents d'incendie et les collisions routières, ainsi que les demandes au 311. Les dossiers détaillés d'incidents d'incendie et paramédics ne sont pas publiés ici. Ils se trouvent dans les rapports annuels.",
-        "meta": [
-          "Ville d'Ottawa",
-          "Téléchargements"
-        ],
-        "btn": "Ouvrir Open Ottawa",
-        "kw": "données ouvertes incendie volume incidents paramédic circulation collisions 311 ville"
-      },
-      {
-        "title": "Ottawa Neighbourhood Study, Sécurité et criminalité",
-        "desc": "Tendances par quartier tirées des données du Service de police d'Ottawa : composition des infractions, évolution dans le temps, jour ou nuit. C'est la bonne échelle quand le total de la ville ne l'est pas.",
-        "meta": [
-          "Quartier",
-          "Tendances"
-        ],
-        "btn": "Ouvrir l'étude",
-        "kw": "quartier sécurité criminalité lieu jour nuit tendances étude"
-      },
-      {
-        "title": "Données racontées de l'Ottawa Neighbourhood Study",
-        "desc": "Explications narratives qui mettent les données de quartier en contexte. Lisez-en une avant de citer une tendance locale dans un travail de cours ou un projet de portfolio.",
-        "meta": [
-          "Explications"
-        ],
-        "btn": "Ouvrir les histoires de données",
-        "kw": "quartier histoires explication contexte"
-      },
-      {
-        "title": "Ville d'Ottawa, rapports du Conseil et des comités",
-        "desc": "L'endroit où sont reçus les rapports annuels des incendies et des paramédics. Cherchez dans les documents du Comité des services de protection et de préparation aux situations d'urgence les volumes d'appels, les temps d'intervention et les données sur les incidents.",
-        "meta": [
-          "Rapports annuels",
-          "Incendies",
-          "Paramédics"
-        ],
-        "btn": "Ouvrir ottawa.ca",
-        "kw": "incendie paramédic rapport annuel conseil comité temps d'intervention volume appels règlements municipaux"
-      }
-    ],
-    "Y2025": {
-      "fire": {
-        "src": "Rapport annuel 2025 du Service des incendies d'Ottawa (Comité des services de protection et de préparation aux situations d'urgence, 28 mai 2026), selon CTV News Ottawa et la Ville d'Ottawa"
-      },
-      "para": {
-        "src": "Rapport annuel 2025 du Service paramédic d'Ottawa (Comité des services de protection et de préparation aux situations d'urgence, 15 juin 2026), selon CBC News et la Ville d'Ottawa"
-      },
-      "e911": {
-        "src": "Rapport annuel 2025 du 9-1-1 d'Ottawa (Comité des services de protection et de préparation aux situations d'urgence, 15 juin 2026), selon CTV News Ottawa"
-      },
-      "bylaw": {
-        "src": "Rapport annuel 2025 des Services des règlements municipaux (Comité des services de protection et de préparation aux situations d'urgence, 16 avril 2026), selon la Ville d'Ottawa et CTV News Ottawa"
-      },
-      "statcan": {
-        "src": "Statistique Canada, Le Quotidien, 22 juillet 2026, tableau 4 (Ottawa = partie ontarienne de la RMR d'Ottawa-Gatineau)",
-        "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/260722/t004a-fra.htm"
-      },
-      "offload": {
-        "src": "Rapports annuels du Service paramédic d'Ottawa de 2019 à 2023, selon CBC News et CTV News Ottawa. Cible : 30 minutes au 90e centile."
-      }
-    }
+ "ott": {
+  "INDICATORS": {
+   "citizen": {
+    "name": "Appels initiés par des citoyens",
+    "note": "Demande du public pour une intervention policière mobile.",
+    "reading": "À lire comme une charge de travail venant du public, et non comme un taux de criminalité.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : appels initiés par des citoyens 156 150 (159 970 en 2024)."
+   },
+   "officer": {
+    "name": "Appels initiés par des policiers",
+    "note": "Activité proactive, générée par les policiers.",
+    "reading": "Une hausse ici reflète la charge de travail et les priorités, pas une hausse de la criminalité.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : appels initiés par des policiers 71 020 (63 270 en 2024)."
+   },
+   "overdose": {
+    "name": "Appels pour surdose",
+    "note": "Appels où une surdose était en cause. Il s'agit d'un compte de la police, pas d'un recensement de santé publique.",
+    "reading": "Baisse la plus marquée de l'ensemble des indicateurs. Ne la prenez pas pour le portrait complet des surdoses dans la ville.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : appels pour surdose 810 (1 480 en 2024)."
+   },
+   "total": {
+    "name": "Criminalité totale (sauf la circulation)",
+    "note": "Toutes les infractions au Code criminel, sauf celles liées à la circulation. Compte préliminaire du portail.",
+    "reading": "Le SPO indique +1 %. Le chiffre affiché à côté du compte est la variation calculée. Le volume est presque stable. La composition, elle, ne l'est pas.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : criminalité totale, sauf la circulation, 51 360 (50 610 en 2024). Le Rapport annuel 2025 arrondit les infractions à 51 100. Ne voyez pas là deux comptes concurrents."
+   },
+   "violent": {
+    "name": "Crimes violents",
+    "note": "Crimes contre la personne.",
+    "reading": "En légère hausse, alors que les victimes d'homicide et les fusillades ont reculé. Le total des crimes violents n'est pas la même chose que la violence armée grave.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : crimes violents 8 480 (8 260 en 2024)."
+   },
+   "property": {
+    "name": "Crimes contre les biens",
+    "note": "L'essentiel du volume de criminalité à Ottawa.",
+    "reading": "Presque inchangés au total. Les vols de 5 000 $ ou moins, qui font partie de ce groupe, ont bien augmenté.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : crimes contre les biens 35 950 (35 820 en 2024)."
+   },
+   "homicide": {
+    "name": "Victimes d'homicide",
+    "note": "Des victimes, pas des incidents. Le Rapport annuel 2025 fait état de 19 incidents, dont 15 résolus.",
+    "reading": "Parlez de victimes ou d'incidents, pas des deux dans la même phrase. Une ligne narrative de 2024 cite 21 incidents et 26 victimes.",
+    "citation": "Service de police d'Ottawa, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : 19 victimes d'homicide (26 en 2024). Rapport annuel 2025 du SPO : 19 incidents, 15 résolus."
+   },
+   "assaults": {
+    "name": "Voies de fait",
+    "note": "Plus importante catégorie de crimes violents de cet ensemble.",
+    "reading": "Le moteur du volume au sein des crimes violents. Un petit pourcentage ici représente un grand nombre.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : voies de fait 4 630 (4 480 en 2024)."
+   },
+   "theft": {
+    "name": "Vol de 5 000 $ ou moins",
+    "note": "La plus grande catégorie d'infractions de la ville.",
+    "reading": "C'est pourquoi la criminalité totale peut rester stable pendant que les fusillades reculent. Les crimes de volume et la violence grave suivent des voies différentes.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : vol de 5 000 $ ou moins 21 050 (20 000 en 2024)."
+   },
+   "shootings": {
+    "name": "Fusillades",
+    "note": "Incidents de décharge d'arme à feu, dans la paire d'indicateurs.",
+    "reading": "Utilisez 38 contre 52 quand vous présentez une paire. Une ligne narrative de 2024 cite 53 fusillades, contre 73 en 2023. Nommez la série.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : fusillades 38 (52 en 2024)."
+   },
+   "sexual": {
+    "name": "Infractions sexuelles",
+    "note": "Infractions sexuelles signalées.",
+    "reading": "Une baisse des infractions signalées n'est pas, en soi, une baisse des cas réels.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : infractions sexuelles 850 (918 en 2024)."
+   },
+   "bne": {
+    "name": "Introduction par effraction",
+    "note": "Résidences et commerces combinés dans cet indicateur.",
+    "reading": "En baisse d'environ un dixième. L'une des améliorations les plus nettes du côté des biens, à côté de la hausse des vols qualifiés.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : introduction par effraction 2 350 (2 600 en 2024)."
+   },
+   "guns": {
+    "name": "Armes à feu criminelles saisies",
+    "note": "Armes à feu saisies en tant qu'armes utilisées à des fins criminelles.",
+    "reading": "Moins de saisies d'armes criminelles, et moins de fusillades. Les saisies dépendent aussi de l'application de la loi, et pas seulement du nombre d'armes en circulation.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : armes à feu criminelles saisies 77 (104 en 2024)."
+   },
+   "robbery": {
+    "name": "Vols qualifiés",
+    "note": "L'une des rares catégories à avoir fortement augmenté.",
+    "reading": "C'est la catégorie à placer à côté de la baisse des fusillades. Le portrait de la violence ne va pas dans une seule direction.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : vols qualifiés 561 (488 en 2024)."
+   },
+   "mvt": {
+    "name": "Vol de véhicules à moteur",
+    "note": "La baisse se poursuit depuis le sommet des vols d'autos. Le service avait déjà signalé une baisse de 21 % en 2024.",
+    "reading": "Le chiffre de 21 % est la baisse de l'année précédente, pas celle de cette année. La paire de cette année est 1 440 contre 1 670.",
+    "citation": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire, indicateurs de sécurité sélectionnés, chiffres préliminaires de 2025 : vol de véhicules à moteur 1 440 (1 670 en 2024)."
+   }
   },
-  "soc": {
-    "modules": {
-      "1": {
-        "title": "Labo de détection du SOC",
-        "desc": "Créer des règles de détection et associer les activités suspectes à MITRE ATT&CK.",
-        "cat": "SOC et équipe bleue",
-        "steps": [
-          "Installer un environnement de labo isolé (machines virtuelles seulement, aucun système de production)",
-          "Choisir les sources de journaux : journaux d'événements Windows et Sysmon sur un hôte de test",
-          "Écrire une première règle de détection et la tester contre une activité suspecte simulée",
-          "Associer la règle à une tactique et à un ID de technique MITRE ATT&CK",
-          "Ajouter au moins 5 règles couvrant différentes tactiques ATT&CK",
-          "Ajuster les règles : noter les faux positifs et comment vous les avez réduits",
-          "Rédiger le compte rendu du labo : problème, outils, constats, difficultés, leçons apprises",
-          "Tester chaque règle contre son événement de journal type et confirmer qu'elle se déclenche (et qu'elle ne se déclenche pas sur l'événement témoin bénin)",
-          "Ajuster chaque règle : consigner les faux positifs rencontrés et l'exclusion ajoutée",
-          "Exporter l'ensemble de règles et le compte rendu : c'est la base de détection sur laquelle reposent les projets 2 à 4"
-        ]
-      },
-      "2": {
-        "title": "Investigation de journaux dans le SIEM",
-        "desc": "Analyser les journaux Windows, Linux et du pare-feu pour repérer des schémas suspects.",
-        "cat": "SOC et équipe bleue",
-        "steps": [
-          "Verser des exemples de journaux Windows, Linux et du pare-feu dans votre SIEM",
-          "Créer des recherches pour les échecs d'ouverture de session, les changements de privilèges et les heures inhabituelles",
-          "Choisir un schéma suspect et l'investiguer de bout en bout",
-          "Rédiger le compte rendu de l'investigation : ce que vous avez trouvé et comment vous l'avez prouvé",
-          "Normaliser l'heure des trois sources (UTC) et bâtir une seule chronologie d'investigation pivotée sur l'adresse IP source",
-          "Exécuter chaque schéma d'investigation et sauvegarder son jeu de résultats avec la liste des IOC (adresses IP, comptes, hôtes, ports)",
-          "Corréler entre les sources : prouver ou écarter chaque schéma avec une deuxième source avant de parler d'incident",
-          "Consigner les faux positifs de chaque requête et le filtre ou la base de référence ajoutés"
-        ]
-      },
-      "3": {
-        "title": "Labo de détection de rançongiciels",
-        "desc": "Explorer les règles YARA et l'activité suspecte sur les fichiers.",
-        "cat": "SOC et équipe bleue",
-        "steps": [
-          "Installer une machine virtuelle isolée pour les essais d'activité sur les fichiers",
-          "Écrire une première règle YARA et la tester sur des fichiers d'exemple inoffensifs",
-          "Simuler une activité suspecte sur les fichiers (renommages en masse, changements d'entropie)",
-          "Documenter les comportements que vos règles détectent et ceux qu'elles manquent",
-          "Tester chaque règle YARA contre l'ensemble d'échantillons du labo (note de rançon, échantillon compressé, fichiers témoins sains) et consigner les détections et les ratés",
-          "Placer des fichiers pièges dans Documents, Bureau et la racine du partage, et confirmer qu'une détection de fichier piège se déclenche avant le seuil de volume",
-          "Exécuter le chiffrement simulé dans la machine virtuelle à instantané et chronométrer chaque détection : fichier piège, anti-récupération, renommage en masse, côté partage",
-          "Ajuster l'ensemble de règles : consigner les faux positifs (clients de synchronisation, compresseurs, documents de formation) et les exclusions ajoutées par signataire, hachage ou nombre de dossiers"
-        ]
-      },
-      "4": {
-        "title": "Labo de chasse aux menaces",
-        "desc": "Examiner la télémétrie des postes et les comportements inhabituels.",
-        "cat": "SOC et équipe bleue",
-        "steps": [
-          "Formuler une hypothèse de chasse avant de toucher aux données",
-          "Recueillir la télémétrie des postes depuis un hôte de labo",
-          "Chercher le comportement inhabituel que prédit votre hypothèse",
-          "Rédiger le compte rendu de la chasse : hypothèse, requêtes, constats, pistes sans issue",
-          "Formuler chaque chasse comme une hypothèse réfutable avant de l'exécuter, et consigner le verdict de chaque chasse : confirmée, expliquée comme bénigne ou non concluante",
-          "Établir une base de référence avant de chasser : 30 jours de paires parent-enfant, prévalence des exécutables, consommateurs WMI et destinations réseau par hôte",
-          "Pivoter chaque détection confirmée vers l'autre télémétrie (arbre des processus, réseau, fichiers, registre) et prolonger la chronologie de l'incident des projets 2 et 3",
-          "Intégrer les chasses éprouvées à l'ensemble de règles du projet 1 (téléchargement par LOLBIN, consommateur WMI, thread distant sans support) et transmettre tous les nouveaux IOC au projet 5"
-        ]
-      },
-      "5": {
-        "title": "Tableau de bord du renseignement sur les menaces",
-        "desc": "Enrichir les adresses IP, les domaines et les hachages de fichiers suspects.",
-        "cat": "Renseignement sur les menaces et criminalistique",
-        "steps": [
-          "Choisir les sources d'enrichissement pour les adresses IP, les domaines et les hachages",
-          "Concevoir la disposition du tableau de bord : indicateur en entrée, verdict et contexte en sortie",
-          "Tester avec des indicateurs connus comme malveillants et comme sains",
-          "Documenter des exemples de recherches et ce que l'enrichissement a changé",
-          "Dresser la liste des indicateurs des projets 1 à 4 (IP de l'attaquant, IP et URL de commande et contrôle, domaine de tunnellisation, hachages de fichiers, URL et portefeuille de la note de rançon) et normaliser les formats : désarmés pour le partage, hachages complets consignés",
-          "Enrichir chaque indicateur dans au moins deux sources indépendantes et consigner les champs, pas seulement la note : première et dernière observation, ASN et propriétaire, DNS passif, détections, échantillons liés",
-          "Donner à chaque indicateur un verdict écrit (malveillant, associé à un maliciel, à l'appui de l'attribution, expliqué comme bénin) avec ses preuves et son niveau de confiance, y compris la recherche sur le témoin bénin",
-          "Réinjecter les verdicts : blocages au pare-feu, hachages et imphash dans la liste de chasse, chasse non concluante du projet 4 fermée, échantillons conservés mis en file pour le projet 6"
-        ]
-      },
-      "6": {
-        "title": "Bac à sable d'analyse de maliciels",
-        "desc": "Étudier le comportement de fichiers suspects dans un environnement isolé.",
-        "cat": "Renseignement sur les menaces et criminalistique",
-        "steps": [
-          "Construire une machine virtuelle d'analyse entièrement isolée (réseau hôte seulement, instantanés)",
-          "Mettre en place la surveillance du comportement : processus, fichiers, registre, réseau",
-          "Analyser un échantillon d'exercice sûr et consigner son comportement",
-          "Rédiger le rapport de comportement : IOC, persistance, appels réseau",
-          "Vérifier l'isolement avant toute détonation : réseau hôte seulement, aucun dossier ni presse-papiers partagé, Internet simulé seulement (FakeNet/INetSim), et hachage de l'instantané propre vérifié",
-          "Faire d'abord un triage statique de chaque échantillon (hachages, chaînes, importations, capa) et consigner les prédictions de comportement avant d'exécuter quoi que ce soit",
-          "Faire détoner chaque échantillon sous toute la pile de surveillance (Sysmon, Procmon, Regshot avant et après, Wireshark) sur le profil durci et vieilli, et exporter la chronologie du comportement de chaque exécution",
-          "Extraire les IOC et les comportements ATT&CK de chaque exécution, les comparer à la télémétrie et aux fiches de renseignement des projets 1 à 5, et revenir à l'instantané propre après chaque échantillon"
-        ]
-      },
-      "7": {
-        "title": "Trousse de criminalistique numérique",
-        "desc": "Recueillir des artefacts forensiques et reconstituer des chronologies d'incident.",
-        "cat": "Renseignement sur les menaces et criminalistique",
-        "steps": [
-          "Assembler votre trousse : imagerie, analyseurs d'artefacts, outils de chronologie",
-          "S'exercer à la collecte d'artefacts sur une image disque de labo",
-          "Reconstituer la chronologie d'un incident à partir des artefacts",
-          "Rédiger la chronologie et expliquer comment chaque artefact l'appuie",
-          "Collecter selon l'ordre de volatilité : image mémoire avant image disque, toutes deux vérifiées par SHA-256, avec une chaîne de possession écrite pour chaque artefact",
-          "Analyser l'ensemble d'artefacts de base : $MFT et journal USN, Prefetch, Amcache et Shimcache, ruches du registre et dépôt WMI, journaux d'événements, historique du navigateur et traces de livraison des courriels",
-          "Bâtir la chronologie complète (Plaso/log2timeline) en UTC, mesurer et consigner le décalage d'horloge de chaque hôte, et étiqueter chaque événement avec son artefact source",
-          "Valider la chronologie contre les dossiers des projets 2, 4 et 6, combler ou borner honnêtement chaque lacune (y compris la lacune dans les journaux Linux), et certifier les listes d'éradication et de rétablissement à partir des artefacts"
-        ]
-      },
-      "8": {
-        "title": "Tableau de bord de sécurité infonuagique",
-        "desc": "Repérer les erreurs de configuration et les risques de sécurité infonuagiques.",
-        "cat": "Ingénierie de la sécurité",
-        "steps": [
-          "Choisir un compte infonuagique ou un locataire de labo que vous êtes autorisé à évaluer",
-          "Dresser la liste des erreurs de configuration à vérifier",
-          "Concevoir le tableau de bord : constats regroupés par risque",
-          "Documenter les principaux risques et la correction de chacun",
-          "Lancer le balayage automatisé (Prowler / ScoutSuite) pour la couverture, puis vérifier à la main chaque constat critique et élevé avec des preuves de configuration obtenues en ligne de commande avant de le consigner",
-          "Prouver l'exposition en toute sécurité quand la vérification le permet : tests d'accès anonyme au stockage et examen des journaux de flux pour l'exposition réseau, depuis une position d'évaluation autorisée seulement",
-          "Consigner pour chaque vérification la configuration erronée, le risque qu'elle crée, la correction et les exceptions légitimes, associés à ATT&CK",
-          "Corriger dans le locataire de labo, relancer le balayage pour fermer chaque constat, et ajouter des règles Config pour que les mêmes erreurs de configuration déclenchent une alarme en cas de dérive plutôt que d'attendre la prochaine évaluation"
-        ]
-      },
-      "9": {
-        "title": "Labo de sécurité d'Active Directory",
-        "desc": "S'exercer à la protection des identités, aux contrôles d'accès et au durcissement des systèmes.",
-        "cat": "Ingénierie de la sécurité",
-        "steps": [
-          "Construire un petit domaine de labo : un contrôleur de domaine, un poste de travail, des comptes de test",
-          "Auditer la politique de mots de passe, les groupes privilégiés et les comptes périmés",
-          "Appliquer les changements de durcissement un à la fois et retester",
-          "Documenter l'avant et l'après : ce qui a changé et pourquoi c'est important",
-          "Recueillir la base de référence du domaine avec BloodHound/SharpHound et PingCastle, plus des exportations Get-AD* (groupes, SPN, ACL, délégation, politiques de mots de passe), et consigner l'état initial de chaque vérification",
-          "Vérifier chaque chemin critique en toute sécurité dans le domaine de labo seulement : demander un ticket SPN, tester le chemin d'ACL du centre d'assistance avec un compte jetable et lancer une capture Responder limitée dans le temps pour prouver l'exposition LLMNR",
-          "Corriger un changement à la fois (appartenance aux groupes, migration SPN/gMSA, retrait d'ACL, délégation, GPO de durcissement) et retester le service touché après chaque changement",
-          "Recueillir de nouveau et consigner l'état final : aucun SPN sur des comptes non gMSA, aucune délégation sans contrainte, aucun droit hors niveau 0 sur des objets de niveau 0, et la vérification témoin toujours réussie"
-        ]
-      },
-      "10": {
-        "title": "Évaluation de la sécurité de Kubernetes",
-        "desc": "Examiner les configurations de grappe, les permissions et le RBAC.",
-        "cat": "Ingénierie de la sécurité",
-        "steps": [
-          "Monter une grappe locale jetable à évaluer",
-          "Examiner le RBAC : qui peut faire quoi, et signaler les rôles trop privilégiés",
-          "Vérifier les configurations des charges de travail : pods privilégiés, secrets, politiques réseau",
-          "Rédiger l'évaluation : constats classés par risque, avec les corrections",
-          "Recueillir l'état initial : sortie de kube-bench, exportations RBAC complètes (clusterrolebindings, rolebindings, examens can-i par identité), liste des NetworkPolicy et manifestes des charges de travail de chaque espace de noms",
-          "Prouver les chemins critiques en toute sécurité dans la grappe jetable seulement : lire un Secret d'un espace de noms avec le jeton du compte de service par défaut depuis un pod, tester l'accessibilité entre pods que permettent les NetworkPolicy manquantes, et soumettre une spécification de pod privilégié que Pod Security devrait refuser",
-          "Corriger un changement à la fois (liens cluster-admin, comptes de service par charge de travail, spécification du pod collecteur, rotation des secrets et chiffrement d'etcd, politiques réseau, options du plan de contrôle, modèle de pod durci) et retester la charge de travail touchée après chaque changement",
-          "Relancer kube-bench et l'exportation RBAC et consigner l'état final : aucun cluster-admin permanent hors du groupe d'administration désigné, Pod Security restreint appliqué, réseau en refus par défaut dans chaque espace de noms, événements d'audit de l'API acheminés vers le SIEM, et l'espace de noms témoin toujours conforme"
-        ]
-      },
-      "11": {
-        "title": "Labo de gestion des vulnérabilités",
-        "desc": "Balayer des systèmes autorisés, prioriser les constats et produire des rapports.",
-        "cat": "Ingénierie de la sécurité",
-        "steps": [
-          "Définir la portée : seulement les systèmes que vous possédez ou que vous êtes autorisé à balayer",
-          "Lancer un premier balayage contre vos cibles de labo",
-          "Prioriser les constats : gravité, plus exploitabilité, plus exposition",
-          "Produire le rapport sur lequel un gestionnaire peut agir",
-          "Définir par écrit la portée autorisée avant de balayer : les hôtes du labo, le contrôleur de domaine, le serveur de fichiers et les images lab-k8s seulement, avec les fenêtres de balayage et un responsable désigné pour chaque actif",
-          "Exécuter la découverte et des balayages de vulnérabilités avec authentification (Nessus/OpenVAS) sur toute la portée, et Trivy sur chaque image de conteneur épinglée, et sauvegarder la sortie brute des outils comme preuve",
-          "Prioriser chaque constat avec CVSS, plus CISA KEV, plus exploitabilité, plus exposition, plus criticité de l'actif, valider les faux positifs de l'outil avec les preuves de correctifs et de portages, et fusionner les doublons en constats uniques",
-          "Produire les trois rapports (sommaire exécutif, constats techniques, suivi des corrections avec responsables et ANS), corriger par ordre de priorité et relancer le balayage de chaque actif corrigé pour que chaque constat se ferme sur preuve de nouveau balayage"
-        ]
-      },
-      "12": {
-        "title": "Labo de sécurité des applications Web",
-        "desc": "Bâtir un processus de test et documenter les vulnérabilités.",
-        "cat": "Ingénierie de la sécurité",
-        "steps": [
-          "Installer localement une application d'exercice volontairement vulnérable",
-          "Bâtir votre processus de test : intercepter, énumérer, tester, consigner",
-          "Parcourir méthodiquement les classes de vulnérabilités courantes",
-          "Documenter chaque constat avec les étapes de reproduction et l'incidence",
-          "Mettre en place le processus de test de bout en bout : proxy Burp et navigateur configurés, ZAP et Nikto pour la couverture, deux comptes de labo par rôle et un journal de test qui consigne chaque requête, chaque réponse et chaque verdict",
-          "Énumérer l'application avant de la tester : exploration et découverte des répertoires, identification des technologies et des versions, inventaire des points d'accès et des paramètres, et matrice d'accès rôle par objet",
-          "Parcourir dans l'ordre les classes du guide de test OWASP (injection, XSS, contrôle d'accès, authentification et session, jetons, mauvaise configuration, SSRF) et confirmer à la main chaque piste de l'outil avant d'en faire un constat",
-          "Corriger un constat à la fois selon le modèle soc-prod, retester avec les requêtes originales exactes et consigner les preuves avant et après pour que chaque constat se ferme sur un nouveau test"
-        ]
-      },
-      "13": {
-        "title": "Projet de détection d'hameçonnage par IA",
-        "desc": "Mettre au point un système de base pour classer les courriels suspects.",
-        "cat": "IA et cybersécurité",
-        "steps": [
-          "Recueillir un ensemble d'exemples de courriels d'hameçonnage et de courriels légitimes",
-          "Choisir vos signaux : en-têtes, liens, langage, pièces jointes",
-          "Bâtir le classificateur et le tester sur des échantillons mis de côté",
-          "Rendre compte honnêtement de la précision : faux positifs et faux négatifs",
-          "Bâtir de bout en bout la chaîne de traitement des caractéristiques : authentification et alignement des en-têtes, vérification de l'expéditeur et des domaines trompeurs, extraction des URL avec résolution des redirections en bac à sable, caractéristiques linguistiques TF-IDF, et inspection du type de pièce jointe et des macros",
-          "Entraîner le classificateur par régression logistique contre la base de référence à règles seulement, ajuster les seuils de mise en quarantaine et d'examen, et verrouiller l'ensemble de test de 60 courriels mis de côté avant la notation finale",
-          "Noter l'ensemble mis de côté et consigner la matrice de confusion en nommant chaque erreur : les deux faux négatifs et les trois faux positifs, lus à la main et documentés",
-          "Intégrer le classificateur au SOC fusionné : les verdicts estampillent un en-tête de score pour la chasse du projet 2, les domaines et URL signalés vont à l'enrichissement du projet 5, les pièces jointes vont au bac à sable du projet 6 et le fichier .eml conservé rejoint l'ensemble de preuves du projet 7"
-        ]
-      }
+  "PARA": {
+   "targets": {
+    "life": {
+     "label": "Menace pour la vie",
+     "window": "en moins de 8 minutes",
+     "note": "Cible atteinte en 2024. Elle était de 68 % en 2023."
     },
-    "findings": {
-      "DET-01": {
-        "title": "Force brute : échecs répétés d'ouverture de session sur un seul compte"
-      },
-      "DET-02": {
-        "title": "Pulvérisation de mots de passe : un même mot de passe essayé sur de nombreux comptes"
-      },
-      "DET-03": {
-        "title": "PowerShell avec exécution encodée ou masquée"
-      },
-      "DET-04": {
-        "title": "Accès à la mémoire de LSASS : tentative de vol d'identifiants"
-      },
-      "DET-05": {
-        "title": "Tâche planifiée créée pour assurer la persistance"
-      },
-      "DET-06": {
-        "title": "Nouveau compte créé ou ajouté à un groupe privilégié"
-      },
-      "DET-07": {
-        "title": "Exécution à distance par les partages administratifs SMB (schéma PsExec)"
-      },
-      "DET-08": {
-        "title": "Suppression de clichés instantanés : précurseur de rançongiciel"
-      },
-      "DET-09": {
-        "title": "Persistance par clé Run du registre"
-      },
-      "DET-10": {
-        "title": "Tunnellisation DNS : requêtes DNS anormalement longues ou en grand nombre"
-      },
-      "INV-01": {
-        "title": "Windows : échecs d'ouverture de session suivis d'une réussite (force brute réussie)"
-      },
-      "INV-02": {
-        "title": "Linux : force brute SSH dans auth.log"
-      },
-      "INV-03": {
-        "title": "Linux : élévation de privilèges sudo et modification de sudoers"
-      },
-      "INV-04": {
-        "title": "Pare-feu : balayage de ports, une source et de nombreux ports refusés"
-      },
-      "INV-05": {
-        "title": "Pare-feu : balisage sortant vers une adresse IP externe rare"
-      },
-      "INV-06": {
-        "title": "Ouvertures de session hors des heures : comptes valides au mauvais moment"
-      },
-      "INV-07": {
-        "title": "Corrélation entre sources : une même IP d'attaquant dans le pare-feu, Windows et Linux"
-      },
-      "INV-08": {
-        "title": "Linux : lacune dans les journaux et indices de falsification"
-      },
-      "YARA-01": {
-        "title": "Texte de note de rançon et instructions de récupération dans un fichier déposé"
-      },
-      "YARA-02": {
-        "title": "Extensions et noms de fichiers typiques de rançongiciels connus"
-      },
-      "YARA-03": {
-        "title": "Exécutable compressé à forte entropie important des API de chiffrement"
-      },
-      "BEH-01": {
-        "title": "Renommages de fichiers et changements d'extension en masse sur une courte période"
-      },
-      "BEH-02": {
-        "title": "Destruction de clichés instantanés, de catalogues de sauvegarde et de moyens de récupération"
-      },
-      "BEH-03": {
-        "title": "Fichiers pièges modifiés : signal d'alerte le plus précoce d'un chiffrement"
-      },
-      "BEH-04": {
-        "title": "Notes de rançon créées dans de nombreux répertoires à la fois"
-      },
-      "BEH-05": {
-        "title": "Profil de processus suspect : binaire non signé dans un chemin accessible en écriture par l'utilisateur, avec accès massif aux fichiers"
-      },
-      "BEH-06": {
-        "title": "Chiffrement de partages réseau depuis un seul poste"
-      },
-      "HUNT-01": {
-        "title": "Entrée par LOLBIN : binaires Windows signés qui téléchargent du contenu distant"
-      },
-      "HUNT-02": {
-        "title": "Chaînes parent-enfant inhabituelles : Office ou le navigateur lance un interpréteur de commandes"
-      },
-      "HUNT-03": {
-        "title": "Chasse à la prévalence : exécutables vus pour la première fois ou rares dans le parc"
-      },
-      "HUNT-04": {
-        "title": "Persistance au-delà des règles : abonnements d'événements WMI et services malveillants"
-      },
-      "HUNT-05": {
-        "title": "Injection de processus : threads distants et descripteurs vers des processus de confiance"
-      },
-      "HUNT-06": {
-        "title": "Rafale de découverte : un seul compte cartographie l'environnement en quelques minutes"
-      },
-      "HUNT-07": {
-        "title": "Chasse aux balises avec gigue : connexions sortantes régulières qui contournent la règle d'intervalle"
-      },
-      "HUNT-08": {
-        "title": "Préparation de l'exfiltration : archives et dossiers de transit avant la sortie des données"
-      },
-      "ENR-01": {
-        "title": "IP : 203.0.113.87, source de l'attaquant (balayage, force brute SSH et RDP)"
-      },
-      "ENR-02": {
-        "title": "IP : 198.51.100.23:8443, destination de commande et contrôle"
-      },
-      "ENR-03": {
-        "title": "Domaine : tunnel.example.net, domaine parent de la tunnellisation DNS"
-      },
-      "ENR-04": {
-        "title": "Hachage : upd.exe (SHA-256 9f2c…a41b), le principal binaire de l'acteur"
-      },
-      "ENR-05": {
-        "title": "Hachage : charge utile stage2 (SHA-256 44d0…c9e2), le hachage que le renseignement ne peut pas écarter"
-      },
-      "ENR-06": {
-        "title": "Hachage : docs.7z (SHA-256 c4a8…2f19), l'archive d'exfiltration préparée"
-      },
-      "ENR-07": {
-        "title": "URL et portefeuille : URL .onion de la note de rançon et adresse BTC"
-      },
-      "ENR-08": {
-        "title": "Hachage (témoin) : ~update.exe, clôture de la chasse non concluante du projet 4"
-      },
-      "SBX-01": {
-        "title": "Triage statique : upd.exe avant la détonation (hachages, chaînes, importations, capacités)"
-      },
-      "SBX-02": {
-        "title": "Exécution dynamique : arbre des processus et persistance d'upd.exe (clé Run et tâche planifiée reproduites)"
-      },
-      "SBX-03": {
-        "title": "Comportement réseau : balisage d'upd.exe et téléchargement de stage2 contre un Internet simulé"
-      },
-      "SBX-04": {
-        "title": "L'échantillon non documenté : détonation de la charge utile stage2 (44d0…c9e2), injection et poignée de main C2 documentées"
-      },
-      "SBX-05": {
-        "title": "Analyse de l'appât : Invoice_Q3.docm, la macro à l'origine de l'incident"
-      },
-      "SBX-06": {
-        "title": "Comportement d'impact : commandes anti-récupération et chiffrement de fichiers de test sous observation"
-      },
-      "SBX-07": {
-        "title": "Comportement d'évasion : vérifications de l'environnement et exécution différée dans upd.exe"
-      },
-      "SBX-08": {
-        "title": "Témoin bénin : ~update.exe exécuté dans le bac à sable, le témoin qui valide la méthode"
-      },
-      "FOR-01": {
-        "title": "Image mémoire : la charge utile stage2 injectée, extraite d'explorer.exe"
-      },
-      "FOR-02": {
-        "title": "Image disque et $MFT/journal USN : la chronologie du système de fichiers de tout l'incident"
-      },
-      "FOR-03": {
-        "title": "Artefacts d'exécution : Prefetch, Amcache et Shimcache prouvent ce qui s'est exécuté, quand et combien de fois"
-      },
-      "FOR-04": {
-        "title": "Artefacts de persistance : ruches du registre et dépôt WMI, récupérés à partir du disque"
-      },
-      "FOR-05": {
-        "title": "Chronologie complète : tous les artefacts sur une seule horloge (Plaso) et problème de décalage d'horloge résolu"
-      },
-      "FOR-06": {
-        "title": "Artefacts de livraison : historique du navigateur, Zone.Identifier et trace de courriel d'Invoice_Q3.docm"
-      },
-      "FOR-07": {
-        "title": "Criminalistique Linux : les artefacts de LINUX-LAB01 bornent la lacune de journaux de 02 h 12 à 02 h 47 au lieu de la deviner"
-      },
-      "FOR-08": {
-        "title": "Récupération d'artefacts supprimés : enregistrements de journaux reconstitués, stage2.dat d'origine et comparaison des clichés instantanés"
-      },
-      "CLD-01": {
-        "title": "Compartiment S3 public : le compartiment de preuves forensiques permet le List et le Get anonymes"
-      },
-      "CLD-02": {
-        "title": "Compte racine et utilisateurs de la console sans MFA, et clé d'accès racine active"
-      },
-      "CLD-03": {
-        "title": "IAM trop privilégié : AdministratorAccess sur un utilisateur du quotidien et politique d'ingestion avec caractère générique"
-      },
-      "CLD-04": {
-        "title": "Des groupes de sécurité exposent SSH et RDP à tout Internet (0.0.0.0/0)"
-      },
-      "CLD-05": {
-        "title": "Lacunes de journalisation d'audit : CloudTrail dans une seule région, validation désactivée, GuardDuty dans 1 région sur 3"
-      },
-      "CLD-06": {
-        "title": "Instance RDS accessible publiquement et non chiffrée, avec un cliché partagé avec tous les comptes"
-      },
-      "CLD-07": {
-        "title": "IMDSv1 encore permis sur EC2, et clés d'accès périmées ou jamais utilisées"
-      },
-      "CLD-08": {
-        "title": "Vérification témoin (réussie) : le compartiment d'archives des journaux est privé, versionné et chiffré, et le chiffrement EBS par défaut est activé"
-      },
-      "AD-01": {
-        "title": "Prolifération de comptes privilégiés : Domain Admins contient des comptes du quotidien, de service et des comptes d'incident oubliés"
-      },
-      "AD-02": {
-        "title": "Comptes de service vulnérables au Kerberoasting : SPN sur des comptes d'utilisateurs avec RC4 et mots de passe vieux de 6 ans"
-      },
-      "AD-03": {
-        "title": "Politique d'identité faible : mots de passe de domaine de 7 caractères, aucun verrouillage, un compte sans préauthentification et un compte à chiffrement réversible"
-      },
-      "AD-04": {
-        "title": "Comptes périmés et oubliés : comptes créés pendant l'incident toujours actifs, 11 comptes dormants depuis plus de 180 jours"
-      },
-      "AD-05": {
-        "title": "ACL et droits de GPO dangereux : le centre d'assistance peut modifier une GPO liée à l'UO des contrôleurs de domaine et détient GenericAll sur le groupe Domain Admins"
-      },
-      "AD-06": {
-        "title": "Abus de délégation : délégation sans contrainte sur un serveur membre et service pouvant déléguer au contrôleur de domaine"
-      },
-      "AD-07": {
-        "title": "Lacunes de durcissement : pas de LAPS, un mot de passe d'administrateur local partagé, protection de LSASS désactivée, signature SMB/LDAP non exigée, LLMNR et NTLMv1 toujours actifs"
-      },
-      "AD-08": {
-        "title": "Vérification témoin (réussie) : Protected Users, politique d'administrateur à granularité fine de 20 caractères, Corbeille et audit du contrôleur de domaine transmis au SIEM sont tous en place"
-      },
-      "K8S-01": {
-        "title": "Prolifération de cluster-admin : cluster-admin est lié à un compte de stagiaire oublié et à un compte de service permanent de l'intégration continue"
-      },
-      "K8S-02": {
-        "title": "Abus du compte de service par défaut : les charges de travail s'exécutent avec le compte de service par défaut de l'espace de noms, jeton monté automatiquement, avec droits d'édition et accès aux secrets"
-      },
-      "K8S-03": {
-        "title": "Pods privilégiés : le DaemonSet collecteur de journaux s'exécute en mode privilégié avec hostPID, hostNetwork et le système de fichiers racine de l'hôte monté"
-      },
-      "K8S-04": {
-        "title": "Hygiène des secrets : chiffrement d'etcd au repos désactivé, identifiants en valeurs littérales d'environnement dans les manifestes Git, et le rôle des développeurs peut lister les Secrets de l'espace de noms"
-      },
-      "K8S-05": {
-        "title": "Aucune NetworkPolicy hors de l'espace de noms de contrôle : tout pod peut joindre tout pod, l'adresse des métadonnées infonuagiques et le serveur d'API"
-      },
-      "K8S-06": {
-        "title": "Lacunes du plan de contrôle (kube-bench) : authentification anonyme laissée active, aucune journalisation d'audit de l'API, authentification et autorisation du kubelet faibles sur les nœuds de travail"
-      },
-      "K8S-07": {
-        "title": "Lacunes de durcissement des charges de travail : conteneurs exécutés en root, élévation de privilèges permise, images :latest et aucune limite de ressources hors de l'espace de noms de contrôle"
-      },
-      "K8S-08": {
-        "title": "Vérification témoin (réussie) : l'espace de noms soc-prod applique Pod Security restreint, des comptes de service délimités, un réseau en refus par défaut et des charges de travail épinglées par condensat"
-      },
-      "VULN-01": {
-        "title": "À corriger en premier : Log4Shell (CVE-2021-44228) dans la bibliothèque de journalisation Java du tableau de bord de renseignement sur les menaces"
-      },
-      "VULN-02": {
-        "title": "Contrôleur de domaine sans son correctif Netlogon : exposition à Zerologon (CVE-2020-1472) sur DC-LAB01"
-      },
-      "VULN-03": {
-        "title": "SMBv1 toujours activé et MS17-010 non corrigé sur le serveur de fichiers (CVE-2017-0144, famille EternalBlue)"
-      },
-      "VULN-04": {
-        "title": "Élévation de privilèges Linux : sudo vulnérable à Baron Samedit (CVE-2021-3156) sur LINUX-LAB01"
-      },
-      "VULN-05": {
-        "title": "Dette des images de conteneurs : 87 constats Trivy dans l'image siem-ingest, dont 4 critiques, réglés en reconstruisant la base et non en traquant les CVE"
-      },
-      "VULN-06": {
-        "title": "La cause profonde : échec de la cadence des correctifs, WIN-LAB01 et WIN-LAB02 en retard de trois cycles, exposés à PrintNightmare (CVE-2021-34527)"
-      },
-      "VULN-07": {
-        "title": "Sécurité de transport faible sur le tableau de bord Web du SIEM : TLS 1.0/1.1 activés, chiffrement SWEET32, certificat interne expiré"
-      },
-      "VULN-08": {
-        "title": "Vérification témoin (réussie) : l'image de poste reconstruite et les conteneurs soc-prod sont propres au balayage, avec zéro critique, zéro élevé et zéro KEV"
-      },
-      "WEB-01": {
-        "title": "Injection SQL dans la recherche d'indicateurs : contournement de l'authentification et extraction par UNION"
-      },
-      "WEB-02": {
-        "title": "Script intersite stocké dans le champ de note d'incident : la charge persiste pour l'analyste suivant"
-      },
-      "WEB-03": {
-        "title": "Contrôle d'accès défaillant : IDOR sur les rapports d'incident, il suffit de changer un numéro pour lire le dossier d'un autre analyste"
-      },
-      "WEB-04": {
-        "title": "Authentification et gestion de session défaillantes : aucun verrouillage, aucune rotation de session, la déconnexion n'invalide rien"
-      },
-      "WEB-05": {
-        "title": "Défaillances de gestion des JWT : algorithme none accepté et secret de signature faible qui se casse hors ligne"
-      },
-      "WEB-06": {
-        "title": "Mauvaise configuration de sécurité : erreurs avec trace d'appels, listage de répertoires, point de débogage actif et en-têtes de sécurité manquants"
-      },
-      "WEB-07": {
-        "title": "Falsification de requête côté serveur dans le module d'enrichissement d'URL : le serveur peut être dirigé vers des services internes"
-      },
-      "WEB-08": {
-        "title": "Vérification témoin (réussie) : l'interface Web durcie de soc-prod refuse le même processus de bout en bout"
-      },
-      "PHISH-01": {
-        "title": "Authentification des en-têtes : échecs SPF, DKIM et DMARC avec domaines d'expéditeur non alignés"
-      },
-      "PHISH-02": {
-        "title": "Usurpation d'expéditeur : domaines trompeurs et usurpation du nom affiché"
-      },
-      "PHISH-03": {
-        "title": "Analyse des URL : décalage du lien, chaînes de redirection et destinations de collecte d'identifiants"
-      },
-      "PHISH-04": {
-        "title": "Classification du langage : modèle de texte TF-IDF avec lexique d'urgence et d'identifiants"
-      },
-      "PHISH-05": {
-        "title": "Classification des pièces jointes : l'appât Invoice_Q3.docm, rejoué dans le système terminé"
-      },
-      "PHISH-06": {
-        "title": "Notation combinée et évaluation sur l'ensemble mis de côté : la matrice de confusion, présentée honnêtement"
-      },
-      "PHISH-07": {
-        "title": "Compromission de courriel d'affaires : aucun lien, aucune pièce jointe, rien à détecter pour les caractéristiques de contenu"
-      },
-      "PHISH-08": {
-        "title": "Vérification témoin (réussie) : le courrier légitime est livré, avec des scores et des raisons qu'un analyste peut vérifier"
-      }
+    "urgent": {
+     "label": "Urgent",
+     "window": "en moins de 10 minutes",
+     "note": "Cible atteinte en 2024. Elle était de 68,8 % en 2023."
+    },
+    "arrest": {
+     "label": "Arrêt cardiaque soudain",
+     "window": "en moins de 6 minutes",
+     "note": "70,2 % des occasions en 2024. Le service y voit une amélioration."
     }
+   }
+  },
+  "COVERAGE": [
+   {
+    "service": "Police",
+    "year": "2025 préliminaire + 2026 à ce jour (en direct)",
+    "what": "Indicateurs du portail, Rapport annuel 2025 et flux quotidien de la carte de la criminalité"
+   },
+   {
+    "service": "Incendies",
+    "year": "2025 (publié en mai 2026), ventilation de 2024",
+    "what": "Rapports annuels du Service des incendies d'Ottawa"
+   },
+   {
+    "service": "Paramédics",
+    "year": "2025 (publié en juin 2026)",
+    "what": "Rapport annuel 2025, salle de presse de la Ville, rapports annuels antérieurs pour les tendances"
+   },
+   {
+    "service": "9-1-1",
+    "year": "2025 (publié en juin 2026)",
+    "what": "Rapport annuel du 9-1-1 présenté au Comité des services de protection et de préparation aux situations d'urgence"
+   },
+   {
+    "service": "Règlements municipaux",
+    "year": "2025 (publié en avril 2026)",
+    "what": "Rapport annuel des Services des règlements municipaux"
+   },
+   {
+    "service": "Statistique Canada",
+    "year": "2025 (publié le 22 juillet 2026)",
+    "what": "Indice de gravité de la criminalité, RMR d'Ottawa, partie ontarienne"
+   },
+   {
+    "service": "Flux en direct",
+    "year": "Vérifiés toutes les heures",
+    "what": "Alertes météo, temps d'attente à la frontière, circulation de la Ville, Centre pour la cybersécurité, CISA KEV"
+   }
+  ],
+  "SITREP": "Portrait de la sécurité publique à Ottawa, 20 novembre 2026. Il s'agit d'une synthèse publiée, pas d'un flux de répartition en direct. Police, chiffres préliminaires de 2025 : la criminalité totale, sauf la circulation, est de 51 360, soit +1 % selon le SPO par rapport à 50 610 en 2024. Les fusillades sont passées de 52 à 38. Les victimes d'homicide sont passées de 26 à 19. Les vols qualifiés ont grimpé de 488 à 561. Les vols de 5 000 $ ou moins ont grimpé à 21 050. Le Rapport annuel 2025 arrondit les infractions à 51 100 et cite environ 381 000 appels et signalements en ligne. Ces chiffres viennent d'une autre publication et ne doivent pas être opposés au total du portail. Incendies, 2024 : 34 372 incidents, dont 1 408 incendies, 8 307 interventions médicales et 11 827 fausses alarmes. Les appels reçus (114 851), les incidents (34 372) et les interventions des véhicules (85 511) ne sont pas interchangeables. Paramédics : 121 461 appels en 2024, contre 127 107 en 2023. Le niveau zéro, soit les minutes sans ambulance disponible, était de 73 060 en 2022, de 11 372 en 2024 et de 866 en 2025. Les cibles de temps d'intervention ont été atteintes en 2024 pour la première fois depuis 2020. Statistique Canada place l'indice de gravité de la criminalité (IGC) de la RMR d'Ottawa à 53,8 en 2024, sous celui du Canada, à 77,9. Le SPO publie son propre indice, à 55. Ne faites pas la moyenne de ces séries. Les chiffres de 2025 de la police sont préliminaires et peuvent être révisés.",
+  "BEATS": [
+   {
+    "title": "Le volume policier est presque stable. La composition, non.",
+    "text": "La criminalité totale, sauf la circulation, est de 51 360, soit +1 % selon le SPO par rapport à 50 610. Les fusillades ont reculé à 38. Les vols qualifiés ont grimpé à 561. Les vols de 5 000 $ ou moins ont grimpé à 21 050."
+   },
+   {
+    "title": "La demande en incendies a augmenté, et la plupart n'ont rien d'un incendie.",
+    "text": "34 372 incidents en 2024, contre 28 663 en 2022. Les incendies réels étaient au nombre de 1 408. Les fausses alarmes, de 11 827. Les interventions médicales, de 8 307, en hausse de 18 % selon les rapports."
+   },
+   {
+    "title": "La disponibilité des paramédics est le vrai changement opérationnel.",
+    "text": "Le niveau zéro, soit les minutes sans ambulance disponible, est passé de 73 060 en 2022 à 866 en 2025. Les cibles d'intervention ont été atteintes en 2024 pour la première fois depuis 2020."
+   }
+  ],
+  "CAVEATS": [
+   {
+    "title": "N'opposez pas 51 360 à 51 100",
+    "text": "51 360 est le total préliminaire du portail, soit la criminalité sauf la circulation. 51 100 est le chiffre arrondi des infractions du rapport annuel. Même année, deux publications, deux règles d'arrondi."
+   },
+   {
+    "title": "Ne classez pas les trois services sur un même axe",
+    "text": "Une infraction policière, un incident d'incendie et un appel paramédic sont des unités différentes. La direction au sein de chaque service est comparable. Une course entre eux ne l'est pas."
+   },
+   {
+    "title": "Ne prenez pas un point sur la carte pour une adresse",
+    "text": "Le SPO masque la géolocalisation pour qu'un point ne puisse pas être relié à une victime. Servez-vous des quartiers et de l'Ottawa Neighbourhood Study pour repérer des tendances, pas pour viser une maison ou une rue."
+   },
+   {
+    "title": "Ne qualifiez pas les chiffres policiers de 2025 de définitifs",
+    "text": "Ils sont préliminaires. Les signalements tardifs révisent les comptes. Dites « préliminaire » chaque fois que vous parlez de 2025."
+   },
+   {
+    "title": "Ne présentez pas la baisse des surdoses comme un résultat de santé",
+    "text": "810 est un nombre d'appels à la police, en baisse par rapport à 1 480. Il se lit à côté de l'unité paramédic du ByWard Market et de l'Équipe d'intervention en matière de bien-être mental, pas à leur place."
+   },
+   {
+    "title": "N'additionnez pas les trois grands chiffres des incendies",
+    "text": "114 851 appels de communications, 34 372 incidents et 85 511 interventions de véhicules répondent à trois questions différentes. Un seul incident peut mobiliser plusieurs camions."
+   }
+  ],
+  "FINDINGS": [
+   {
+    "kicker": "Constat 01 · Police",
+    "title": "La violence grave a reculé. La criminalité de tous les jours, non.",
+    "text": "Victimes d'homicide : 19. Fusillades : 38. Armes à feu criminelles saisies : 77. Les vols de 5 000 $ ou moins sont à 21 050 et les vols qualifiés, à 561. Cette composition est la synthèse, pas le titre de +1 %."
+   },
+   {
+    "kicker": "Constat 02 · Incendies",
+    "title": "Le service des incendies répond surtout à des alarmes et à des urgences médicales.",
+    "text": "Les incendies réels représentent 4,1 % des 34 372 incidents. Les fausses alarmes et les interventions médicales, ensemble, dépassent la moitié. Le volume d'appels peut augmenter sans qu'il y ait plus d'incendies."
+   },
+   {
+    "kicker": "Constat 03 · Paramédics",
+    "title": "La disponibilité, et pas seulement la rapidité, est la percée.",
+    "text": "Niveau zéro : 24 310 minutes en 2021, 73 060 en 2022, 52 995 en 2023, 11 372 en 2024, 866 en 2025. Un système qui a presque toujours une équipe disponible est un autre système."
+   },
+   {
+    "kicker": "Constat 04 · Surdoses",
+    "title": "La baisse des appels à la police doit se lire avec le contexte paramédic.",
+    "text": "Les appels pour surdose ont reculé à 810. L'Équipe d'intervention en matière de bien-être mental et l'unité du ByWard Market, lancée en juillet 2024, font partie du même portrait du centre-ville."
+   },
+   {
+    "kicker": "Constat 05 · Lieux",
+    "title": "Les totaux de la ville masquent les différences entre quartiers.",
+    "text": "L'Ottawa Neighbourhood Study établit des portraits de sécurité à partir des données policières, par quartier, par type d'infraction et selon le jour ou la nuit. Ce volet n'invente pas de classement que les sources ne publient pas."
+   },
+   {
+    "kicker": "Constat 06 · Contexte",
+    "title": "Ottawa se situe sous l'indice de gravité national.",
+    "text": "Statistique Canada : IGC d'Ottawa de 53,8 en 2024, taux de criminalité de 4 298 pour 100 000 habitants. Canada : 77,9 et 5 672. Le SPO publie son propre IGC, à 55. Ne faites pas la moyenne des deux séries."
+   }
+  ],
+  "WATCH": [
+   {
+    "tag": "À surveiller",
+    "title": "Vols qualifiés en hausse, à 561",
+    "text": "Contre 488 en 2024, alors que les fusillades et les introductions par effraction ont reculé. Les voies de fait ont aussi augmenté, à 4 630.",
+    "figure": "561"
+   },
+   {
+    "tag": "Pression",
+    "title": "Interventions médicales des incendies : 8 307",
+    "text": "En hausse de 18 % selon les rapports, avec l'intervention à paliers. Seulement 4,1 % des incidents d'incendie étaient de vrais incendies.",
+    "figure": "8 307"
+   },
+   {
+    "tag": "En amélioration",
+    "title": "Le niveau zéro a presque disparu",
+    "text": "866 minutes pour toute l'année 2025, contre 11 372 en 2024 et 73 060 en 2022. Le MPDS a été lancé en avril 2024.",
+    "figure": "866"
+   },
+   {
+    "tag": "En amélioration",
+    "title": "Fusillades et vols d'autos en baisse",
+    "text": "Fusillades : 38 contre 52. Vol de véhicules à moteur : 1 440 contre 1 670. Introduction par effraction : 2 350 contre 2 600.",
+    "figure": "38"
+   }
+  ],
+  "SOURCES": [
+   {
+    "title": "Service de police d'Ottawa, Portail de données sur la sécurité communautaire",
+    "desc": "Source principale. Carte de la criminalité mise à jour chaque jour, fusillades et décharges d'armes à feu, appels pour surdose, appels de service, crimes par quartier, crimes haineux, vols d'autos, vols de vélos et homicides. Les emplacements sont masqués.",
+    "meta": [
+     "Principale",
+     "Carte quotidienne de la criminalité",
+     "Téléchargements"
+    ],
+    "btn": "Ouvrir le portail",
+    "kw": "police criminalité carte fusillades surdose appels quartier haine vol auto vélo homicide"
+   },
+   {
+    "title": "SPO, à propos du Portail de données sur la sécurité communautaire",
+    "desc": "Explication officielle : ce qui est publié, comment fonctionne la reddition de comptes, et des liens vers les plans stratégiques, les rapports annuels, les sondages et les vérifications. Le Rapport annuel 2025 note plus de 12 000 visites mensuelles du portail et plus d'un million d'enregistrements.",
+    "meta": [
+     "Page officielle",
+     "Rapports annuels"
+    ],
+    "btn": "Ouvrir la page du SPO",
+    "kw": "police portail rapport annuel transparence sondage vérification"
+   },
+   {
+    "title": "Open Ottawa",
+    "desc": "Données ouvertes municipales. Les ensembles de sécurité publique comprennent le volume total d'incidents d'incendie et les collisions routières, ainsi que les demandes au 311. Les dossiers détaillés d'incidents d'incendie et paramédics ne sont pas publiés ici. Ils se trouvent dans les rapports annuels.",
+    "meta": [
+     "Ville d'Ottawa",
+     "Téléchargements"
+    ],
+    "btn": "Ouvrir Open Ottawa",
+    "kw": "données ouvertes incendie volume incidents paramédic circulation collisions 311 ville"
+   },
+   {
+    "title": "Ottawa Neighbourhood Study, Sécurité et criminalité",
+    "desc": "Tendances par quartier tirées des données du Service de police d'Ottawa : composition des infractions, évolution dans le temps, jour ou nuit. C'est la bonne échelle quand le total de la ville ne l'est pas.",
+    "meta": [
+     "Quartier",
+     "Tendances"
+    ],
+    "btn": "Ouvrir l'étude",
+    "kw": "quartier sécurité criminalité lieu jour nuit tendances étude"
+   },
+   {
+    "title": "Données racontées de l'Ottawa Neighbourhood Study",
+    "desc": "Explications narratives qui mettent les données de quartier en contexte. Lisez-en une avant de citer une tendance locale dans un travail de cours ou un projet de portfolio.",
+    "meta": [
+     "Explications"
+    ],
+    "btn": "Ouvrir les histoires de données",
+    "kw": "quartier histoires explication contexte"
+   },
+   {
+    "title": "Ville d'Ottawa, rapports du Conseil et des comités",
+    "desc": "L'endroit où sont reçus les rapports annuels des incendies et des paramédics. Cherchez dans les documents du Comité des services de protection et de préparation aux situations d'urgence les volumes d'appels, les temps d'intervention et les données sur les incidents.",
+    "meta": [
+     "Rapports annuels",
+     "Incendies",
+     "Paramédics"
+    ],
+    "btn": "Ouvrir ottawa.ca",
+    "kw": "incendie paramédic rapport annuel conseil comité temps d'intervention volume appels règlements municipaux"
+   }
+  ],
+  "Y2025": {
+   "fire": {
+    "src": "Rapport annuel 2025 du Service des incendies d'Ottawa (Comité des services de protection et de préparation aux situations d'urgence, 28 mai 2026), selon CTV News Ottawa et la Ville d'Ottawa"
+   },
+   "para": {
+    "src": "Rapport annuel 2025 du Service paramédic d'Ottawa (Comité des services de protection et de préparation aux situations d'urgence, 15 juin 2026), selon CBC News et la Ville d'Ottawa"
+   },
+   "e911": {
+    "src": "Rapport annuel 2025 du 9-1-1 d'Ottawa (Comité des services de protection et de préparation aux situations d'urgence, 15 juin 2026), selon CTV News Ottawa"
+   },
+   "bylaw": {
+    "src": "Rapport annuel 2025 des Services des règlements municipaux (Comité des services de protection et de préparation aux situations d'urgence, 16 avril 2026), selon la Ville d'Ottawa et CTV News Ottawa"
+   },
+   "statcan": {
+    "src": "Statistique Canada, Le Quotidien, 22 juillet 2026, tableau 4 (Ottawa = partie ontarienne de la RMR d'Ottawa-Gatineau)",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/260722/t004a-fra.htm"
+   },
+   "offload": {
+    "src": "Rapports annuels du Service paramédic d'Ottawa de 2019 à 2023, selon CBC News et CTV News Ottawa. Cible : 30 minutes au 90e centile."
+   }
   }
+ },
+ "soc": {
+  "modules": {
+   "1": {
+    "title": "Labo de détection du SOC",
+    "desc": "Créer des règles de détection et associer les activités suspectes à MITRE ATT&CK.",
+    "cat": "SOC et équipe bleue",
+    "steps": [
+     "Installer un environnement de labo isolé (machines virtuelles seulement, aucun système de production)",
+     "Choisir les sources de journaux : journaux d'événements Windows et Sysmon sur un hôte de test",
+     "Écrire une première règle de détection et la tester contre une activité suspecte simulée",
+     "Associer la règle à une tactique et à un ID de technique MITRE ATT&CK",
+     "Ajouter au moins 5 règles couvrant différentes tactiques ATT&CK",
+     "Ajuster les règles : noter les faux positifs et comment vous les avez réduits",
+     "Rédiger le compte rendu du labo : problème, outils, constats, difficultés, leçons apprises",
+     "Tester chaque règle contre son événement de journal type et confirmer qu'elle se déclenche (et qu'elle ne se déclenche pas sur l'événement témoin bénin)",
+     "Ajuster chaque règle : consigner les faux positifs rencontrés et l'exclusion ajoutée",
+     "Exporter l'ensemble de règles et le compte rendu : c'est la base de détection sur laquelle reposent les projets 2 à 4"
+    ]
+   },
+   "2": {
+    "title": "Investigation de journaux dans le SIEM",
+    "desc": "Analyser les journaux Windows, Linux et du pare-feu pour repérer des schémas suspects.",
+    "cat": "SOC et équipe bleue",
+    "steps": [
+     "Verser des exemples de journaux Windows, Linux et du pare-feu dans votre SIEM",
+     "Créer des recherches pour les échecs d'ouverture de session, les changements de privilèges et les heures inhabituelles",
+     "Choisir un schéma suspect et l'investiguer de bout en bout",
+     "Rédiger le compte rendu de l'investigation : ce que vous avez trouvé et comment vous l'avez prouvé",
+     "Normaliser l'heure des trois sources (UTC) et bâtir une seule chronologie d'investigation pivotée sur l'adresse IP source",
+     "Exécuter chaque schéma d'investigation et sauvegarder son jeu de résultats avec la liste des IOC (adresses IP, comptes, hôtes, ports)",
+     "Corréler entre les sources : prouver ou écarter chaque schéma avec une deuxième source avant de parler d'incident",
+     "Consigner les faux positifs de chaque requête et le filtre ou la base de référence ajoutés"
+    ]
+   },
+   "3": {
+    "title": "Labo de détection de rançongiciels",
+    "desc": "Explorer les règles YARA et l'activité suspecte sur les fichiers.",
+    "cat": "SOC et équipe bleue",
+    "steps": [
+     "Installer une machine virtuelle isolée pour les essais d'activité sur les fichiers",
+     "Écrire une première règle YARA et la tester sur des fichiers d'exemple inoffensifs",
+     "Simuler une activité suspecte sur les fichiers (renommages en masse, changements d'entropie)",
+     "Documenter les comportements que vos règles détectent et ceux qu'elles manquent",
+     "Tester chaque règle YARA contre l'ensemble d'échantillons du labo (note de rançon, échantillon compressé, fichiers témoins sains) et consigner les détections et les ratés",
+     "Placer des fichiers pièges dans Documents, Bureau et la racine du partage, et confirmer qu'une détection de fichier piège se déclenche avant le seuil de volume",
+     "Exécuter le chiffrement simulé dans la machine virtuelle à instantané et chronométrer chaque détection : fichier piège, anti-récupération, renommage en masse, côté partage",
+     "Ajuster l'ensemble de règles : consigner les faux positifs (clients de synchronisation, compresseurs, documents de formation) et les exclusions ajoutées par signataire, hachage ou nombre de dossiers"
+    ]
+   },
+   "4": {
+    "title": "Labo de chasse aux menaces",
+    "desc": "Examiner la télémétrie des postes et les comportements inhabituels.",
+    "cat": "SOC et équipe bleue",
+    "steps": [
+     "Formuler une hypothèse de chasse avant de toucher aux données",
+     "Recueillir la télémétrie des postes depuis un hôte de labo",
+     "Chercher le comportement inhabituel que prédit votre hypothèse",
+     "Rédiger le compte rendu de la chasse : hypothèse, requêtes, constats, pistes sans issue",
+     "Formuler chaque chasse comme une hypothèse réfutable avant de l'exécuter, et consigner le verdict de chaque chasse : confirmée, expliquée comme bénigne ou non concluante",
+     "Établir une base de référence avant de chasser : 30 jours de paires parent-enfant, prévalence des exécutables, consommateurs WMI et destinations réseau par hôte",
+     "Pivoter chaque détection confirmée vers l'autre télémétrie (arbre des processus, réseau, fichiers, registre) et prolonger la chronologie de l'incident des projets 2 et 3",
+     "Intégrer les chasses éprouvées à l'ensemble de règles du projet 1 (téléchargement par LOLBIN, consommateur WMI, thread distant sans support) et transmettre tous les nouveaux IOC au projet 5"
+    ]
+   },
+   "5": {
+    "title": "Tableau de bord du renseignement sur les menaces",
+    "desc": "Enrichir les adresses IP, les domaines et les hachages de fichiers suspects.",
+    "cat": "Renseignement sur les menaces et criminalistique",
+    "steps": [
+     "Choisir les sources d'enrichissement pour les adresses IP, les domaines et les hachages",
+     "Concevoir la disposition du tableau de bord : indicateur en entrée, verdict et contexte en sortie",
+     "Tester avec des indicateurs connus comme malveillants et comme sains",
+     "Documenter des exemples de recherches et ce que l'enrichissement a changé",
+     "Dresser la liste des indicateurs des projets 1 à 4 (IP de l'attaquant, IP et URL de commande et contrôle, domaine de tunnellisation, hachages de fichiers, URL et portefeuille de la note de rançon) et normaliser les formats : désarmés pour le partage, hachages complets consignés",
+     "Enrichir chaque indicateur dans au moins deux sources indépendantes et consigner les champs, pas seulement la note : première et dernière observation, ASN et propriétaire, DNS passif, détections, échantillons liés",
+     "Donner à chaque indicateur un verdict écrit (malveillant, associé à un maliciel, à l'appui de l'attribution, expliqué comme bénin) avec ses preuves et son niveau de confiance, y compris la recherche sur le témoin bénin",
+     "Réinjecter les verdicts : blocages au pare-feu, hachages et imphash dans la liste de chasse, chasse non concluante du projet 4 fermée, échantillons conservés mis en file pour le projet 6"
+    ]
+   },
+   "6": {
+    "title": "Bac à sable d'analyse de maliciels",
+    "desc": "Étudier le comportement de fichiers suspects dans un environnement isolé.",
+    "cat": "Renseignement sur les menaces et criminalistique",
+    "steps": [
+     "Construire une machine virtuelle d'analyse entièrement isolée (réseau hôte seulement, instantanés)",
+     "Mettre en place la surveillance du comportement : processus, fichiers, registre, réseau",
+     "Analyser un échantillon d'exercice sûr et consigner son comportement",
+     "Rédiger le rapport de comportement : IOC, persistance, appels réseau",
+     "Vérifier l'isolement avant toute détonation : réseau hôte seulement, aucun dossier ni presse-papiers partagé, Internet simulé seulement (FakeNet/INetSim), et hachage de l'instantané propre vérifié",
+     "Faire d'abord un triage statique de chaque échantillon (hachages, chaînes, importations, capa) et consigner les prédictions de comportement avant d'exécuter quoi que ce soit",
+     "Faire détoner chaque échantillon sous toute la pile de surveillance (Sysmon, Procmon, Regshot avant et après, Wireshark) sur le profil durci et vieilli, et exporter la chronologie du comportement de chaque exécution",
+     "Extraire les IOC et les comportements ATT&CK de chaque exécution, les comparer à la télémétrie et aux fiches de renseignement des projets 1 à 5, et revenir à l'instantané propre après chaque échantillon"
+    ]
+   },
+   "7": {
+    "title": "Trousse de criminalistique numérique",
+    "desc": "Recueillir des artefacts forensiques et reconstituer des chronologies d'incident.",
+    "cat": "Renseignement sur les menaces et criminalistique",
+    "steps": [
+     "Assembler votre trousse : imagerie, analyseurs d'artefacts, outils de chronologie",
+     "S'exercer à la collecte d'artefacts sur une image disque de labo",
+     "Reconstituer la chronologie d'un incident à partir des artefacts",
+     "Rédiger la chronologie et expliquer comment chaque artefact l'appuie",
+     "Collecter selon l'ordre de volatilité : image mémoire avant image disque, toutes deux vérifiées par SHA-256, avec une chaîne de possession écrite pour chaque artefact",
+     "Analyser l'ensemble d'artefacts de base : $MFT et journal USN, Prefetch, Amcache et Shimcache, ruches du registre et dépôt WMI, journaux d'événements, historique du navigateur et traces de livraison des courriels",
+     "Bâtir la chronologie complète (Plaso/log2timeline) en UTC, mesurer et consigner le décalage d'horloge de chaque hôte, et étiqueter chaque événement avec son artefact source",
+     "Valider la chronologie contre les dossiers des projets 2, 4 et 6, combler ou borner honnêtement chaque lacune (y compris la lacune dans les journaux Linux), et certifier les listes d'éradication et de rétablissement à partir des artefacts"
+    ]
+   },
+   "8": {
+    "title": "Tableau de bord de sécurité infonuagique",
+    "desc": "Repérer les erreurs de configuration et les risques de sécurité infonuagiques.",
+    "cat": "Ingénierie de la sécurité",
+    "steps": [
+     "Choisir un compte infonuagique ou un locataire de labo que vous êtes autorisé à évaluer",
+     "Dresser la liste des erreurs de configuration à vérifier",
+     "Concevoir le tableau de bord : constats regroupés par risque",
+     "Documenter les principaux risques et la correction de chacun",
+     "Lancer le balayage automatisé (Prowler / ScoutSuite) pour la couverture, puis vérifier à la main chaque constat critique et élevé avec des preuves de configuration obtenues en ligne de commande avant de le consigner",
+     "Prouver l'exposition en toute sécurité quand la vérification le permet : tests d'accès anonyme au stockage et examen des journaux de flux pour l'exposition réseau, depuis une position d'évaluation autorisée seulement",
+     "Consigner pour chaque vérification la configuration erronée, le risque qu'elle crée, la correction et les exceptions légitimes, associés à ATT&CK",
+     "Corriger dans le locataire de labo, relancer le balayage pour fermer chaque constat, et ajouter des règles Config pour que les mêmes erreurs de configuration déclenchent une alarme en cas de dérive plutôt que d'attendre la prochaine évaluation"
+    ]
+   },
+   "9": {
+    "title": "Labo de sécurité d'Active Directory",
+    "desc": "S'exercer à la protection des identités, aux contrôles d'accès et au durcissement des systèmes.",
+    "cat": "Ingénierie de la sécurité",
+    "steps": [
+     "Construire un petit domaine de labo : un contrôleur de domaine, un poste de travail, des comptes de test",
+     "Auditer la politique de mots de passe, les groupes privilégiés et les comptes périmés",
+     "Appliquer les changements de durcissement un à la fois et retester",
+     "Documenter l'avant et l'après : ce qui a changé et pourquoi c'est important",
+     "Recueillir la base de référence du domaine avec BloodHound/SharpHound et PingCastle, plus des exportations Get-AD* (groupes, SPN, ACL, délégation, politiques de mots de passe), et consigner l'état initial de chaque vérification",
+     "Vérifier chaque chemin critique en toute sécurité dans le domaine de labo seulement : demander un ticket SPN, tester le chemin d'ACL du centre d'assistance avec un compte jetable et lancer une capture Responder limitée dans le temps pour prouver l'exposition LLMNR",
+     "Corriger un changement à la fois (appartenance aux groupes, migration SPN/gMSA, retrait d'ACL, délégation, GPO de durcissement) et retester le service touché après chaque changement",
+     "Recueillir de nouveau et consigner l'état final : aucun SPN sur des comptes non gMSA, aucune délégation sans contrainte, aucun droit hors niveau 0 sur des objets de niveau 0, et la vérification témoin toujours réussie"
+    ]
+   },
+   "10": {
+    "title": "Évaluation de la sécurité de Kubernetes",
+    "desc": "Examiner les configurations de grappe, les permissions et le RBAC.",
+    "cat": "Ingénierie de la sécurité",
+    "steps": [
+     "Monter une grappe locale jetable à évaluer",
+     "Examiner le RBAC : qui peut faire quoi, et signaler les rôles trop privilégiés",
+     "Vérifier les configurations des charges de travail : pods privilégiés, secrets, politiques réseau",
+     "Rédiger l'évaluation : constats classés par risque, avec les corrections",
+     "Recueillir l'état initial : sortie de kube-bench, exportations RBAC complètes (clusterrolebindings, rolebindings, examens can-i par identité), liste des NetworkPolicy et manifestes des charges de travail de chaque espace de noms",
+     "Prouver les chemins critiques en toute sécurité dans la grappe jetable seulement : lire un Secret d'un espace de noms avec le jeton du compte de service par défaut depuis un pod, tester l'accessibilité entre pods que permettent les NetworkPolicy manquantes, et soumettre une spécification de pod privilégié que Pod Security devrait refuser",
+     "Corriger un changement à la fois (liens cluster-admin, comptes de service par charge de travail, spécification du pod collecteur, rotation des secrets et chiffrement d'etcd, politiques réseau, options du plan de contrôle, modèle de pod durci) et retester la charge de travail touchée après chaque changement",
+     "Relancer kube-bench et l'exportation RBAC et consigner l'état final : aucun cluster-admin permanent hors du groupe d'administration désigné, Pod Security restreint appliqué, réseau en refus par défaut dans chaque espace de noms, événements d'audit de l'API acheminés vers le SIEM, et l'espace de noms témoin toujours conforme"
+    ]
+   },
+   "11": {
+    "title": "Labo de gestion des vulnérabilités",
+    "desc": "Balayer des systèmes autorisés, prioriser les constats et produire des rapports.",
+    "cat": "Ingénierie de la sécurité",
+    "steps": [
+     "Définir la portée : seulement les systèmes que vous possédez ou que vous êtes autorisé à balayer",
+     "Lancer un premier balayage contre vos cibles de labo",
+     "Prioriser les constats : gravité, plus exploitabilité, plus exposition",
+     "Produire le rapport sur lequel un gestionnaire peut agir",
+     "Définir par écrit la portée autorisée avant de balayer : les hôtes du labo, le contrôleur de domaine, le serveur de fichiers et les images lab-k8s seulement, avec les fenêtres de balayage et un responsable désigné pour chaque actif",
+     "Exécuter la découverte et des balayages de vulnérabilités avec authentification (Nessus/OpenVAS) sur toute la portée, et Trivy sur chaque image de conteneur épinglée, et sauvegarder la sortie brute des outils comme preuve",
+     "Prioriser chaque constat avec CVSS, plus CISA KEV, plus exploitabilité, plus exposition, plus criticité de l'actif, valider les faux positifs de l'outil avec les preuves de correctifs et de portages, et fusionner les doublons en constats uniques",
+     "Produire les trois rapports (sommaire exécutif, constats techniques, suivi des corrections avec responsables et ANS), corriger par ordre de priorité et relancer le balayage de chaque actif corrigé pour que chaque constat se ferme sur preuve de nouveau balayage"
+    ]
+   },
+   "12": {
+    "title": "Labo de sécurité des applications Web",
+    "desc": "Bâtir un processus de test et documenter les vulnérabilités.",
+    "cat": "Ingénierie de la sécurité",
+    "steps": [
+     "Installer localement une application d'exercice volontairement vulnérable",
+     "Bâtir votre processus de test : intercepter, énumérer, tester, consigner",
+     "Parcourir méthodiquement les classes de vulnérabilités courantes",
+     "Documenter chaque constat avec les étapes de reproduction et l'incidence",
+     "Mettre en place le processus de test de bout en bout : proxy Burp et navigateur configurés, ZAP et Nikto pour la couverture, deux comptes de labo par rôle et un journal de test qui consigne chaque requête, chaque réponse et chaque verdict",
+     "Énumérer l'application avant de la tester : exploration et découverte des répertoires, identification des technologies et des versions, inventaire des points d'accès et des paramètres, et matrice d'accès rôle par objet",
+     "Parcourir dans l'ordre les classes du guide de test OWASP (injection, XSS, contrôle d'accès, authentification et session, jetons, mauvaise configuration, SSRF) et confirmer à la main chaque piste de l'outil avant d'en faire un constat",
+     "Corriger un constat à la fois selon le modèle soc-prod, retester avec les requêtes originales exactes et consigner les preuves avant et après pour que chaque constat se ferme sur un nouveau test"
+    ]
+   },
+   "13": {
+    "title": "Projet de détection d'hameçonnage par IA",
+    "desc": "Mettre au point un système de base pour classer les courriels suspects.",
+    "cat": "IA et cybersécurité",
+    "steps": [
+     "Recueillir un ensemble d'exemples de courriels d'hameçonnage et de courriels légitimes",
+     "Choisir vos signaux : en-têtes, liens, langage, pièces jointes",
+     "Bâtir le classificateur et le tester sur des échantillons mis de côté",
+     "Rendre compte honnêtement de la précision : faux positifs et faux négatifs",
+     "Bâtir de bout en bout la chaîne de traitement des caractéristiques : authentification et alignement des en-têtes, vérification de l'expéditeur et des domaines trompeurs, extraction des URL avec résolution des redirections en bac à sable, caractéristiques linguistiques TF-IDF, et inspection du type de pièce jointe et des macros",
+     "Entraîner le classificateur par régression logistique contre la base de référence à règles seulement, ajuster les seuils de mise en quarantaine et d'examen, et verrouiller l'ensemble de test de 60 courriels mis de côté avant la notation finale",
+     "Noter l'ensemble mis de côté et consigner la matrice de confusion en nommant chaque erreur : les deux faux négatifs et les trois faux positifs, lus à la main et documentés",
+     "Intégrer le classificateur au SOC fusionné : les verdicts estampillent un en-tête de score pour la chasse du projet 2, les domaines et URL signalés vont à l'enrichissement du projet 5, les pièces jointes vont au bac à sable du projet 6 et le fichier .eml conservé rejoint l'ensemble de preuves du projet 7"
+    ]
+   }
+  },
+  "findings": {
+   "DET-01": {
+    "title": "Force brute : échecs répétés d'ouverture de session sur un seul compte",
+    "triage": "1. Confirmer l'IP source : hôte interne, passerelle VPN ou externe?\n2. Chercher un événement 4624 (succès) qui suit, pour le même compte ou la même IP. Un succès après des échecs se traite comme une compromission jusqu'à preuve du contraire.\n3. Demander au titulaire du compte et vérifier les registres de changement de mot de passe et de verrouillage.\n4. Chercher la même IP source contre d'autres comptes (pulvérisation ou force brute sur une seule cible).\n5. Si l'activité est malveillante : désactiver le compte, bloquer la source au pare-feu et forcer la réinitialisation du mot de passe.",
+    "fp": "Faux positifs courants : utilisateur qui a oublié un mot de passe changé (échecs groupés en début de journée, puis appel au soutien technique), comptes de service avec un identifiant enregistré périmé et analyseurs de vulnérabilités. Réglage : exclure les IP d'analyseurs approuvés, relever le seuil pour les comptes de service, mais alerter sur tout succès après des échecs."
+   },
+   "DET-02": {
+    "title": "Pulvérisation de mots de passe : un même mot de passe essayé sur de nombreux comptes",
+    "triage": "1. Lister chaque compte visé et vérifier si l'un a ouvert une session avec succès plus tard depuis la même source.\n2. Vérifier si la source est une sortie VPN ou mandataire connue, ou une IP externe inconnue.\n3. Recouper avec les journaux de connexion Entra ID et M365 pour la même période.\n4. Si un compte a réussi : escalader en incident, le réinitialiser, puis examiner les règles de boîte aux lettres et les sessions.\n5. Bloquer la source et envisager de resserrer l'accès conditionnel et l'application de l'AMF.",
+    "fp": "Faux positifs courants : application ou client de courriel mal configuré qui réessaie plusieurs boîtes par une même passerelle, et sortie NAT ou VPN partagée qui fait paraître plusieurs utilisateurs comme une seule source. Réglage : n'autoriser les IP de passerelle connues que si un signal d'appareil ou de conformité les accompagne. Garder le seuil de comptes distincts : c'est lui qui distingue la pulvérisation d'un utilisateur distrait."
+   },
+   "DET-03": {
+    "title": "PowerShell avec exécution encodée ou masquée",
+    "triage": "1. Décoder hors ligne la charge Base64 (UTF-16LE) et lire ce qu'elle fait réellement.\n2. Identifier le processus parent : Office, un navigateur ou un installateur change complètement le verdict.\n3. Vérifier Sysmon 3 (réseau) et 11 (création de fichier) pour le même GUID de processus dans les 5 minutes suivantes.\n4. Isoler l'hôte si la charge télécharge ou exécute une deuxième étape.\n5. Recueillir le document ou le script qui l'a lancée comme preuve avant le nettoyage.",
+    "fp": "Faux positifs courants : des scripts d'administration légitimes, des déploiements SCCM ou Intune et certains installateurs utilisent -EncodedCommand. Réglage : autoriser selon le processus parent, le signataire et l'empreinte du script connu, jamais selon « PowerShell est permis ». Un parent Word ou Excel n'est presque jamais légitime dans ce laboratoire."
+   },
+   "DET-04": {
+    "title": "Accès à la mémoire de LSASS : tentative de vol d'identifiants",
+    "triage": "1. Traiter comme critique jusqu'à preuve du contraire : un accès à LSASS par un binaire non système est le schéma de Mimikatz.\n2. Isoler tout de suite l'hôte du réseau, en le laissant allumé pour conserver la preuve en mémoire.\n3. Identifier le compte qui exécute le processus source. Supposer que ses identifiants, et tous ceux utilisés sur cet hôte, sont exposés.\n4. Forcer la réinitialisation des mots de passe de tous les comptes qui ont ouvert une session sur l'hôte, en commençant par les administrateurs.\n5. Chercher dans tout le parc la même empreinte du binaire source.",
+    "fp": "Faux positifs rares : certains produits EDR et antivirus, ainsi que le Rapport d'erreurs Windows, touchent LSASS. Réglage : n'autoriser que les outils de sécurité signés, selon le chemin complet et l'éditeur. Ne jamais baisser la gravité de cette règle pour réduire le bruit : corriger plutôt la liste d'autorisation. Activer Credential Guard et la protection LSA (RunAsPPL) comme pendant préventif de cette détection."
+   },
+   "DET-05": {
+    "title": "Tâche planifiée créée pour assurer la persistance",
+    "triage": "1. Lire le XML de la tâche : qu'est-ce qui s'exécute, d'où, sous quel compte et à quel déclencheur?\n2. Un binaire dans Users\\Public, AppData, Temp ou ProgramData est un signal malveillant fort.\n3. Comparer le moment de création de la tâche aux autres activités de l'utilisateur (un processus suspect tournait-il juste avant?).\n4. Calculer l'empreinte du binaire cible et la vérifier auprès de vos sources de renseignement.\n5. Si l'activité est malveillante : désactiver (sans supprimer tout de suite), conserver le XML et le binaire comme preuve, puis retirer.",
+    "fp": "Faux positifs courants : les programmes de mise à jour (navigateurs, Adobe, outils de collaboration) et les scripts de déploiement des TI créent des tâches en continu. Réglage : tenir une liste de confiance selon le nom de la tâche, le chemin cible et le signataire. Alerter fermement sur toute tâche qui pointe vers un dossier accessible en écriture par l'utilisateur, peu importe son nom : les attaquants nomment leurs tâches pour se fondre dans la masse (« UpdateCheck », « GoogleUpdate »)."
+   },
+   "DET-06": {
+    "title": "Nouveau compte créé ou ajouté à un groupe privilégié",
+    "triage": "1. Qui a fait le changement, et existe-t-il un billet ou un registre de changement?\n2. Le compte créateur a-t-il lui-même été compromis récemment (vérifier les alertes des règles 1 à 4)?\n3. Vérifier si le nouveau compte a ouvert une session, d'où, et ce qu'il a touché.\n4. Si le changement est non autorisé : désactiver le nouveau compte, retirer l'appartenance au groupe et traiter le compte créateur comme compromis.\n5. Examiner tous les autres changements du même créateur des dernières 24 h.",
+    "fp": "Faux positifs courants : provisionnement par le soutien technique, intégration de nouveaux employés et accès administrateur d'urgence. Réglage : recouper avec votre système de billets quand c'est possible et ne supprimer l'alerte que si le créateur, les heures ouvrables et la référence du billet concordent. Ne jamais supprimer les événements 4720 et 4732 provenant de comptes de service ou hors TI."
+   },
+   "DET-07": {
+    "title": "Exécution à distance par les partages administratifs SMB (schéma PsExec)",
+    "triage": "1. Identifier l'hôte source et le compte : s'agit-il d'un administrateur qui fait un travail planifié?\n2. Chercher d'abord des signes de compromission sur l'hôte source : un déplacement latéral signifie le plus souvent que le premier hôte est déjà compromis.\n3. Voir ce qui s'est exécuté sur la cible après le démarrage du service (Sysmon 1, processus enfants).\n4. Recenser tous les autres hôtes touchés par le même compte durant la période : c'est votre périmètre d'impact.\n5. Si l'activité est non autorisée : isoler la source et la cible, désactiver le compte et retirer le service.",
+    "fp": "Faux positifs courants : PsExec de Sysinternals est aussi un outil d'administration légitime, et certains produits de déploiement ou de surveillance suivent le même schéma. Réglage : autoriser des postes d'administration précis et des comptes d'administrateur nommés pendant les fenêtres de changement. Le même événement venant d'un poste d'utilisateur ordinaire est un incident, pas du bruit."
+   },
+   "DET-08": {
+    "title": "Suppression de clichés instantanés : précurseur de rançongiciel",
+    "triage": "1. Isoler l'hôte tout de suite : cette commande s'exécute habituellement quelques secondes avant le début du chiffrement massif.\n2. Arrêter l'arborescence du processus parent et chercher l'activité de renommage ou de chiffrement de fichiers (rafales Sysmon 11, changements d'extension).\n3. Trouver le patient zéro : comment le binaire parent est-il arrivé (courriel, téléchargement, déplacement latéral)?\n4. Vérifier les autres hôtes pour le même binaire parent avant qu'il s'y déclenche.\n5. Ne pas redémarrer ni effacer : conserver le disque pour l'analyse judiciaire (le projet 7 prend le relais).",
+    "fp": "Très peu de faux positifs légitimes : les logiciels de sauvegarde gèrent parfois les clichés instantanés, et les administrateurs redimensionnent le stockage des clichés. Réglage : autoriser le chemin exact du binaire et le compte de votre produit de sauvegarde. La commande « Delete Shadows /all /quiet » lancée par un processus en contexte utilisateur n'a aucune justification d'affaires courante."
+   },
+   "DET-09": {
+    "title": "Persistance par clé Run du registre",
+    "triage": "1. Résoudre la valeur : quel binaire s'exécute à chaque ouverture de session, et est-il signé?\n2. Recouper l'horodatage : il tombe souvent à quelques secondes d'une tentative de persistance par tâche planifiée ou par service (même acteur qui prépare des copies de secours).\n3. Vérifier la date de première apparition du binaire et son empreinte auprès des renseignements.\n4. Si l'activité est malveillante : exporter la clé comme preuve, puis retirer la valeur et mettre le binaire en quarantaine.\n5. Chercher le même nom de valeur et la même empreinte de binaire sur tous les hôtes.",
+    "fp": "Faux positifs courants : Teams, OneDrive, Spotify et de nombreux programmes de mise à jour écrivent légitimement des clés Run, mais elles pointent vers Program Files ou vers leurs chemins AppData signés. La clé du réglage est le chemin cible : les clés Run qui pointent vers Temp, Public ou des binaires ProgramData non signés restent en alerte."
+   },
+   "DET-10": {
+    "title": "Tunnellisation DNS : requêtes DNS anormalement longues ou en grand nombre",
+    "triage": "1. Confirmer le domaine parent : enregistré récemment, service de tunnellisation connu ou domaine utilisé par l'organisation?\n2. Mesurer le volume et l'entropie des sous-domaines par rapport à la référence de l'hôte : la tunnellisation est un schéma, pas une seule requête.\n3. Identifier le processus qui fait la requête (Sysmon 22 indique l'image) et se demander s'il devrait faire du DNS lui-même.\n4. Bloquer le domaine au DNS ou au pare-feu et le rediriger vers un puits si vos outils le permettent.\n5. Traiter la tunnellisation confirmée comme de l'exfiltration (T1048) jusqu'à ce qu'on puisse délimiter ce qui est sorti.",
+    "fp": "Faux positifs courants : la prélecture DNS, les services de CDN et d'antihameçonnage aux longs sous-domaines, les clients DNS sur HTTPS et les mises à jour logicielles légitimes basées sur le DNS. Réglage : établir une référence par hôte pendant une semaine avant d'appliquer la règle, et autoriser les domaines de sécurité et de CDN connus. Garder la combinaison entropie et volume : la longueur seule déclenche trop souvent."
+   },
+   "INV-01": {
+    "title": "Windows : échecs d'ouverture de session suivis d'une réussite (force brute réussie)"
+   },
+   "INV-02": {
+    "title": "Linux : force brute SSH dans auth.log"
+   },
+   "INV-03": {
+    "title": "Linux : élévation de privilèges sudo et modification de sudoers"
+   },
+   "INV-04": {
+    "title": "Pare-feu : balayage de ports, une source et de nombreux ports refusés"
+   },
+   "INV-05": {
+    "title": "Pare-feu : balisage sortant vers une adresse IP externe rare"
+   },
+   "INV-06": {
+    "title": "Ouvertures de session hors des heures : comptes valides au mauvais moment"
+   },
+   "INV-07": {
+    "title": "Corrélation entre sources : une même IP d'attaquant dans le pare-feu, Windows et Linux"
+   },
+   "INV-08": {
+    "title": "Linux : lacune dans les journaux et indices de falsification"
+   },
+   "YARA-01": {
+    "title": "Texte de note de rançon et instructions de récupération dans un fichier déposé"
+   },
+   "YARA-02": {
+    "title": "Extensions et noms de fichiers typiques de rançongiciels connus"
+   },
+   "YARA-03": {
+    "title": "Exécutable compressé à forte entropie important des API de chiffrement"
+   },
+   "BEH-01": {
+    "title": "Renommages de fichiers et changements d'extension en masse sur une courte période"
+   },
+   "BEH-02": {
+    "title": "Destruction de clichés instantanés, de catalogues de sauvegarde et de moyens de récupération"
+   },
+   "BEH-03": {
+    "title": "Fichiers pièges modifiés : signal d'alerte le plus précoce d'un chiffrement"
+   },
+   "BEH-04": {
+    "title": "Notes de rançon créées dans de nombreux répertoires à la fois"
+   },
+   "BEH-05": {
+    "title": "Profil de processus suspect : binaire non signé dans un chemin accessible en écriture par l'utilisateur, avec accès massif aux fichiers"
+   },
+   "BEH-06": {
+    "title": "Chiffrement de partages réseau depuis un seul poste"
+   },
+   "HUNT-01": {
+    "title": "Entrée par LOLBIN : binaires Windows signés qui téléchargent du contenu distant"
+   },
+   "HUNT-02": {
+    "title": "Chaînes parent-enfant inhabituelles : Office ou le navigateur lance un interpréteur de commandes"
+   },
+   "HUNT-03": {
+    "title": "Chasse à la prévalence : exécutables vus pour la première fois ou rares dans le parc"
+   },
+   "HUNT-04": {
+    "title": "Persistance au-delà des règles : abonnements d'événements WMI et services malveillants"
+   },
+   "HUNT-05": {
+    "title": "Injection de processus : threads distants et descripteurs vers des processus de confiance"
+   },
+   "HUNT-06": {
+    "title": "Rafale de découverte : un seul compte cartographie l'environnement en quelques minutes"
+   },
+   "HUNT-07": {
+    "title": "Chasse aux balises avec gigue : connexions sortantes régulières qui contournent la règle d'intervalle"
+   },
+   "HUNT-08": {
+    "title": "Préparation de l'exfiltration : archives et dossiers de transit avant la sortie des données"
+   },
+   "ENR-01": {
+    "title": "IP : 203.0.113.87, source de l'attaquant (balayage, force brute SSH et RDP)"
+   },
+   "ENR-02": {
+    "title": "IP : 198.51.100.23:8443, destination de commande et contrôle"
+   },
+   "ENR-03": {
+    "title": "Domaine : tunnel.example.net, domaine parent de la tunnellisation DNS"
+   },
+   "ENR-04": {
+    "title": "Hachage : upd.exe (SHA-256 9f2c…a41b), le principal binaire de l'acteur"
+   },
+   "ENR-05": {
+    "title": "Hachage : charge utile stage2 (SHA-256 44d0…c9e2), le hachage que le renseignement ne peut pas écarter"
+   },
+   "ENR-06": {
+    "title": "Hachage : docs.7z (SHA-256 c4a8…2f19), l'archive d'exfiltration préparée"
+   },
+   "ENR-07": {
+    "title": "URL et portefeuille : URL .onion de la note de rançon et adresse BTC"
+   },
+   "ENR-08": {
+    "title": "Hachage (témoin) : ~update.exe, clôture de la chasse non concluante du projet 4"
+   },
+   "SBX-01": {
+    "title": "Triage statique : upd.exe avant la détonation (hachages, chaînes, importations, capacités)"
+   },
+   "SBX-02": {
+    "title": "Exécution dynamique : arbre des processus et persistance d'upd.exe (clé Run et tâche planifiée reproduites)"
+   },
+   "SBX-03": {
+    "title": "Comportement réseau : balisage d'upd.exe et téléchargement de stage2 contre un Internet simulé"
+   },
+   "SBX-04": {
+    "title": "L'échantillon non documenté : détonation de la charge utile stage2 (44d0…c9e2), injection et poignée de main C2 documentées"
+   },
+   "SBX-05": {
+    "title": "Analyse de l'appât : Invoice_Q3.docm, la macro à l'origine de l'incident"
+   },
+   "SBX-06": {
+    "title": "Comportement d'impact : commandes anti-récupération et chiffrement de fichiers de test sous observation"
+   },
+   "SBX-07": {
+    "title": "Comportement d'évasion : vérifications de l'environnement et exécution différée dans upd.exe"
+   },
+   "SBX-08": {
+    "title": "Témoin bénin : ~update.exe exécuté dans le bac à sable, le témoin qui valide la méthode"
+   },
+   "FOR-01": {
+    "title": "Image mémoire : la charge utile stage2 injectée, extraite d'explorer.exe"
+   },
+   "FOR-02": {
+    "title": "Image disque et $MFT/journal USN : la chronologie du système de fichiers de tout l'incident"
+   },
+   "FOR-03": {
+    "title": "Artefacts d'exécution : Prefetch, Amcache et Shimcache prouvent ce qui s'est exécuté, quand et combien de fois"
+   },
+   "FOR-04": {
+    "title": "Artefacts de persistance : ruches du registre et dépôt WMI, récupérés à partir du disque"
+   },
+   "FOR-05": {
+    "title": "Chronologie complète : tous les artefacts sur une seule horloge (Plaso) et problème de décalage d'horloge résolu"
+   },
+   "FOR-06": {
+    "title": "Artefacts de livraison : historique du navigateur, Zone.Identifier et trace de courriel d'Invoice_Q3.docm"
+   },
+   "FOR-07": {
+    "title": "Criminalistique Linux : les artefacts de LINUX-LAB01 bornent la lacune de journaux de 02 h 12 à 02 h 47 au lieu de la deviner"
+   },
+   "FOR-08": {
+    "title": "Récupération d'artefacts supprimés : enregistrements de journaux reconstitués, stage2.dat d'origine et comparaison des clichés instantanés"
+   },
+   "CLD-01": {
+    "title": "Compartiment S3 public : le compartiment de preuves forensiques permet le List et le Get anonymes"
+   },
+   "CLD-02": {
+    "title": "Compte racine et utilisateurs de la console sans MFA, et clé d'accès racine active"
+   },
+   "CLD-03": {
+    "title": "IAM trop privilégié : AdministratorAccess sur un utilisateur du quotidien et politique d'ingestion avec caractère générique"
+   },
+   "CLD-04": {
+    "title": "Des groupes de sécurité exposent SSH et RDP à tout Internet (0.0.0.0/0)"
+   },
+   "CLD-05": {
+    "title": "Lacunes de journalisation d'audit : CloudTrail dans une seule région, validation désactivée, GuardDuty dans 1 région sur 3"
+   },
+   "CLD-06": {
+    "title": "Instance RDS accessible publiquement et non chiffrée, avec un cliché partagé avec tous les comptes"
+   },
+   "CLD-07": {
+    "title": "IMDSv1 encore permis sur EC2, et clés d'accès périmées ou jamais utilisées"
+   },
+   "CLD-08": {
+    "title": "Vérification témoin (réussie) : le compartiment d'archives des journaux est privé, versionné et chiffré, et le chiffrement EBS par défaut est activé"
+   },
+   "AD-01": {
+    "title": "Prolifération de comptes privilégiés : Domain Admins contient des comptes du quotidien, de service et des comptes d'incident oubliés"
+   },
+   "AD-02": {
+    "title": "Comptes de service vulnérables au Kerberoasting : SPN sur des comptes d'utilisateurs avec RC4 et mots de passe vieux de 6 ans"
+   },
+   "AD-03": {
+    "title": "Politique d'identité faible : mots de passe de domaine de 7 caractères, aucun verrouillage, un compte sans préauthentification et un compte à chiffrement réversible"
+   },
+   "AD-04": {
+    "title": "Comptes périmés et oubliés : comptes créés pendant l'incident toujours actifs, 11 comptes dormants depuis plus de 180 jours"
+   },
+   "AD-05": {
+    "title": "ACL et droits de GPO dangereux : le centre d'assistance peut modifier une GPO liée à l'UO des contrôleurs de domaine et détient GenericAll sur le groupe Domain Admins"
+   },
+   "AD-06": {
+    "title": "Abus de délégation : délégation sans contrainte sur un serveur membre et service pouvant déléguer au contrôleur de domaine"
+   },
+   "AD-07": {
+    "title": "Lacunes de durcissement : pas de LAPS, un mot de passe d'administrateur local partagé, protection de LSASS désactivée, signature SMB/LDAP non exigée, LLMNR et NTLMv1 toujours actifs"
+   },
+   "AD-08": {
+    "title": "Vérification témoin (réussie) : Protected Users, politique d'administrateur à granularité fine de 20 caractères, Corbeille et audit du contrôleur de domaine transmis au SIEM sont tous en place"
+   },
+   "K8S-01": {
+    "title": "Prolifération de cluster-admin : cluster-admin est lié à un compte de stagiaire oublié et à un compte de service permanent de l'intégration continue"
+   },
+   "K8S-02": {
+    "title": "Abus du compte de service par défaut : les charges de travail s'exécutent avec le compte de service par défaut de l'espace de noms, jeton monté automatiquement, avec droits d'édition et accès aux secrets"
+   },
+   "K8S-03": {
+    "title": "Pods privilégiés : le DaemonSet collecteur de journaux s'exécute en mode privilégié avec hostPID, hostNetwork et le système de fichiers racine de l'hôte monté"
+   },
+   "K8S-04": {
+    "title": "Hygiène des secrets : chiffrement d'etcd au repos désactivé, identifiants en valeurs littérales d'environnement dans les manifestes Git, et le rôle des développeurs peut lister les Secrets de l'espace de noms"
+   },
+   "K8S-05": {
+    "title": "Aucune NetworkPolicy hors de l'espace de noms de contrôle : tout pod peut joindre tout pod, l'adresse des métadonnées infonuagiques et le serveur d'API"
+   },
+   "K8S-06": {
+    "title": "Lacunes du plan de contrôle (kube-bench) : authentification anonyme laissée active, aucune journalisation d'audit de l'API, authentification et autorisation du kubelet faibles sur les nœuds de travail"
+   },
+   "K8S-07": {
+    "title": "Lacunes de durcissement des charges de travail : conteneurs exécutés en root, élévation de privilèges permise, images :latest et aucune limite de ressources hors de l'espace de noms de contrôle"
+   },
+   "K8S-08": {
+    "title": "Vérification témoin (réussie) : l'espace de noms soc-prod applique Pod Security restreint, des comptes de service délimités, un réseau en refus par défaut et des charges de travail épinglées par condensat"
+   },
+   "VULN-01": {
+    "title": "À corriger en premier : Log4Shell (CVE-2021-44228) dans la bibliothèque de journalisation Java du tableau de bord de renseignement sur les menaces"
+   },
+   "VULN-02": {
+    "title": "Contrôleur de domaine sans son correctif Netlogon : exposition à Zerologon (CVE-2020-1472) sur DC-LAB01"
+   },
+   "VULN-03": {
+    "title": "SMBv1 toujours activé et MS17-010 non corrigé sur le serveur de fichiers (CVE-2017-0144, famille EternalBlue)"
+   },
+   "VULN-04": {
+    "title": "Élévation de privilèges Linux : sudo vulnérable à Baron Samedit (CVE-2021-3156) sur LINUX-LAB01"
+   },
+   "VULN-05": {
+    "title": "Dette des images de conteneurs : 87 constats Trivy dans l'image siem-ingest, dont 4 critiques, réglés en reconstruisant la base et non en traquant les CVE"
+   },
+   "VULN-06": {
+    "title": "La cause profonde : échec de la cadence des correctifs, WIN-LAB01 et WIN-LAB02 en retard de trois cycles, exposés à PrintNightmare (CVE-2021-34527)"
+   },
+   "VULN-07": {
+    "title": "Sécurité de transport faible sur le tableau de bord Web du SIEM : TLS 1.0/1.1 activés, chiffrement SWEET32, certificat interne expiré"
+   },
+   "VULN-08": {
+    "title": "Vérification témoin (réussie) : l'image de poste reconstruite et les conteneurs soc-prod sont propres au balayage, avec zéro critique, zéro élevé et zéro KEV"
+   },
+   "WEB-01": {
+    "title": "Injection SQL dans la recherche d'indicateurs : contournement de l'authentification et extraction par UNION"
+   },
+   "WEB-02": {
+    "title": "Script intersite stocké dans le champ de note d'incident : la charge persiste pour l'analyste suivant"
+   },
+   "WEB-03": {
+    "title": "Contrôle d'accès défaillant : IDOR sur les rapports d'incident, il suffit de changer un numéro pour lire le dossier d'un autre analyste"
+   },
+   "WEB-04": {
+    "title": "Authentification et gestion de session défaillantes : aucun verrouillage, aucune rotation de session, la déconnexion n'invalide rien"
+   },
+   "WEB-05": {
+    "title": "Défaillances de gestion des JWT : algorithme none accepté et secret de signature faible qui se casse hors ligne"
+   },
+   "WEB-06": {
+    "title": "Mauvaise configuration de sécurité : erreurs avec trace d'appels, listage de répertoires, point de débogage actif et en-têtes de sécurité manquants"
+   },
+   "WEB-07": {
+    "title": "Falsification de requête côté serveur dans le module d'enrichissement d'URL : le serveur peut être dirigé vers des services internes"
+   },
+   "WEB-08": {
+    "title": "Vérification témoin (réussie) : l'interface Web durcie de soc-prod refuse le même processus de bout en bout"
+   },
+   "PHISH-01": {
+    "title": "Authentification des en-têtes : échecs SPF, DKIM et DMARC avec domaines d'expéditeur non alignés"
+   },
+   "PHISH-02": {
+    "title": "Usurpation d'expéditeur : domaines trompeurs et usurpation du nom affiché"
+   },
+   "PHISH-03": {
+    "title": "Analyse des URL : décalage du lien, chaînes de redirection et destinations de collecte d'identifiants"
+   },
+   "PHISH-04": {
+    "title": "Classification du langage : modèle de texte TF-IDF avec lexique d'urgence et d'identifiants"
+   },
+   "PHISH-05": {
+    "title": "Classification des pièces jointes : l'appât Invoice_Q3.docm, rejoué dans le système terminé"
+   },
+   "PHISH-06": {
+    "title": "Notation combinée et évaluation sur l'ensemble mis de côté : la matrice de confusion, présentée honnêtement"
+   },
+   "PHISH-07": {
+    "title": "Compromission de courriel d'affaires : aucun lien, aucune pièce jointe, rien à détecter pour les caractéristiques de contenu"
+   },
+   "PHISH-08": {
+    "title": "Vérification témoin (réussie) : le courrier légitime est livré, avec des scores et des raisons qu'un analyste peut vérifier"
+   }
+  }
+ }
 }
