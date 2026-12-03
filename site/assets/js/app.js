@@ -8,7 +8,7 @@ import {validView} from "./routes.js";
 import {closeSearch, doSearch, pickResult, sch} from "./search.js";
 import {renderRail, tick} from "./shell.js";
 import {P, S, ctx, save, setStatus} from "./state.js";
-import {$, copy} from "./ui.js";
+import {$, copy, tabKeys, toggleChart} from "./ui.js";
 import {runDet} from "./tools/detection.js";
 import {runEnrich} from "./tools/enrich.js";
 import {runHunt} from "./tools/hunts.js";
@@ -33,6 +33,7 @@ function afterRender(){
  const eq=$("#eq");if(eq){eq.addEventListener("keydown",e=>{if(e.key==="Enter")runEnrich()});if(S.sel.eqAuto){S.sel.eqAuto=false;runEnrich(S.sel.eq)}}
 }
 document.addEventListener("click",e=>{
+ const ct=e.target.closest("[data-chart-toggle]");if(ct){toggleChart(ct);return}
  const t=e.target.closest("[data-info],[data-role],[data-tpri],[data-go],[data-act],[data-tab],[data-open],[data-ind],[data-srcg],[data-qst],[data-qsev],[data-msev],[data-setst],[data-dtab],[data-enrich],[data-lqs],[data-hunt],[data-sbx],[data-vmove],[data-phs],[data-ri]");if(!t)return;const d=t.dataset;
  if(d.info){e.stopPropagation();if(S.infoBtn===t){closeInfo();return}openInfo(d.info,t);return}
  if(d.role!=null){P.role=d.role||null;save();render();return}
@@ -67,7 +68,7 @@ document.addEventListener("click",e=>{
  else if(a==="run-det")runDet();else if(a==="run-logs")runLogs();else if(a==="run-yara")runYara();else if(a==="run-hunt")runHunt();else if(a==="run-enrich")runEnrich();else if(a==="run-phish")runPhish();
 });
 document.addEventListener("change",e=>{const k=e.target.dataset?.fix;if(k){setStatus(k,e.target.checked?"resolved":"open");render()}});
-document.addEventListener("keydown",e=>{const tr=e.target.closest?.("tr.pick");if(tr&&(e.key==="Enter"||e.key===" ")){e.preventDefault();S.sel.ind=tr.dataset.ind;render();const n=document.querySelector(`tr[data-ind="${tr.dataset.ind}"]`);n&&n.focus();return}
+document.addEventListener("keydown",e=>{if(tabKeys(e))return;const tr=e.target.closest?.("tr.pick");if(tr&&(e.key==="Enter"||e.key===" ")){e.preventDefault();S.sel.ind=tr.dataset.ind;render();const n=document.querySelector(`tr[data-ind="${tr.dataset.ind}"]`);n&&n.focus();return}
  if(e.key==="Escape"){if($("#pop").classList.contains("on")){closeInfo();return}if(S.drawer){closeDrawer();return}closeSearch();return}
  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable;
  if(e.target.id==="q"&&$("#results").classList.contains("on")){const bs=[...document.querySelectorAll("#results [data-ri]")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sch.sel=Math.max(0,Math.min(bs.length-1,sch.sel+(e.key==="ArrowDown"?1:-1)));bs.forEach((b,i)=>b.classList.toggle("sel",i===sch.sel));bs[sch.sel]?.scrollIntoView({block:"nearest"})}else if(e.key==="Enter"){e.preventDefault();pickResult(sch.res[sch.sel<0?0:sch.sel])}return}

@@ -1,14 +1,14 @@
 /* SOC module view and the module report text. */
 import {openCount} from "../shell.js";
 import {S, ctx, statusOf} from "../state.js";
-import {SEVS, SW, esc, itemRow, linkify, sevTag, tabs} from "../ui.js";
+import {SEVS, SW, esc, itemRow, linkify, sevTag, legacyTabs} from "../ui.js";
 import {TOOLS} from "../tools/index.js";
 import {postureTool} from "../tools/posture.js";
 
 export function vModule(num){
   const m=ctx.MOD[num];const v="soc-m"+num;
   const toolName={1:"Rule tester",2:"Log search",3:"YARA tester",4:"Run a hunt",5:"Enrich",6:"Sandbox replay",7:"Super-timeline",8:"Posture board",9:"Posture board",10:"Posture board",11:"Patch order",12:"Posture board",13:"Classify email"}[num];
-  const t=tabs(v,[["findings","Findings"],["tool",toolName],["writeup","Write-up"],["report","Report"],["steps","Checklist"]]);
+  const t=legacyTabs(v,[["findings","Findings"],["tool",toolName],["writeup","Write-up"],["report","Report"],["steps","Checklist"]]);
   const sf=S.sel["msev"+num]||"all";
   let body="";
   if(t.cur==="findings"){const list=m.items.filter(i=>sf==="all"||i.sev===sf);body=`<div class="chips" style="margin-bottom:12px">${["all",...SEVS].filter(s=>s==="all"||m.items.some(i=>i.sev===s)).map(s=>`<button class="chip" data-msev="${s}" aria-pressed="${sf===s}">${s==="all"?`All (${m.items.length})`:`${sevTag(s)} ${m.items.filter(i=>i.sev===s).length}`}</button>`).join("")}</div><div class="list">${list.map(itemRow).join("")}</div>`}

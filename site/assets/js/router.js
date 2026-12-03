@@ -3,7 +3,7 @@ import {infoBtn} from "./info.js";
 import {validView, viewLabel} from "./routes.js";
 import {renderRail} from "./shell.js";
 import {S} from "./state.js";
-import {$, labelStackCells} from "./ui.js";
+import {$, applyVars, labelStackCells} from "./ui.js";
 import {vBrief} from "./views/brief.js";
 import {vBylaw} from "./views/bylaw.js";
 import {vLive} from "./views/conditions.js";
@@ -32,5 +32,5 @@ export function render(){
   document.title=viewLabel(v)+" · Operations Console";
   hooks.afterRender();
   const th=$("#top").offsetHeight;document.documentElement.style.setProperty("--toph",th+"px");
-  labelStackCells($("#main"));
+  labelStackCells($("#main"));applyVars($("#main"));
 }

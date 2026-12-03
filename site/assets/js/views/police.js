@@ -3,11 +3,11 @@ import {fmt, pctTxt, ratio} from "../format.js";
 import {infoBtn} from "../info.js";
 import {liveMissing} from "../live.js";
 import {S, ctx} from "../state.js";
-import {L, bars, esc, freshTag, kpi, srcLine, tabs} from "../ui.js";
+import {L, bars, esc, freshTag, kpi, srcLine, legacyTabs} from "../ui.js";
 import {O, ind, toneOf} from "./shared.js";
 
 export function vPolice(){
-  const o=O();const t=tabs("ps-police",[["explore","Indicators"],["ytd","2026 year to date"],["mix","Crime mix"],["totals","Two totals and context"]]);
+  const o=O();const t=legacyTabs("ps-police",[["explore","Indicators"],["ytd","2026 year to date"],["mix","Crime mix"],["totals","Two totals and context"]]);
   let body="";
   if(t.cur==="explore"){
     const sel=ind(S.sel.ind||"total")||o.INDICATORS[3];const r=ratio(sel.cy,sel.py),tone=toneOf(sel);

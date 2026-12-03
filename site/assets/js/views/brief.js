@@ -1,10 +1,10 @@
 /* Public safety briefing view. */
 import {S} from "../state.js";
-import {esc, tabs} from "../ui.js";
+import {esc, legacyTabs} from "../ui.js";
 import {O} from "./shared.js";
 
 export function vBrief(){
-  const o=O();const T=S.tab["ps-brief"]||"beats";const t=tabs("ps-brief",[["beats","Three points"],["watch","Watchlist"],["findings","Findings"],["sitrep","Situation report"]]);
+  const o=O();const T=S.tab["ps-brief"]||"beats";const t=legacyTabs("ps-brief",[["beats","Three points"],["watch","Watchlist"],["findings","Findings"],["sitrep","Situation report"]]);
   let body="";
   if(t.cur==="beats")body=`<div class="grid g3">${o.BEATS.map(b=>`<article class="card"><span class="pill ${b.tone==="watch"?"watchp":b.tone}">${b.tone==="signal"?"Police":b.tone==="watch"?"Fire":"Paramedics"}</span><h3 style="margin-top:10px">${esc(b.title)}</h3><p class="dim" style="margin-top:6px">${esc(b.text)}</p></article>`).join("")}</div>
    <div class="sec"><h2>Coverage on this desk</h2><div class="card"><table class="stack"><thead><tr><th>Service</th><th>Year</th><th>Source</th></tr></thead><tbody>${o.COVERAGE.map(c=>`<tr><td><b>${esc(c.service)}</b></td><td>${esc(c.year)}</td><td class="dim">${esc(c.what)}</td></tr>`).join("")}</tbody></table></div></div>`;
