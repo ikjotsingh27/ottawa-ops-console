@@ -31,7 +31,7 @@ export function vModule(num){
     body=panel({title:t("module.tab.steps"),body:`<ol class="ui-steps">${m.steps.map(s=>`<li>${esc(s)} <span class="ui-done"><span class="ui-sr">${esc(t("module.stepDone"))}</span></span></li>`).join("")}</ol><p class="ui-caption">${esc(t("module.stepsNote"))}${m.url?` ${esc(t("module.brief"))}${colon()} <a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.url)}</a>`:""}</p>`});
   }
   const done=m.items.length-openCount(num);
-  const head=pageHeader({title:m.title,agency:t("module.of",{n:num,total:13}),bottom:m.desc,info:infoBtn("soc-m")});
+  const head=pageHeader({title:m.title,agency:t("module.of",{n:num,total:13}),bottom:m.desc,info:infoBtn("module")});
   const prog=`<div class="ui-modbar"><p class="ui-modcat"><span class="ui-modcat-k">${esc(t("module.category"))}${colon()}</span> ${esc(m.cat)}</p><div class="ui-modprog"><span class="ui-modprog-text">${esc(t("module.triaged",{done,total:m.items.length}))}</span>${progress({label:t("module.progress"),now:done,max:m.items.length})}</div></div>`;
   return`<div class="ui-soc-stack">${head}${prog}<div>${tabs(v,list)}${tabPanel(v,list,`<div id="tool" class="ui-tabbody">${body}</div>`)}</div></div>`;
 }
