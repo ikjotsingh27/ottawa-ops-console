@@ -4,7 +4,7 @@ import {t} from "../i18n/index.js";
 import {S, ctx} from "../state.js";
 import {chip, columns, curTab, esc, gauge, pageHeader, panel, table, tabPanel, tabs} from "../ui.js";
 import {O} from "./shared.js";
-import {link, stack, wrap} from "./ps-parts.js";
+import {enList, link, stack, wrap} from "./ps-parts.js";
 
 const GROUPS=["all","police","city","ons","reports"];
 const trk=(k,fallback)=>{const v=t(k);return v===k?fallback:v};
@@ -19,6 +19,7 @@ export function vSources(){
     body=controls+cards;
   }else if(cur==="live")body=liveTable();
   else body=columns(o.CAVEATS.map(c=>[6,panel({level:2,title:c.title,body:`<p>${esc(c.text)}</p>`})]));
+  body=enList(o,cur==="lib"?"SOURCES":cur==="live"?"":"CAVEATS",body);
   return wrap(pageHeader({title:t("view.ps-sources.title"),bottom:t("view.ps-sources.bottom",{n:o.SOURCES.length}),info:""})+tabs("ps-sources",list)+tabPanel("ps-sources",list,stack(body)));
 }
 function liveTable(){

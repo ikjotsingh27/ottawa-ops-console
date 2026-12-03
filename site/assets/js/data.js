@@ -1,4 +1,5 @@
 /* Data loading: window.DATA (standalone builds) wins, otherwise data.json from the site root. On /fr/ the French text in data.fr.json is laid over the English data. Returns {soc, ott}. */
+const LISTS = ["BEATS", "WATCH", "FINDINGS", "CAVEATS", "COVERAGE", "SOURCES"];
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
 /* Merge French strings into a copy of the English value. Only strings are taken; numbers, booleans and shape mismatches are ignored. */
@@ -24,6 +25,8 @@ const clone = (x) => (x == null || typeof x !== "object" ? x : JSON.parse(JSON.s
 /* overlay(base, fr): pure; returns a new {soc, ott}. SOC modules are keyed by number and findings by code. */
 export function overlay(base, fr) {
   const out = {ott: merge(base.ott, fr?.ott, "ott"), soc: clone(base.soc)};
+  /* lists that stay English (missing in the overlay, or a different length); the views tag them */
+  out.ott.enLists = LISTS.filter((k) => Array.isArray(base.ott?.[k]) && !(Array.isArray(fr?.ott?.[k]) && fr.ott[k].length === base.ott[k].length));
   const mods = fr?.soc?.modules || {}, finds = fr?.soc?.findings || {};
   out.soc = out.soc.map((m) => {
     const {items, ...rest} = m, fm = mods[m.num];

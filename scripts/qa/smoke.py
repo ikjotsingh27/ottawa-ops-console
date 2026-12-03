@@ -25,12 +25,71 @@ def need(cond, msg):
         raise AssertionError(msg)
 
 
+def faults(a, base):
+    """Each case loads the page with something broken and expects no page errors, a readable page and, where noted, a notice or an EN tag."""
+    live = json.load(open(a.live))
+    fixed = datetime.fromisoformat(live["generatedAt"].replace("Z", "+00:00")) + timedelta(minutes=30)
+    out = []
+    def run(name, url, setup=None, expect=None, warn=None, init=None):
+        errs, warns = [], []
+        with sync_playwright() as p:
+            br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+            ctx = br.new_context(viewport={"width": 1366, "height": 860}); page = ctx.new_page()
+            page.clock.set_fixed_time(fixed)
+            page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+            def on_console(m):
+                if m.type == "error" and "Failed to load resource" not in m.text: errs.append(m.text)
+                if m.type == "warning": warns.append(m.text)
+            page.on("console", on_console)
+            if init: page.add_init_script(init)
+            if setup: setup(page)
+            page.goto(base + url); page.wait_for_selector("main h1", timeout=8000); page.wait_for_timeout(600)
+            text = page.inner_text("main"); problems = list(errs)
+            if expect and not expect(page, text): problems.append("expectation failed")
+            if warn is not None and len(warns) != warn: problems.append(f"{len(warns)} console warnings, expected {warn}")
+            br.close()
+        out.append((name, not problems, "; ".join(problems[:3]) or "ok"))
+    def route_live(mutate):
+        def setup(page):
+            def h(route):
+                if mutate is None: return route.fulfill(status=404, body="not found")
+                d = json.loads(json.dumps(live)); mutate(d); route.fulfill(status=200, content_type="application/json", body=json.dumps(d))
+            page.route("**/live.json*", h)
+        return setup
+    def stale(d):
+        w = d["sources"]["weather"]; w["ok"] = False; w["failingSince"] = (datetime.fromisoformat(live["generatedAt"].replace("Z", "+00:00")) - timedelta(hours=8)).isoformat().replace("+00:00", "Z")
+    def nofr(d):
+        for s_ in d["sources"].values(): s_.pop("fr", None)
+    if a.live_faults:
+        run("live.json 404 (en home)", "", route_live(None), lambda pg, t: len(t) > 200)
+        run("weather failing 8 h (en home)", "", route_live(stale), lambda pg, t: len(t) > 200)
+        run("no fr objects (fr home)", "fr/", route_live(nofr), lambda pg, t: len(t) > 200 and pg.locator('main [lang="en"]').count() > 0)
+    if a.storage:
+        for label, val in (("broken json", "{bad"), ("unknown finding code", json.dumps({"states": {"NOPE-99": {"status": "acknowledged"}}, "activity": [{"k": "NOPE-99", "t": 1}], "vulnOrder": ["x"], "role": "zzz"}))):
+            init = f"try{{localStorage.setItem('{KEY}', {json.dumps(val)})}}catch(e){{}}"
+            run(f"saved triage: {label} (home)", "", init=init, expect=lambda pg, t: len(t) > 200)
+            run(f"saved triage: {label} (queue)", "#soc-queue", init=init, expect=lambda pg, t: pg.locator("main .ui-row[data-open]").count() > 5)
+    if a.overlay_faults:
+        def short(page):
+            def h(route):
+                r = route.fetch(); d = json.loads(r.text()); d["ott"]["BEATS"] = d["ott"]["BEATS"][:1]; route.fulfill(response=r, body=json.dumps(d))
+            page.route("**/data.fr.json*", h)
+        run("short BEATS array (fr briefing)", "fr/#ps-brief", short, lambda pg, t: len(t) > 200 and pg.locator('main [lang="en"]').count() > 0, warn=1)
+    for name, ok, d in out: print(("PASS " if ok else "FAIL ") + name + f"  [{d}]")
+    bad = [o for o in out if not o[1]]; print(f"{len(out) - len(bad)}/{len(out)} fault checks passed"); return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8765")
     ap.add_argument("--live", default="site/live.json", help="live.json used to freeze the clock like shots.py")
+    ap.add_argument("--live-faults", action="store_true", help="broken or stale live.json, and French without fr objects")
+    ap.add_argument("--storage", action="store_true", help="damaged or old saved triage in localStorage")
+    ap.add_argument("--overlay-faults", action="store_true", help="data.fr.json with a short BEATS array")
     a = ap.parse_args()
     base = a.base.rstrip("/") + "/"
+    if a.live_faults or a.storage or a.overlay_faults:
+        sys.exit(faults(a, base))
     live = json.load(open(a.live))
     fixed = datetime.fromisoformat(live["generatedAt"].replace("Z", "+00:00")) + timedelta(minutes=30)
     errs = []
