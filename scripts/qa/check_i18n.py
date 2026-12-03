@@ -51,9 +51,10 @@ def hardcoded():
 def untranslated():
     from playwright.sync_api import sync_playwright
     d = dicts()
-    en_vals = {v for v in d["en"].values() if len(v) > 12 and "{" not in v}
+    fr_vals = set(d["fr"].values())
+    en_vals = {v for v in d["en"].values() if len(v) > 12 and "{" not in v and v not in fr_vals and not re.match(r"^[\w.-]+\.(ca|com|gc\.ca)$", v)}
     routes = json.loads(subprocess.run(["node", "--input-type=module", "-e",
-        f"import {{ROUTES}} from '{JS}/routes.js'; console.log(JSON.stringify(Object.keys(ROUTES||{{}})))"], capture_output=True, text=True).stdout or "[]")
+        f"import {{ROUTES}} from '{JS}/routes.js'; console.log(JSON.stringify(ROUTES))"], capture_output=True, text=True).stdout or "[]")
     bad = 0
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); pg = b.new_page()

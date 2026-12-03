@@ -250,3 +250,6 @@ textarea.ui-input { height: auto; min-height: 120px; padding: var(--s3); font-fa
 .ui-chart { margin: 0; display: grid; gap: var(--s1); }
 .ui-chart table { margin-top: var(--s2); }
 .ui-chart > .ui-btn { justify-self: start; }
+
+/* Long French chip labels wrap instead of pushing the page sideways */
+.ui-wrap > .ui-chip { max-width: 100%; height: auto; min-height: 36px; padding-block: var(--s1); white-space: normal; text-align: left; line-height: 1.3; }
