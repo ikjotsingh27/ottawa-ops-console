@@ -226,7 +226,7 @@ export const FR_URLS = {
   traffic: "https://traffic.ottawa.ca/map/service/events?accept-language=fr",
   cyber: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=fr",
 };
-export const looksFrench = (data) => /ferm[ée]e|\bvoie\b|direction|collision/i.test(JSON.stringify(data || {}));
+export const looksFrench = (data) => /ferm[ée]e?s?\b|\bvoies?\b|travaux|chauss[ée]e/i.test(JSON.stringify(data || {}));
 export const FR_JOBS = {
   weather: async () => parseWeather(await get(FR_URLS.weather), "fr"),
   border: async (en) => {
