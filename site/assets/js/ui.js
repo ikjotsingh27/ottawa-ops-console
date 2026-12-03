@@ -122,7 +122,9 @@ export function tabKeys(e){
   const tab=e.target.closest?.('[role="tab"]');if(!tab||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return false;
   const all=[...tab.parentElement.querySelectorAll('[role="tab"]')],i=all.indexOf(tab);
   const j=e.key==="Home"?0:e.key==="End"?all.length-1:(i+(e.key==="ArrowRight"?1:-1)+all.length)%all.length;
-  e.preventDefault();const id=all[j].id;all[j].click();document.getElementById(id)?.focus();return true;
+  /* Selecting re-renders the view, so find the new tab again: by id, else by its place (tab lists without ids). */
+  e.preventDefault();const id=all[j].id,li=[...document.querySelectorAll('[role="tablist"]')].indexOf(tab.parentElement);all[j].click();
+  (id&&document.getElementById(id)||document.querySelectorAll('[role="tablist"]')[li]?.querySelectorAll('[role="tab"]')[j])?.focus();return true;
 }
 
 /* ---- charts ---- */
@@ -157,6 +159,16 @@ export function sparkline(values,{label}={}){
 }
 
 /* ---- overlays and actions ---- */
+/* Keeps Tab inside an open overlay. Call from a keydown handler; returns true when it handled the key. */
+export function trapTab(e,root){
+  if(e.key!=="Tab"||!root)return false;
+  const f=[...root.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.tabIndex>=0&&x.getClientRects().length);
+  const a=document.activeElement;
+  if(!f.length){e.preventDefault();return true}
+  if(!root.contains(a)||(e.shiftKey&&a===f[0])){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();return true}
+  if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus();return true}
+  return false;
+}
 let toastT;
 export function toast(msg){
   let el=document.getElementById("ui-toast");

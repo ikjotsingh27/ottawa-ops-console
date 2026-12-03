@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-CA" class="ui-root">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unified Operations Console</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231d4ed8%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-size=%2211%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3EOPS%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%3E%3Crect%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%230F1C2E%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%20fill%3D%22%234FC3D9%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%225%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.35%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%2215%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.35%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Unified Operations Console: Ottawa public safety data and a SOC cyber defence lab, with live public feeds refreshed every two hours.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Unified Operations Console">
@@ -25,32 +25,23 @@
 <link rel="modulepreload" href="assets/js/app.js">
 <link rel="modulepreload" href="assets/js/router.js">
 <link rel="modulepreload" href="assets/js/ui.js">
+<link rel="modulepreload" href="assets/js/i18n/index.js">
 </head>
-<body>
-<header class="top" id="top">
-  <div class="topin">
-    <button class="brand" data-go="home" aria-label="Console home"><span class="mark">OPS</span><span><b>Unified Operations Console</b><small>Ottawa public safety · SOC cyber defence</small></span></button>
-    <nav class="desks" aria-label="Desks">
-      <button data-go="home" data-desk="home">Home</button>
-      <button data-go="ps-live" data-desk="ps">Public safety</button>
-      <button data-go="soc-overview" data-desk="soc">Cyber defence</button>
-    </nav>
-    <div class="search" role="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <input id="q" type="search" autocomplete="off" placeholder="Search both desks (press /)" aria-label="Search both desks" aria-controls="results">
-      <div class="results" id="results" role="listbox"></div>
-    </div>
-    <button class="livep" id="livep" data-go="ps-live" title="Live data status"><i></i><span>Live data</span></button>
-    <div class="clock" aria-live="off"><b id="clk">--:--:--</b><small id="clkd">Toronto (ET)</small></div>
+<body class="ui-root">
+<a class="ui-skip" id="skip" href="#main">Skip to content</a>
+<div id="page">
+  <header class="ui-top" id="top"></header>
+  <div class="ui-shell">
+    <div class="ui-deskrow" id="deskrow"></div>
+    <nav class="ui-rail" id="rail" aria-label="Sections"></nav>
+    <main class="ui-main" id="main" tabindex="-1"><p>Loading the console…</p></main>
   </div>
-</header>
-<div class="shell">
-  <aside class="rail" id="rail" aria-label="Sections"></aside>
-  <main id="main"><p class="dim">Loading the console…</p></main>
+  <footer class="ui-footer-wrap" id="foot"></footer>
 </div>
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dh"><div class="bg" data-act="close"></div><div class="pane" id="pane"></div></div>
-<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="poph"></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ui-drawer" id="drawer"><div class="ui-drawer-bg" data-act="close"></div><div class="ui-drawer-pane" id="pane" role="dialog" aria-modal="true" aria-labelledby="dh" tabindex="-1"></div></div>
+<div class="ui-pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="poph"></div>
+<div class="ui-sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<noscript><p class="ui-noscript">This console needs JavaScript. The published data is in data.json.</p></noscript>
 <script>window.DATA=/*__DATA__*/null;</script>
 <script type="module" src="assets/js/app.js"></script>
 </body>

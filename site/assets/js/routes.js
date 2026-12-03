@@ -1,8 +1,15 @@
-/* Route table and view name helpers (no dependencies on views). */
+/* Route table and view name helpers (no dependencies on views). Labels come from the dictionary (nav.* and mod.N.short). */
+import {t} from "./i18n/index.js";
 
 /* ---------- views & navigation ---------- */
-export const MODSHORT={1:"Detection",2:"SIEM logs",3:"Ransomware",4:"Hunting",5:"Threat intel",6:"Sandbox",7:"Forensics",8:"Cloud",9:"Active Directory",10:"Kubernetes",11:"Vulnerabilities",12:"Web app",13:"Phishing AI"};
-export const PSV=[["ps-live","Live conditions"],["ps-brief","Briefing"],["ps-police","Police"],["ps-fire","Fire"],["ps-para","Paramedics"],["ps-bylaw","By-law"],["ps-place","Place and context"],["ps-sources","Sources and caveats"]];
-export function viewLabel(v){if(v==="home")return"Home";const p=PSV.find(x=>x[0]===v);if(p)return p[1];if(v==="soc-overview")return"SOC overview";if(v==="soc-feed")return"Threat feed";if(v==="soc-queue")return"Triage queue";const m=v.match(/^soc-m(\d+)$/);return m?MODSHORT[m[1]]:"Home"}
-export function validView(v){return v==="home"||PSV.some(x=>x[0]===v)||v==="soc-overview"||v==="soc-queue"||v==="soc-feed"||/^soc-m([1-9]|1[0-3])$/.test(v)}
+/* Module short names: getters so they follow the page language. */
+export const MODSHORT={};
+for(let n=1;n<=13;n++)Object.defineProperty(MODSHORT,n,{get:()=>t("mod."+n+".short"),enumerable:true});
+/* Public safety views in rail order: [id, label]. Getter so labels follow the language. */
+const PS_IDS=["ps-live","ps-brief","ps-police","ps-fire","ps-para","ps-bylaw","ps-place","ps-sources"];
+export const PSV=PS_IDS.map(id=>Object.defineProperty([id,""],1,{get:()=>t("nav."+id)}));
+/* Every route id (26): home, 8 public safety views, about, 3 cyber views, 13 modules. */
+export const ROUTES=["home",...PS_IDS,"about","soc-overview","soc-feed","soc-queue",...Array.from({length:13},(_,i)=>"soc-m"+(i+1))];
+export function validView(v){return ROUTES.includes(v)}
+export function viewLabel(v){const m=String(v).match(/^soc-m(\d+)$/);if(m&&validView(v))return MODSHORT[m[1]];return validView(v)?t("nav."+v):t("nav.home")}
 export const deskOf=v=>v.startsWith("ps-")?"ps":v.startsWith("soc-")?"soc":"home";
