@@ -15,7 +15,7 @@ const EN_URL=/ctvnews\.ca|cbc\.ca|cisa\.gov|\/en\/|-eng\.htm|data\.ottawapolice\
 export const isEnUrl=u=>lang==="fr"&&EN_URL.test(String(u||""));
 export function link(url,label){const en=isEnUrl(url);return`<a href="${esc(url)}" target="_blank" rel="noopener"${en?' hreflang="en"':""}>${esc(label)}</a>${en?enTag():""}`}
 /* "Source: ..." caption with a plain link to the publication. o: {src, url}. */
-export const srcCaption=(o,label=t("ps.openSource"))=>o&&o.src?`<p class="ui-caption ps-src">${esc(t("ps.sourceLine",{src:o.src}))} ${o.url?link(o.url,label):""}</p>`:"";
+export const srcCaption=(o,label=t("ps.openSource"))=>o&&o.src?`<p class="ui-caption ps-src">${esc(t("ps.sourceLine",{src:String(o.src).replace(/\.\s*$/,"")}))} ${o.url?link(o.url,label):""}</p>`:"";
 /* Compact change for table cells: arrow and signed percent, coloured only when lower is better. */
 export function cmp(r,polarity){
   if(r==null||Number.isNaN(r))return"";

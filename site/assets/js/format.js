@@ -7,6 +7,8 @@ const nf = (opts) => new Intl.NumberFormat(locale, opts);
 export const num = (n) => nf().format(Number(n));
 /* ratio 0.015 -> "+1.5%" (en) or "+1,5 %" (fr). At most one decimal, a trailing ".0" never shows. */
 export const pct = (ratio, {signed = false} = {}) => nf({style: "percent", maximumFractionDigits: 1, signDisplay: signed ? "exceptZero" : "auto"}).format(ratio);
+/* One fixed decimal, in the page language. */
+export const dec = (n, d = 1) => nf({minimumFractionDigits: d, maximumFractionDigits: d}).format(Number(n));
 export const share = (ratio) => pct(ratio);
 
 const toDate = (d) => (d instanceof Date ? d : new Date(d));
