@@ -1,0 +1,17 @@
+/* Paramedics view. */
+import {fmt, pctTxt, ratio} from "../format.js";
+import {infoBtn} from "../info.js";
+import {cols, esc, kpi, srcLine} from "../ui.js";
+import {O} from "./shared.js";
+
+export function vPara(){
+  const p=O().PARA,lz=p.levelZero,y=O().Y2025.para,off=O().Y2025.offload;
+  const tg=[{label:"Life threatening (CTAS 1)",window:"within 8 minutes, target 75%",v:y.ctas1,prior:y.ctas1Prior,miss:y.ctas1<y.ctas1Target},{label:"Urgent (CTAS 2)",window:"within the council target time",v:y.ctas2},{label:"CTAS 3",window:"within the council target time",v:y.ctas3}];
+  return`<div class="head"><div><h1>Paramedics · Ottawa Paramedic Service</h1><p>Level Zero nearly disappeared in 2025, down to ${fmt(y.levelZero)} minutes. But the life threatening response target was missed again: ${y.ctas1}% within 8 minutes against a 75% target.</p></div><span class="tag">2025 annual (June 2026)</span></div>
+  <div class="grid g2"><div class="card"><h3>Level Zero minutes by year${infoBtn("levelzero")}</h3>${cols(lz.map((r,i)=>({label:r.year,v:r.minutes,color:i===4?"var(--good)":i===1||i===2?"var(--crit)":i===3?"var(--med)":"var(--faint)"})))}<p class="dim" style="margin-top:10px;font-size:14px">The City credits MPDS dispatch (April 2024), the investment plan, and lower hospital offload delay.</p></div>
+   <div class="card"><h3>Hospital offload delay, hours per year${infoBtn("offload")}</h3>${cols(off.rows.map(r=>({label:r.year,v:r.hours,color:"var(--high)"})))}<p class="dim" style="margin-top:10px;font-size:14px">Target: patient handed over within ${off.targetMin} minutes, 9 times out of 10. Ottawa hospitals have missed it for years. 2024 and 2025 hour totals were not in the public coverage.</p></div></div>
+  <div class="sec"><h2>Response targets, 2025${infoBtn("para-targets")}</h2><div class="grid g3">${tg.map(t=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(t.label)}</b><span class="kpi"><span class="v ${t.miss?"bad":""}" style="font-size:30px">${t.v}%</span></span></div><p class="dim" style="font-size:14px">${esc(t.window)}</p><div class="meter" style="margin-top:10px"><i style="width:${t.v}%;${t.miss?"background:var(--crit)":""}"></i></div>${t.prior?`<p class="dim" style="font-size:13px;margin-top:8px">${t.miss?"Missed. ":""}Was ${t.prior}% in 2024.</p>`:""}</div>`).join("")}</div></div>
+  <div class="grid g4 sec">${kpi(fmt(p.calls),"Calls · 2024",`<span class="chg neutral">${pctTxt(ratio(p.calls,p.calls2023))}</span> on ${fmt(p.calls2023)}`)}${kpi(fmt(p.responses),"Responses · 2024","One call can need more than one response.")}${kpi(fmt(p.patients),"Community paramedic patients · 2024",fmt(p.visits)+"+ home visits.")}${kpi(fmt(y.levelZero)+"<small>min</small>","Level Zero · 2025","From "+fmt(lz[1].minutes)+" in 2022.","good")}</div>
+  <div class="grid g3 sec"><div class="card"><h3>Mental Well-being Response Team</h3><p class="dim">Helps people in mental health and substance use crises, reducing transports and repeat 911 calls.</p></div><div class="card"><h3>ByWard Market unit</h3><p class="dim">Launched July 2024 in Lowertown: advanced care response, wellness checks, naloxone, outreach.</p></div><div class="card"><h3>Rural response</h3><p class="dim">Crews pulled downtown into offload delay leave rural areas thinner. Council asked for a rural versus urban breakdown in 2024.</p></div></div>
+  ${srcLine(y)}${srcLine(off)}`;
+}
