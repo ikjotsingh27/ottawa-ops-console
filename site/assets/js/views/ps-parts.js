@@ -31,3 +31,6 @@ if(typeof document!=="undefined")document.addEventListener("click",e=>{
   if(b.dataset.ps==="cite"){const x=ind(b.dataset.id);if(x)copy(x.citation,t("police.toastCite"))}
   else if(b.dataset.ps==="sitrep")copy(O().SITREP,t("brief.toastSitrep"));
 });
+
+/* Wraps a block built from a list that has no French (see overlay: ott.enLists) in lang="en" with the EN tag. */
+export const enList=(o,key,html)=>lang==="fr"&&(o.enLists||[]).includes(key)?`<div lang="en">${html}${enTag()}</div>`:html;

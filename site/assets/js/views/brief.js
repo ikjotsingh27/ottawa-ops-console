@@ -4,7 +4,7 @@ import {infoBtn} from "../info.js";
 import {t} from "../i18n/index.js";
 import {button, columns, curTab, esc, pageHeader, panel, pill, table, tabPanel, tabs} from "../ui.js";
 import {O} from "./shared.js";
-import {stack, wrap} from "./ps-parts.js";
+import {enList, stack, wrap} from "./ps-parts.js";
 
 const SVC={signal:"police",watch:"fire",relief:"para"};
 const VIEW={police:["ps-police","police"],fire:["ps-fire","fire"],paramedics:["ps-para","para"]};
@@ -22,5 +22,6 @@ export function vBrief(){
   }else{
     body=panel({title:t("brief.sitrep.title"),actions:button({label:t("brief.sitrep.copy"),kind:"primary",attrs:{"data-ps":"sitrep"}}),body:`<p class="ui-caption">${esc(t("brief.sitrep.hint"))}</p><p class="ps-sitrep">${esc(o.SITREP)}</p>`});
   }
+  body=enList(o,{beats:"BEATS",watch:"WATCH",findings:"FINDINGS"}[cur],enList(o,cur==="beats"?"COVERAGE":"",body));
   return wrap(pageHeader({title:t("view.ps-brief.title"),bottom:t("view.ps-brief.bottom"),source:t("brief.source"),asOf:t("brief.asOf",{date:day("2026-11-20T17:00:00Z")}),info:infoBtn("ps-brief")})+tabs("ps-brief",list)+tabPanel("ps-brief",list,stack(body)));
 }

@@ -173,3 +173,11 @@ test("overlay lists write-up sections still in English", () => {
   const out = overlay(base(), {soc: {modules: {1: {writeup: {problem: "pb"}}}}});
   assert.deepEqual(out.soc[0].enWriteup, ["findings"]);
 });
+test("overlay lists the arrays that stay English", () => {
+  const warn = console.warn; console.warn = () => {};
+  const out = overlay(base(), {ott: {BEATS: [{title: "only one"}]}});
+  console.warn = warn;
+  assert.ok(out.ott.enLists.includes("BEATS"));
+  const ok = overlay(base(), {ott: {BEATS: [{title: "a"}, {title: "b"}]}});
+  assert.ok(!ok.ott.enLists.includes("BEATS"));
+});
