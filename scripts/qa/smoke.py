@@ -44,12 +44,12 @@ def main():
 
         def open_tool(n):
             page.goto(base + f"#soc-m{n}")
-            page.wait_for_selector("main .view [role=tab]", timeout=8000)
+            page.wait_for_selector("main [role=tab]", timeout=8000)
             page.locator('main [role=tab][data-tab="tool"]').click()
-            page.wait_for_selector("#tool .card", timeout=4000)
+            page.wait_for_selector("#tool .ui-panel", timeout=4000)
 
         def tout():
-            page.wait_for_selector("#tout .card, #tout p, #tout ol", timeout=4000)
+            page.wait_for_selector("#tout .ui-panel, #tout p, #tout ol", timeout=4000)
             return page.locator("#tout").inner_text()
 
         def t1():
@@ -95,27 +95,27 @@ def main():
 
         def t6():
             open_tool(6)
-            before = page.locator("#tool .card h3").first.inner_text()
+            before = page.locator("#tool .ui-panel h2").first.inner_text()
             n = page.locator("#tool [data-sbx]").count()
             need(n > 1, "no sandbox chips")
             page.click('#tool [data-sbx="1"]')
             page.wait_for_selector('#tool [data-sbx="1"][aria-pressed="true"]')
-            after = page.locator("#tool .card h3").first.inner_text()
+            after = page.locator("#tool .ui-panel h2").first.inner_text()
             need(after != before, "replay did not change")
-            need(page.locator("#tool .tl li, #tool pre").count() > 0, "no replay output")
+            need(page.locator("#tool .ui-tl li, #tool pre").count() > 0, "no replay output")
             return f"{n} samples"
 
         def t7():
             open_tool(7)
-            n = page.locator("#tool ol.tl li").count()
+            n = page.locator("#tool ol.ui-tl li").count()
             need(n > 0, "no timeline rows")
             return f"{n} rows"
 
         def posture(n):
             def f():
                 open_tool(n)
-                need(page.locator("#tool table.stack input[data-fix]").count() > 0, "no posture rows")
-                return page.locator("#tool h3").first.inner_text()
+                need(page.locator("#tool table.ui-table input[data-fix]").count() > 0, "no posture rows")
+                return page.locator("#tool h2").first.inner_text()
             return f
 
         def t11():
@@ -164,8 +164,8 @@ def main():
 
         def triage():
             page.goto(base + "#soc-queue")
-            page.wait_for_selector("main .it[data-open]", timeout=8000)
-            row = page.locator("main .it[data-open]").first
+            page.wait_for_selector("main .ui-row[data-open]", timeout=8000)
+            row = page.locator("main .ui-row[data-open]").first
             k = row.get_attribute("data-open")
             row.click()
             page.wait_for_selector("#drawer.is-open")
@@ -175,12 +175,12 @@ def main():
             need(stored["states"][k]["status"] == "acknowledged", "state not written to localStorage")
             need(set(stored) >= {"states", "activity", "vulnOrder"}, "store shape changed: " + ",".join(stored))
             page.reload()
-            page.wait_for_selector("main .it[data-open]", timeout=8000)
-            need(page.locator(f'main .it[data-open="{k}"] .st.acknowledged').count() == 1, "state did not survive reload")
+            page.wait_for_selector("main .ui-row[data-open]", timeout=8000)
+            need("cknowledged" in page.locator(f'main .ui-row[data-open="{k}"]').first.inner_text() or "Pris en charge" in page.locator(f'main .ui-row[data-open="{k}"]').first.inner_text(), "state did not survive reload")
             page.evaluate(f"localStorage.removeItem('{KEY}')")
             page.reload()
-            page.wait_for_selector("main .it[data-open]", timeout=8000)
-            need(page.locator(f'main .it[data-open="{k}"] .st.acknowledged').count() == 0, "state still set after clearing storage")
+            page.wait_for_selector("main .ui-row[data-open]", timeout=8000)
+            need("cknowledged" not in page.locator(f'main .ui-row[data-open="{k}"]').first.inner_text(), "state still set after clearing storage")
             return f"{k} acknowledged, kept, cleared"
 
         check("triage state persists (ops-console-v1)", triage)

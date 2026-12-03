@@ -120,6 +120,8 @@ export default {
   "tool.13.need": "Load a sample or paste an email",
   "tool.13.score": "Score",
   "tool.13.outOf": "out of 100",
+  "tool.13.result": "Score: {score} out of 100",
+  "tool.13.scoreLabel": "Phishing score out of 100",
   "tool.13.band.quarantine": "Quarantine",
   "tool.13.band.review": "Analyst review",
   "tool.13.band.deliver": "Deliver",
