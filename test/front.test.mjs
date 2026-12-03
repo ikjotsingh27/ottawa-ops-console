@@ -169,3 +169,7 @@ test("overlay maps SOC modules by number and findings by code", () => {
   assert.equal(out.soc[0].items[0].title, "Titre");
   assert.equal(out.soc[0].items[0].tech, "T1110");
 });
+test("overlay lists write-up sections still in English", () => {
+  const out = overlay(base(), {soc: {modules: {1: {writeup: {problem: "pb"}}}}});
+  assert.deepEqual(out.soc[0].enWriteup, ["findings"]);
+});
