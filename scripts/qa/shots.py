@@ -11,6 +11,7 @@ BASE = "http://localhost:8765"
 WIDTHS = [(390, 844), (820, 1180), (1366, 860)]
 VIEWS = ["home", "ps-live", "ps-brief", "ps-police", "ps-fire", "ps-para", "ps-bylaw", "ps-place", "ps-sources",
          "soc-overview", "soc-feed", "soc-queue"] + [f"soc-m{i}" for i in range(1, 14)]
+ROUTES = VIEWS[:9] + ["about"] + VIEWS[9:]
 BAD = re.compile(r"undefined|NaN|\[object")
 
 CHECK_JS = """() => {
@@ -36,7 +37,12 @@ CHECK_JS = """() => {
     if (parseFloat(getComputedStyle(p).fontSize) < 12) out.small++;
   }
   out.text = document.body.innerText;
-  out.h1 = (document.querySelector('h1') || {}).textContent || '';
+  const h1 = document.querySelector('h1');
+  out.h1 = (h1 || {}).textContent || '';
+  out.h1count = document.querySelectorAll('h1').length;
+  out.h1focus = !!h1 && document.activeElement === h1;
+  out.hash = location.hash;
+  out.title = document.title;
   return out;
 }"""
 
@@ -66,15 +72,19 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     langs = ["en", "fr"] if a.lang == "both" else [a.lang]
-    views = a.views.split(",") if a.views else VIEWS
+    views = a.views.split(",") if a.views else (ROUTES if a.routes else VIEWS)
     widths = [w for w in WIDTHS if not a.widths or str(w[0]) in a.widths.split(",")]
     live = json.load(open("site/live.json"))
     fixed = datetime.fromisoformat(live["generatedAt"].replace("Z", "+00:00")) + timedelta(minutes=30)
     report, errors = [], 0
+    h1s = {}  # (lang, route) -> (h1 text, final hash, title) from the first width
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         for lang in langs:
             root = BASE + ("/fr/" if lang == "fr" else "/")
+            if lang == "fr" and not os.path.exists("site/fr/index.html"):
+                print("skip fr: site/fr/index.html does not exist yet")
+                continue
             for theme in a.themes.split(","):
                 for (w, h) in widths:
                     ctx = br.new_context(viewport={"width": w, "height": h}, color_scheme=theme)
@@ -114,6 +124,10 @@ def main():
                                 d = pixel_diff(path, f"{a.compare}/{name}.png")
                                 if d is None or d > 0.005:
                                     problems.append(f"differs from baseline: {d}")
+                            if r["h1count"] != 1:
+                                problems.append(f"{r['h1count']} h1 elements")
+                            if (lang, v) not in h1s:
+                                h1s[(lang, v)] = (r["h1"].strip(), r["hash"], r["title"])
                             report.append({"name": name, "h1": r["h1"].strip(), "sticky": r["sticky"], "problems": problems})
                     if errs:
                         errors += len(errs)
@@ -125,9 +139,9 @@ def main():
     for r in flagged:
         print("FLAG", r["name"], r["problems"])
     if a.routes:
-        for r in report:
-            if "h1" in r:
-                print("H1", r["name"], "->", r["h1"])
+        for (lang, v), (h1, h, title) in h1s.items():
+            print(f"H1 {lang}:{v} -> {h1!r}  (hash {h}, title {title!r})")
+        print(f"{len(h1s)} routes visited")
     for w in sorted({r["sticky"] for r in report if "sticky" in r}):
         pass
     print("sticky chrome max px by width:", {n.split('-')[1]: max(r["sticky"] for r in report if "sticky" in r and r["name"].split("-")[1] == n.split("-")[1]) for n in {r["name"] for r in report if "sticky" in r}})
