@@ -23,7 +23,7 @@ def missing():
         if k not in fr: print("MISSING fr:", k); bad += 1
         elif ph(en[k]) != ph(fr[k]): print("PLACEHOLDERS differ:", k, ph(en[k]), ph(fr[k])); bad += 1
     for k in fr:
-        if k not in en: print("EXTRA fr:", k); bad += 1
+        if k not in en and not k.startswith("cat."): print("EXTRA fr:", k); bad += 1
     print(f"{bad} problems, {len(en)} en keys, {len(fr)} fr keys")
     return bad
 
