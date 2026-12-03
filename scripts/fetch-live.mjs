@@ -219,6 +219,39 @@ const JOBS = {
   ops: fetchOps,
 };
 
+/* ---------- French copies of the feeds (never change the English fields) ---------- */
+export const FR_URLS = {
+  weather: "https://meteo.gc.ca/rss/weather/45.403_-75.687_f.xml",
+  border: "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-fra.csv",
+  traffic: "https://traffic.ottawa.ca/map/service/events?accept-language=fr",
+  cyber: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=fr",
+};
+export const looksFrench = (data) => /ferm[ée]e|\bvoie\b|direction|collision/i.test(JSON.stringify(data || {}));
+export const FR_JOBS = {
+  weather: async () => parseWeather(await get(FR_URLS.weather), "fr"),
+  border: async (en) => {
+    const names = parseBorderNames(await get(FR_URLS.border), en.data.crossings.length);
+    if (!names) throw new Error("French border rows do not match English rows");
+    return { names };
+  },
+  traffic: async () => {
+    const data = parseTraffic(await get(FR_URLS.traffic, "json"));
+    if (!looksFrench(data)) throw new Error("not French");
+    return data;
+  },
+  cyber: async () => parseFeed(await get(FR_URLS.cyber)),
+};
+/* Attach entry.fr = {ok, fetchedAt, data, error}. A French failure keeps the last good French data and never touches ok, fetchedAt or failingSince. */
+export async function attachFrench(entry, job, prevFr, at = NOW) {
+  try {
+    const data = await job(entry);
+    entry.fr = { ok: true, fetchedAt: at, data, error: null };
+  } catch (e) {
+    entry.fr = { ok: false, fetchedAt: prevFr?.fetchedAt || null, data: prevFr?.data || null, error: String(e.message || e).slice(0, 300) };
+  }
+  return entry;
+}
+
 export function markFailure(old, message, at) {
   return { ok: false, checkedAt: at, fetchedAt: old?.fetchedAt || null, failingSince: old?.failingSince || at, error: String(message).slice(0, 500), data: old?.data || null };
 }
@@ -239,6 +272,12 @@ export async function run() {
       out.sources[id] = { ...meta, ...markFailure(prev.sources?.[id], e.message || e, NOW) };
       console.log(`FAIL ${id}: ${e.message || e}`);
     }
+  }));
+  await Promise.all(Object.entries(FR_JOBS).map(async ([id, job]) => {
+    const e = out.sources[id];
+    if (e?.ok && e.data) await attachFrench(e, job, prev.sources?.[id]?.fr);
+    else if (e) e.fr = prev.sources?.[id]?.fr || { ok: false, fetchedAt: null, data: null, error: "English source not ok" };
+    console.log(`${e?.fr?.ok ? "ok  " : "FAIL"} ${id} (fr)${e?.fr?.ok ? "" : ": " + e?.fr?.error}`);
   }));
   const b = out.sources.border;
   if (b?.ok) {
