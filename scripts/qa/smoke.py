@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Functional smoke test for the 13 SOC lab tools and the saved triage state.
+Usage: python3 scripts/qa/smoke.py [--base http://localhost:8765]
+Serve the site first: python3 -m http.server 8765 -d site
+Prints PASS or FAIL per check and exits non-zero if anything failed or the page logged a console error.
+"""
+import argparse, json, sys
+from datetime import datetime, timedelta
+from playwright.sync_api import sync_playwright
+
+KEY = "ops-console-v1"
+results = []
+
+
+def check(name, fn):
+    try:
+        detail = fn()
+        results.append((name, True, detail or ""))
+    except Exception as e:  # noqa: BLE001
+        results.append((name, False, str(e).strip().splitlines()[0][:200] if str(e).strip() else repr(e)))
+
+
+def need(cond, msg):
+    if not cond:
+        raise AssertionError(msg)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://localhost:8765")
+    ap.add_argument("--live", default="site/live.json", help="live.json used to freeze the clock like shots.py")
+    a = ap.parse_args()
+    base = a.base.rstrip("/") + "/"
+    live = json.load(open(a.live))
+    fixed = datetime.fromisoformat(live["generatedAt"].replace("Z", "+00:00")) + timedelta(minutes=30)
+    errs = []
+    with sync_playwright() as p:
+        br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        ctx = br.new_context(viewport={"width": 1366, "height": 860})
+        page = ctx.new_page()
+        page.clock.set_fixed_time(fixed)
+        page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
+
+        def open_tool(n):
+            page.goto(base + f"#soc-m{n}")
+            page.wait_for_selector("main .view [role=tab]", timeout=8000)
+            page.locator('main [role=tab][data-tab="tool"]').click()
+            page.wait_for_selector("#tool .card", timeout=4000)
+
+        def tout():
+            page.wait_for_selector("#tout .card, #tout p, #tout ol", timeout=4000)
+            return page.locator("#tout").inner_text()
+
+        def t1():
+            open_tool(1)
+            page.select_option("#dsamp", index=1)
+            need(page.input_value("#dtext").strip(), "sample did not fill the log box")
+            page.click('[data-act="run-det"]')
+            txt = tout()
+            need("of" in txt and "rule" in txt.lower() or "fired" in txt.lower() or "match" in txt.lower(), "no result: " + txt[:80])
+            return txt.splitlines()[0][:60]
+
+        def t2():
+            open_tool(2)
+            page.fill("#lq", "203.0.113.87")
+            page.click('[data-act="run-logs"]')
+            txt = tout()
+            need("203.0.113.87" in txt or "match" in txt.lower(), "no result: " + txt[:80])
+            return txt.splitlines()[0][:60]
+
+        def t3():
+            open_tool(3)
+            page.select_option("#ysamp", "note")
+            need(page.input_value("#ytx").strip(), "sample did not fill the text box")
+            page.click('[data-act="run-yara"]')
+            txt = tout()
+            need("rule" in txt.lower() or "match" in txt.lower(), "no result: " + txt[:80])
+            return txt.splitlines()[0][:60]
+
+        def t4():
+            open_tool(4)
+            page.click('[data-act="run-hunt"]')
+            txt = tout()
+            need("Results" in txt, "no result: " + txt[:80])
+            return "hunt ran"
+
+        def t5():
+            open_tool(5)
+            page.fill("#eq", "203.0.113.87")
+            page.click('[data-act="run-enrich"]')
+            txt = tout()
+            need("203.0.113.87" in txt and page.locator("#tout [data-open]").count() > 0, "no hits: " + txt[:80])
+            return f"{page.locator('#tout [data-open]').count()} hits"
+
+        def t6():
+            open_tool(6)
+            before = page.locator("#tool .card h3").first.inner_text()
+            n = page.locator("#tool [data-sbx]").count()
+            need(n > 1, "no sandbox chips")
+            page.click('#tool [data-sbx="1"]')
+            page.wait_for_selector('#tool [data-sbx="1"][aria-pressed="true"]')
+            after = page.locator("#tool .card h3").first.inner_text()
+            need(after != before, "replay did not change")
+            need(page.locator("#tool .tl li, #tool pre").count() > 0, "no replay output")
+            return f"{n} samples"
+
+        def t7():
+            open_tool(7)
+            n = page.locator("#tool ol.tl li").count()
+            need(n > 0, "no timeline rows")
+            return f"{n} rows"
+
+        def posture(n):
+            def f():
+                open_tool(n)
+                need(page.locator("#tool table.stack input[data-fix]").count() > 0, "no posture rows")
+                return page.locator("#tool h3").first.inner_text()
+            return f
+
+        def t11():
+            open_tool(11)
+            names = lambda: page.locator("#tool [data-open]").all_inner_texts()
+            first = names()
+            need(len(first) > 2, "no patch rows")
+            page.click('#tool [data-vmove="0:1"]')
+            page.wait_for_timeout(150)
+            moved = names()
+            need(moved != first and moved[0] == first[1] and moved[1] == first[0], "move did not reorder")
+            stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+            need(isinstance(stored.get("vulnOrder"), list), "order not saved")
+            page.click('[data-act="vreset"]')
+            page.wait_for_timeout(150)
+            need(names() == first, "reset did not restore the project order")
+            stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+            need(stored.get("vulnOrder") is None, "reset did not clear saved order")
+            return "move + reset"
+
+        def t13():
+            open_tool(13)
+            n = page.locator("#tool [data-phs]").count()
+            need(n == 3, f"expected 3 phishing samples, got {n}")
+            verdicts = []
+            for i in range(n):
+                page.click(f'#tool [data-phs="{i}"]')
+                need(page.input_value("#pf").strip(), "sample did not fill the form")
+                page.click('[data-act="run-phish"]')
+                txt = tout()
+                need(len(txt.strip()) > 10, f"sample {i}: empty result")
+                verdicts.append(txt.splitlines()[0][:30])
+            return " | ".join(verdicts)
+
+        check("m1 detection rule test", t1)
+        check("m2 SIEM log search", t2)
+        check("m3 YARA scan", t3)
+        check("m4 hunt", t4)
+        check("m5 indicator enrichment", t5)
+        check("m6 sandbox replay", t6)
+        check("m7 forensic timeline", t7)
+        for n in (8, 9, 10, 12):
+            check(f"m{n} posture board", posture(n))
+        check("m11 patch order move + reset", t11)
+        check("m13 phishing (3 samples)", t13)
+
+        def triage():
+            page.goto(base + "#soc-queue")
+            page.wait_for_selector("main .it[data-open]", timeout=8000)
+            row = page.locator("main .it[data-open]").first
+            k = row.get_attribute("data-open")
+            row.click()
+            page.wait_for_selector("#drawer.on")
+            page.click('[data-setst="acknowledged"]')
+            page.wait_for_timeout(200)
+            stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+            need(stored["states"][k]["status"] == "acknowledged", "state not written to localStorage")
+            need(set(stored) >= {"states", "activity", "vulnOrder"}, "store shape changed: " + ",".join(stored))
+            page.reload()
+            page.wait_for_selector("main .it[data-open]", timeout=8000)
+            need(page.locator(f'main .it[data-open="{k}"] .st.acknowledged').count() == 1, "state did not survive reload")
+            page.evaluate(f"localStorage.removeItem('{KEY}')")
+            page.reload()
+            page.wait_for_selector("main .it[data-open]", timeout=8000)
+            need(page.locator(f'main .it[data-open="{k}"] .st.acknowledged').count() == 0, "state still set after clearing storage")
+            return f"{k} acknowledged, kept, cleared"
+
+        check("triage state persists (ops-console-v1)", triage)
+        ctx.close()
+        br.close()
+    for name, ok, detail in results:
+        print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail else ""))
+    bad = [r for r in results if not r[1]]
+    if errs:
+        print("FAIL console errors:", errs[:5])
+    print(f"{len(results) - len(bad)}/{len(results)} checks passed, {len(errs)} console errors")
+    sys.exit(1 if bad or errs else 0)
+
+
+if __name__ == "__main__":
+    main()

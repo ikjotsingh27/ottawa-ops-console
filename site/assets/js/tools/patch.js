@@ -1,0 +1,7 @@
+/* Lab tool 11: patch order. */
+import {P, ctx} from "../state.js";
+import {esc, sevTag} from "../ui.js";
+
+/* 11 patch order */
+export const tool11=m=>{const ord=vulnOrder();return`<div class="card"><div class="row" style="justify-content:space-between"><h3>Patch order</h3><button class="chip" data-act="vreset">Reset to project order</button></div><p class="dim" style="font-size:14px">The project's own priority comes first. Move a finding up or down to plan your own order. Saved in this browser.</p><div class="list" style="margin-top:12px">${ord.map((k,ix)=>{const i=ctx.ITEMS.find(x=>x.k===k);return`<div class="it" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="mono" style="font-size:20px;font-weight:300;width:28px">${ix+1}</span><span><button class="ref" data-open="${k}">${esc(i.code)}</button> ${sevTag(i.sev)} <span class="mono faint" style="font-size:12px">${esc(i.tech)}</span><span class="nm" style="display:block;margin-top:2px">${esc(i.title)}</span></span><span class="row" style="gap:4px"><button class="chip" data-vmove="${ix}:-1" aria-label="Move up" ${ix===0?"disabled":""}>↑</button><button class="chip" data-vmove="${ix}:1" aria-label="Move down" ${ix===ord.length-1?"disabled":""}>↓</button></span></div>`}).join("")}</div></div>`};
+export function vulnOrder(){const def=ctx.MOD[11].items.map(i=>i.k);const o=P.vulnOrder;return Array.isArray(o)&&o.length===def.length&&def.every(k=>o.includes(k))?o:def}
