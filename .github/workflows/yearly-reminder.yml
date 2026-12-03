@@ -29,6 +29,8 @@ jobs:
           - Statistics Canada Crime Severity Index (usually July)
           - Hospital offload delay figures
 
+          When a number, date or source changes in site/data.json, update the French text in site/data.fr.json too. It holds only the words (the numbers stay in data.json), so a changed note or reading needs its French sentence changed beside it.
+
           Close this issue when done.
           BODY
           gh issue create --title "Refresh the annual figures for $YEAR" --body-file body.md
