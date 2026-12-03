@@ -15,7 +15,7 @@ export function vSources(){
   if(cur==="lib"){
     const hits=o.SOURCES.filter(s=>(g==="all"||s.group===g)&&(!q||(s.title+" "+s.desc+" "+s.kw).toLowerCase().includes(q)));
     const controls=`<div class="ps-filter"><label class="ui-label" for="srcq">${esc(t("sources.filter"))}</label><input class="ui-input" id="srcq" type="search" placeholder="${esc(t("sources.filterHint"))}" value="${esc(S.sel.srcQ||"")}"><div class="hm-chips" role="group" aria-label="${esc(t("sources.groups"))}">${GROUPS.map(id=>chip({label:t("sources.g."+id),pressed:g===id,attrs:{"data-srcg":id}})).join("")}</div></div>`;
-    const cards=hits.length?columns(hits.map(s=>[6,panel({level:3,title:s.title,body:`<p class="ui-caption">${s.meta.map(esc).join(", ")}</p><p>${esc(s.desc)}</p><p>${link(s.url,s.btn)}</p>`})])):`<p class="ps-note">${esc(t("sources.none"))}</p>`;
+    const cards=hits.length?columns(hits.map(s=>[6,panel({level:2,title:s.title,body:`<p class="ui-caption">${s.meta.map(esc).join(", ")}</p><p>${esc(s.desc)}</p><p>${link(s.url,s.btn)}</p>`})])):`<p class="ps-note">${esc(t("sources.none"))}</p>`;
     body=controls+cards;
   }else if(cur==="live")body=liveTable();
   else body=columns(o.CAVEATS.map(c=>[6,panel({level:2,title:c.title,body:`<p>${esc(c.text)}</p>`})]));
