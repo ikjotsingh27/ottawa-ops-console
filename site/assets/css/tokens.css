@@ -1,5 +1,6 @@
 /* Design tokens: every colour, size and duration lives here. Light = day shift, dark = night watch. */
-:root {
+:root,
+[data-theme="light"] {
   color-scheme: light dark;
   --paper: #F3F5F8; --panel: #FFFFFF; --panel-2: #EBEFF4;
   --ink: #0F1C2E; --ink-2: #44536A; --ink-3: #5E6C82;
@@ -21,6 +22,7 @@
   --bar-h: 64px; --rail-w: 232px; --content-max: 1120px;
   --dur-1: 120ms; --dur-2: 200ms; --dur-3: 600ms; --ease: cubic-bezier(.2, .7, .2, 1);
 }
+[data-theme="light"] { color-scheme: light; }
 @media (max-width: 719px) { :root { --bar-h: 56px; } }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -36,7 +38,9 @@
     --shadow-overlay: 0 16px 40px rgba(0, 0, 0, .55);
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  color-scheme: dark;
   --paper: #0C131C; --panel: #121B26; --panel-2: #192433;
   --ink: #E6EDF5; --ink-2: #A9B6C6; --ink-3: #8B99AC;
   --rule: #243244; --rule-strong: #5E6F87;
