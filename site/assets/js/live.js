@@ -2,6 +2,8 @@
 import {updatePill} from "./shell.js";
 import {ctx} from "./state.js";
 
+export {CADENCE_MIN,FRESH_MAX,AGEING_MAX,freshness} from "./freshness.js";
+
 /* ============ ctx.LIVE DATA ============ */
 const SITE="https://ikjotsingh27.github.io/ottawa-ops-console/";
 export function liveMissing(){return`<div class="notice"><b>Live feeds are not connected in this copy.</b> They refresh every two hours on the published site: <a href="${SITE}" target="_blank" rel="noopener">${SITE}</a>. Everything else on this page still works.</div>`}

@@ -1,11 +1,11 @@
 /* Sources and caveats view and the live sources table. */
 import {liveMissing} from "../live.js";
 import {S, ctx} from "../state.js";
-import {esc, freshTag, tabs} from "../ui.js";
+import {esc, freshTag, legacyTabs} from "../ui.js";
 import {O} from "./shared.js";
 
 export function vSources(){
-  const o=O();const t=tabs("ps-sources",[["lib","Library"],["live","Live feeds"],["cav","Before you cite"]]);const g=S.sel.srcGroup||"all",q=(S.sel.srcQ||"").toLowerCase();
+  const o=O();const t=legacyTabs("ps-sources",[["lib","Library"],["live","Live feeds"],["cav","Before you cite"]]);const g=S.sel.srcGroup||"all",q=(S.sel.srcQ||"").toLowerCase();
   const groups=[["all","All"],["police","Police portal"],["city","Open Ottawa"],["ons","Neighbourhood Study"],["reports","Annual reports"]];
   let body="";
   if(t.cur==="lib"){const list=o.SOURCES.filter(s=>(g==="all"||s.group===g)&&(!q||(s.title+" "+s.desc+" "+s.kw).toLowerCase().includes(q)));
