@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr-CA" class="ui-root">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console unifiée des opérations</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%3E%3Crect%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%230F1C2E%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%20fill%3D%22%234FC3D9%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%225%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.35%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%2215%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.35%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E">
+<meta name="description" content="Console unifiée des opérations : données de sécurité publique d'Ottawa et laboratoire de cyberdéfense SOC, avec des flux publics en direct mis à jour toutes les deux heures.">
+<link rel="alternate" hreflang="en-CA" href="https://ikjotsingh27.github.io/ottawa-ops-console/">
+<link rel="alternate" hreflang="fr-CA" href="https://ikjotsingh27.github.io/ottawa-ops-console/fr/">
+<link rel="alternate" hreflang="x-default" href="https://ikjotsingh27.github.io/ottawa-ops-console/">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:locale:alternate" content="en_CA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Console unifiée des opérations">
+<meta property="og:description" content="Données de sécurité publique d'Ottawa et laboratoire de cyberdéfense SOC dans une même console, avec des flux publics mis à jour toutes les deux heures.">
+<meta property="og:url" content="https://ikjotsingh27.github.io/ottawa-ops-console/fr/">
+<meta property="og:image" content="https://ikjotsingh27.github.io/ottawa-ops-console/og-fr.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Accueil de la Console unifiée des opérations, avec les conditions en direct à Ottawa">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..700&family=Atkinson+Hyperlegible+Mono:wght@400..500&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400&display=swap">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/views.css">
+<link rel="modulepreload" href="../assets/js/app.js">
+<link rel="modulepreload" href="../assets/js/router.js">
+<link rel="modulepreload" href="../assets/js/ui.js">
+<link rel="modulepreload" href="../assets/js/i18n/index.js">
+</head>
+<body class="ui-root">
+<a class="ui-skip" id="skip" href="#main">Passer au contenu</a>
+<div id="page">
+  <header class="ui-top" id="top"></header>
+  <div class="ui-shell">
+    <div class="ui-deskrow" id="deskrow"></div>
+    <nav class="ui-rail" id="rail" aria-label="Sections"></nav>
+    <main class="ui-main" id="main" tabindex="-1"><p>Chargement de la console…</p></main>
+  </div>
+  <footer class="ui-footer-wrap" id="foot"></footer>
+</div>
+<div class="ui-drawer" id="drawer"><div class="ui-drawer-bg" data-act="close"></div><div class="ui-drawer-pane" id="pane" role="dialog" aria-modal="true" aria-labelledby="dh" tabindex="-1"></div></div>
+<div class="ui-pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="poph"></div>
+<div class="ui-sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<noscript><p class="ui-noscript">Cette console exige JavaScript. Les données publiées se trouvent dans data.json.</p></noscript>
+<script>window.DATA=/*__DATA__*/null;</script>
+<script type="module" src="../assets/js/app.js"></script>
+</body>
+</html>

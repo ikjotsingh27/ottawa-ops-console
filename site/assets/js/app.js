@@ -6,7 +6,7 @@ import {loadLive} from "./live.js";
 import {go, hooks, initRoute, render} from "./router.js";
 import {closeSearch, closeSheet, doSearch, focusSearch, openSheet, pickResult, sch, searchKey} from "./search.js";
 import {mountShell, renderRail} from "./shell.js";
-import {t as t_} from "./i18n/index.js";
+import {lang, t as t_} from "./i18n/index.js";
 import {P, S, ctx, save, setStatus} from "./state.js";
 import {$, copy, notice, tabKeys, toggleChart, trapTab} from "./ui.js";
 import {runDet} from "./tools/detection.js";
@@ -93,4 +93,4 @@ function init(data){ctx.D=data;ctx.D.soc.forEach(m=>{ctx.MOD[m.num]=m;m.items.fo
  ctx.CODE_RE=new RegExp(`\\b(?:${[...new Set(ctx.ITEMS.map(i=>i.code.split("-")[0]))].join("|")})-\\d{2}\\b`,"g");
  ctx.LABTEXT=" "+ctx.ITEMS.map(i=>(i.title+" "+i.logic+" "+i.ev+" "+i.src).toLowerCase().replace(/[^a-z0-9]+/g," ")).join(" ")+" ";
  S.view=initRoute();render()}
-(async()=>{let data;try{data=await loadData(ROOT)}catch(err){$("#main").innerHTML=notice({text:t_("err.dataNotLoaded")});return}await loadLive(ROOT);init(data);setInterval(async()=>{await loadLive(ROOT);const v=S.view;if(!S.drawer&&!infoOpen()&&(v==="home"||v==="ps-live"||v==="soc-feed"||(v==="ps-police"&&S.tab[v]==="ytd")||(v==="ps-sources"&&S.tab[v]==="live"))){const y=scrollY;render();scrollTo({top:y})}},600000)})();
+(async()=>{let data;try{data=await loadData(ROOT,lang)}catch(err){$("#main").innerHTML=notice({text:t_("err.dataNotLoaded")});return}await loadLive(ROOT);init(data);setInterval(async()=>{await loadLive(ROOT);const v=S.view;if(!S.drawer&&!infoOpen()&&(v==="home"||v==="ps-live"||v==="soc-feed"||(v==="ps-police"&&S.tab[v]==="ytd")||(v==="ps-sources"&&S.tab[v]==="live"))){const y=scrollY;render();scrollTo({top:y})}},600000)})();

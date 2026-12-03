@@ -168,4 +168,6 @@ export default {
   "tool.13.sigd.cap": "SPF, DKIM et DMARC concordent : le langage seul ne peut donc pas dépasser la tranche d'examen.",
   "tool.13.hard.1": "Règle stricte PHISH-01 : un échec DMARC sur un message d'identifiants ou de paiement va en examen au minimum.",
   "tool.13.hard.7": "Règle stricte PHISH-07 : les demandes de paiement d'un dirigeant exigent une vérification par un autre canal, quel que soit le score.",
+  "tool.13.result": "Score : {score} sur 100",
+  "tool.13.scoreLabel": "Score d'hameçonnage sur 100",
 };

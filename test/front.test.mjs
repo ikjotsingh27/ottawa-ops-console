@@ -122,3 +122,50 @@ test("freshness states", () => {
   assert.equal(Date.parse(f.nextDue) - Date.parse(f.fetchedAt), 120 * 60000);
   assert.equal(freshness(null, now).state, "stale");
 });
+
+/* ---- overlay (French text laid over data.json) ---- */
+import {overlay} from "../site/assets/js/data.js";
+const base = () => ({
+  ott: {
+    INDICATORS: [{id: "a", name: "A", cy: 5, note: "n"}, {id: "b", name: "B", cy: 7, note: "m"}],
+    BEATS: [{title: "t1", text: "x1"}, {title: "t2", text: "x2"}],
+    PARA: {targets: [{id: "life", label: "Life", value: 75}]},
+    SITREP: "report",
+  },
+  soc: [{num: 1, title: "Lab", steps: ["s1", "s2"], items: [{code: "DET-01", title: "T", tech: "T1110", triage: "tr"}], writeup: {problem: "p", findings: "f"}}],
+});
+test("overlay merges id-keyed arrays by id and leaves numbers alone", () => {
+  const out = overlay(base(), {ott: {INDICATORS: {b: {name: "Be", note: "mm"}}}});
+  assert.equal(out.ott.INDICATORS[1].name, "Be");
+  assert.equal(out.ott.INDICATORS[1].cy, 7);
+  assert.equal(out.ott.INDICATORS[0].name, "A");
+});
+test("overlay merges plain arrays by position", () => {
+  const out = overlay(base(), {ott: {BEATS: [{title: "u1"}, {text: "y2"}], SITREP: "rapport"}});
+  assert.equal(out.ott.BEATS[0].title, "u1");
+  assert.equal(out.ott.BEATS[0].text, "x1");
+  assert.equal(out.ott.BEATS[1].text, "y2");
+  assert.equal(out.ott.SITREP, "rapport");
+});
+test("overlay skips an array with the wrong length and warns", () => {
+  const warns = [], w = console.warn; console.warn = (...a) => warns.push(a.join(" "));
+  const out = overlay(base(), {ott: {BEATS: [{title: "only one"}]}});
+  console.warn = w;
+  assert.equal(out.ott.BEATS[0].title, "t1");
+  assert.equal(warns.length, 1);
+});
+test("overlay ignores numbers and does not change the base", () => {
+  const b = base(), out = overlay(b, {ott: {INDICATORS: {a: {cy: 999, name: "Ae"}}}});
+  assert.equal(out.ott.INDICATORS[0].cy, 5);
+  assert.equal(out.ott.INDICATORS[0].name, "Ae");
+  assert.equal(b.ott.INDICATORS[0].name, "A");
+});
+test("overlay maps SOC modules by number and findings by code", () => {
+  const out = overlay(base(), {soc: {modules: {1: {title: "Labo", steps: ["e1", "e2"], writeup: {problem: "pb"}}}, findings: {"DET-01": {title: "Titre", triage: "tri"}, "NOPE-9": {title: "x"}}}});
+  assert.equal(out.soc[0].title, "Labo");
+  assert.deepEqual(out.soc[0].steps, ["e1", "e2"]);
+  assert.equal(out.soc[0].writeup.problem, "pb");
+  assert.equal(out.soc[0].writeup.findings, "f");
+  assert.equal(out.soc[0].items[0].title, "Titre");
+  assert.equal(out.soc[0].items[0].tech, "T1110");
+});
