@@ -1,15 +1,26 @@
-/* Public safety briefing view. */
-import {S} from "../state.js";
-import {esc, legacyTabs} from "../ui.js";
+/* Public safety briefing view: three points, watchlist, findings, situation report. */
+import {day} from "../format.js";
+import {infoBtn} from "../info.js";
+import {t} from "../i18n/index.js";
+import {button, columns, curTab, esc, pageHeader, panel, pill, table, tabPanel, tabs} from "../ui.js";
 import {O} from "./shared.js";
+import {stack, wrap} from "./ps-parts.js";
 
+const SVC={signal:"police",watch:"fire",relief:"para"};
+const VIEW={police:["ps-police","police"],fire:["ps-fire","fire"],paramedics:["ps-para","para"]};
 export function vBrief(){
-  const o=O();const T=S.tab["ps-brief"]||"beats";const t=legacyTabs("ps-brief",[["beats","Three points"],["watch","Watchlist"],["findings","Findings"],["sitrep","Situation report"]]);
-  let body="";
-  if(t.cur==="beats")body=`<div class="grid g3">${o.BEATS.map(b=>`<article class="card"><span class="pill ${b.tone==="watch"?"watchp":b.tone}">${b.tone==="signal"?"Police":b.tone==="watch"?"Fire":"Paramedics"}</span><h3 style="margin-top:10px">${esc(b.title)}</h3><p class="dim" style="margin-top:6px">${esc(b.text)}</p></article>`).join("")}</div>
-   <div class="sec"><h2>Coverage on this desk</h2><div class="card"><table class="stack"><thead><tr><th>Service</th><th>Year</th><th>Source</th></tr></thead><tbody>${o.COVERAGE.map(c=>`<tr><td><b>${esc(c.service)}</b></td><td>${esc(c.year)}</td><td class="dim">${esc(c.what)}</td></tr>`).join("")}</tbody></table></div></div>`;
-  else if(t.cur==="watch")body=`<div class="list">${o.WATCH.map(w=>`<button class="watch" data-go="${w.view==="paramedics"?"ps-para":"ps-"+w.view}"><span class="pill ${w.tone==="watch"?"watchp":w.tone}">${esc(w.tag)}</span><span><b>${esc(w.title)}</b><br><span class="dim" style="font-size:14px">${esc(w.text)}</span></span><span class="fig">${esc(w.figure)}</span></button>`).join("")}</div>`;
-  else if(t.cur==="findings")body=`<div class="grid g2">${o.FINDINGS.map(f=>`<article class="card"><p class="faint" style="font-size:13px">${esc(f.kicker)}</p><h3 style="margin-top:4px">${esc(f.title)}</h3><p class="dim" style="margin-top:6px">${esc(f.text)}</p></article>`).join("")}</div>`;
-  else body=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Ready to read out or paste into a memo</h3><button class="btn" data-act="copy-sitrep">Copy situation report</button></div><p style="margin-top:12px;max-width:75ch">${esc(o.SITREP)}</p></div>`;
-  return`<div class="head"><div><h1>Ottawa public safety briefing</h1><p>Police volume is almost flat, fire demand keeps climbing on medical calls, and paramedics nearly eliminated Level Zero. Each service keeps its own year and units, so compare direction within a service, never across services.</p></div><span class="tag">Snapshot · 20 Nov 2026</span></div>${t.html}${body}`;
+  const o=O(),list=[["beats",t("brief.tab.beats")],["watch",t("brief.tab.watch")],["findings",t("brief.tab.findings")],["sitrep",t("brief.tab.sitrep")]],cur=curTab("ps-brief",list);
+  let body;
+  if(cur==="beats"){
+    body=panel({title:t("brief.beats.title"),body:`<ol class="ps-points">${o.BEATS.map(b=>`<li><span class="ui-caption">${esc(t("brief.svc."+(SVC[b.tone]||"para")))}</span><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></li>`).join("")}</ol><p class="ps-note">${esc(t("brief.beats.note"))}</p>`})
+     +panel({title:t("brief.coverage.title"),body:table([{label:t("brief.coverage.service")},{label:t("brief.coverage.year")},{label:t("brief.coverage.source")}],o.COVERAGE.map(c=>[`<b>${esc(c.service)}</b>`,esc(c.year),esc(c.what)]))});
+  }else if(cur==="watch"){
+    body=panel({title:t("brief.watch.title"),body:`<div class="ps-rows">${o.WATCH.map(w=>{const [view,svc]=VIEW[w.view]||["ps-"+w.view,w.view],tone=["signal","watch","relief"].includes(w.tone)?w.tone:"signal";
+      return`<button type="button" class="ui-row" data-go="${esc(view)}">${pill(tone)}<span><span class="ui-row-title">${esc(w.title)}</span><span class="ui-row-facts"><span>${esc(t("brief.svc."+svc))}</span></span><span class="ps-row-text">${esc(w.text)}</span></span><span class="ps-fig">${esc(w.figure)}</span></button>`}).join("")}</div>`});
+  }else if(cur==="findings"){
+    body=`<h2 class="ui-sr">${esc(t("brief.tab.findings"))}</h2>`+columns(o.FINDINGS.map(f=>[6,panel({body:`<p class="ui-caption">${esc(String(f.kicker).replace(/ · /g,", "))}</p><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p>`})]));
+  }else{
+    body=panel({title:t("brief.sitrep.title"),actions:button({label:t("brief.sitrep.copy"),kind:"primary",attrs:{"data-ps":"sitrep"}}),body:`<p class="ui-caption">${esc(t("brief.sitrep.hint"))}</p><p class="ps-sitrep">${esc(o.SITREP)}</p>`});
+  }
+  return wrap(pageHeader({title:t("view.ps-brief.title"),bottom:t("view.ps-brief.bottom"),source:t("brief.source"),asOf:t("brief.asOf",{date:day("2026-11-20T17:00:00Z")}),info:infoBtn("ps-brief")})+tabs("ps-brief",list)+tabPanel("ps-brief",list,stack(body)));
 }
