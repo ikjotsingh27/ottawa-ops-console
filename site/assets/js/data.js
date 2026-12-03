@@ -28,6 +28,8 @@ export function overlay(base, fr) {
   out.soc = out.soc.map((m) => {
     const {items, ...rest} = m, fm = mods[m.num];
     const merged = fm ? merge(rest, fm, `soc.modules.${m.num}`) : rest;
+    /* writeup keys with no French text stay English; the view tags them */
+    if (m.writeup && typeof m.writeup === "object") { const have = fm?.writeup || {}; merged.enWriteup = Object.keys(m.writeup).filter((k) => typeof m.writeup[k] === "string" && typeof have[k] !== "string"); }
     merged.items = items.map((i) => (finds[i.code] ? merge(i, finds[i.code], `soc.findings.${i.code}`) : i));
     return merged;
   });

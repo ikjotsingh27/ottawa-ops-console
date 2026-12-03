@@ -7,6 +7,7 @@ import {SEVS, SW, button, chip, curTab, esc, findingRow, linkify, pageHeader, pa
 import {TOOLS} from "../tools/index.js";
 import {postureTool} from "../tools/posture.js";
 import {progress, sevChip} from "./soc-parts.js";
+import {enTag} from "./ps-parts.js";
 
 const colon=()=>lang==="fr"?" :":":";
 export function vModule(num){
@@ -21,8 +22,8 @@ export function vModule(num){
   }
   else if(cur==="tool")body=TOOLS[num]?TOOLS[num](m):postureTool(m);
   else if(cur==="writeup"){
-    const keys=["problem","methodology","findings","challenges","learned"];
-    body=panel({body:keys.filter(k=>m.writeup[k]).map((k,ix)=>`<details class="ui-details" ${ix===0?"open":""}><summary>${esc(t("module.wu."+k))}</summary><div class="ui-details-body">${m.writeup[k].split(/\n+/).map(p=>`<p>${linkify(p)}</p>`).join("")}</div></details>`).join("")});
+    const keys=["problem","methodology","findings","challenges","learned"],en=k=>lang==="fr"&&(m.enWriteup||[]).includes(k);
+    body=panel({body:keys.filter(k=>m.writeup[k]).map((k,ix)=>`<details class="ui-details" ${ix===0?"open":""}><summary>${esc(t("module.wu."+k))}</summary><div class="ui-details-body"${en(k)?' lang="en"':""}>${m.writeup[k].split(/\n+/).map(p=>`<p>${linkify(p)}</p>`).join("")}${en(k)?enTag():""}</div></details>`).join("")});
   }
   else if(cur==="report"){
     body=panel({title:t("module.tab.report"),actions:button({label:t("module.copyReport"),kind:"primary",attrs:{"data-act":"copy-report","data-num":num}}),body:`<p>${esc(t("module.reportIntro"))}</p><pre class="ui-code ui-report">${esc(reportText(m))}</pre>`});
