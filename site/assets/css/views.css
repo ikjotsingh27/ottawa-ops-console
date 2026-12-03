@@ -128,3 +128,42 @@
   .so-act > li { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
 }
 /* end soc-overview */
+
+/* Sources filter and plain lists */
+.ps-filter { display: grid; gap: var(--s2); margin-bottom: var(--s4); }
+.ps-filter .ui-input { max-width: 420px; }
+.ps-list { margin: var(--s3) 0 0; padding-left: var(--s5); display: grid; gap: var(--s1); }
+
+/* public safety views (briefing, police, fire, paramedics, by-law, place, sources, live conditions) */
+.ps-view { display: grid; gap: var(--s5); min-width: 0; }
+.ps-view > * { min-width: 0; }
+.ps-stack { display: grid; gap: var(--s5); min-width: 0; }
+.ps-stack > * { min-width: 0; }
+.ps-sec { display: grid; gap: var(--s3); }
+.ps-sec-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.ps-sec-head h2, .ps-sec-head h3 { margin: 0; }
+.ps-lead { color: var(--ink-2); }
+.ps-note, .ps-dim { color: var(--ink-2); font-size: 15px; line-height: 22px; max-width: 70ch; }
+.ps-src { margin-top: var(--s2); }
+.ps-fig { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ps-entag { display: inline-block; margin-left: var(--s1); padding: 0 var(--s1); border: 1px solid var(--rule-strong); border-radius: var(--r-sm); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); vertical-align: 1px; }
+.ps-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s3); }
+.ps-split .ps-side { position: sticky; top: 80px; align-self: start; }
+@media (max-width: 1099px) { .ps-split .ps-side { position: static; } }
+.ps-rowbtn { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; min-height: 24px; }
+.ps-rowbtn[aria-pressed="true"] { color: var(--accent-ink, var(--accent)); text-decoration: underline; }
+.ps-block { display: grid; gap: var(--s3); }
+.ps-rows { display: grid; gap: 0; border: 1px solid var(--rule); border-radius: var(--r-md); overflow: hidden; }
+.ps-rows > .ui-row + .ui-row { border-top: 1px solid var(--rule); }
+.ps-row-text { display: block; margin-top: var(--s1); color: var(--ink-2); }
+.ps-points { list-style: decimal; margin: 0; padding-left: var(--s5); display: grid; gap: var(--s4); }
+.ps-points h3 { margin: var(--s1) 0; }
+.ps-sitrep { white-space: pre-wrap; max-width: 75ch; }
+.ps-legend { font-size: 14px; color: var(--ink-2); }
+.ui-table.is-stack td .ps-rowbtn { padding: var(--s1) 0; }
+@media (max-width: 719px) { .ps-filter .ui-input { max-width: none; } }
+
+/* panels in one row share a height; the sticky side panel keeps its own */
+.ui-grid > [class*="ui-span-"] > .ui-panel { height: 100%; box-sizing: border-box; }
+.ui-grid > [class*="ui-span-"] > .ps-side { height: auto; }
+.ui-meter > :last-child { display: inline-flex; gap: var(--s2); align-items: center; justify-content: flex-end; white-space: nowrap; }

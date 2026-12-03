@@ -1,11 +1,20 @@
-/* Place and context view. */
+/* Place and context view: three scales, two cautions and the national comparison. */
+import {dec} from "../format.js";
 import {infoBtn} from "../info.js";
-import {bars} from "../ui.js";
+import {t} from "../i18n/index.js";
+import {chartFrame, columns, esc, pageHeader, panel, rankedBars, table} from "../ui.js";
 import {O} from "./shared.js";
+import {link, stack, wrap} from "./ps-parts.js";
 
 export function vPlace(){
-  return`<div class="head"><div><h1>Place and context</h1><p>City totals are the wrong scale for most safety questions. Move down a scale with the sources that publish it, and never treat a map dot as an address.</p></div><span class="tag">ONS · OPS by ward</span></div>
-  <div class="grid g3"><div class="card"><p class="faint">Scale 1</p><h3>City</h3><p class="dim">This console's service sections. Direction within each service.</p></div><div class="card"><p class="faint">Scale 2</p><h3>Ward</h3><p class="dim">OPS portal crime by ward. Good for ward comparisons and trend direction.</p><a href="https://data.ottawapolice.ca" target="_blank" rel="noopener">data.ottawapolice.ca</a></div><div class="card"><p class="faint">Scale 3</p><h3>Neighbourhood</h3><p class="dim">Ottawa Neighbourhood Study: offence mix, multi-year trends, day versus night.</p><a href="https://ons-sqo.ca" target="_blank" rel="noopener">ons-sqo.ca</a></div></div>
-  <div class="grid g2 sec"><div class="card"><h3>Geomasking is a privacy feature</h3><p class="dim" style="margin-top:6px">OPS shifts or aggregates locations so incidents cannot be tied to a victim's home. Use it for hotspots and trends. Do not use it to pinpoint a house, rank a single street, or call a preliminary count final.</p></div><div class="card"><h3>No invented rankings</h3><p class="dim" style="margin-top:6px">No verified table ranks every Ottawa neighbourhood on one score, so this console shows none. Follow the links for the real place views.</p></div></div>
-  <div class="card sec"><h3>National context, 2025${infoBtn("csi")}</h3><div style="margin-top:12px">${bars([{label:"Ottawa CSI",v:O().Y2025.statcan.ottawaCsi,txt:O().Y2025.statcan.ottawaCsi.toFixed(1)},{label:"Canada CSI",v:O().Y2025.statcan.canadaCsi,txt:O().Y2025.statcan.canadaCsi.toFixed(1),color:"var(--faint)"}])}</div></div>`;
+  const s=O().Y2025.statcan,fx=n=>dec(n,1);
+  const scale=(n,name,text,url,label)=>panel({body:`<p class="ui-caption">${esc(t("place.scale",{n}))}</p><h2>${esc(name)}</h2><p>${esc(text)}</p>${url?`<p>${link(url,label)}</p>`:""}`});
+  const rows=[[t("place.csi.ottawa"),s.ottawaCsi],[t("place.csi.canada"),s.canadaCsi]];
+  const title=t("place.csi.title",{a:fx(s.ottawaCsi),b:fx(s.canadaCsi)});
+  const chart=chartFrame({title,sub:t("place.csi.sub"),label:title,chart:rankedBars(rows.map(([label,v],i)=>({label,v,accent:i===0,txt:fx(v)})),{sort:false}),
+    table:table([{label:t("place.csi.col")},{label:t("place.csi.index"),num:true}],rows.map(([l,v])=>[esc(l),fx(v)])),source:t("place.csi.source")});
+  return wrap(pageHeader({title:t("view.ps-place.title"),bottom:t("view.ps-place.bottom"),source:t("place.source"),info:infoBtn("ps-place")})
+   +stack(columns([[4,scale(1,t("place.city"),t("place.cityText"))],[4,scale(2,t("place.ward"),t("place.wardText"),"https://data.ottawapolice.ca","data.ottawapolice.ca")],[4,scale(3,t("place.hood"),t("place.hoodText"),"https://ons-sqo.ca","ons-sqo.ca")]])
+   +columns([[6,panel({title:t("place.geo.title"),body:`<p>${esc(t("place.geo.text"))}</p>`})],[6,panel({title:t("place.rank.title"),body:`<p>${esc(t("place.rank.text"))}</p>`})]])
+   +panel({title:t("place.csi.panel"),info:infoBtn("csi"),body:chart})));
 }

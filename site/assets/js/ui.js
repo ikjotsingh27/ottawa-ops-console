@@ -96,8 +96,8 @@ export function findingRow(it){
   return`<button class="ui-row" data-open="${esc(it.k)}"><span class="ui-sev is-${esc(it.sev)}">${icon(SEVICON[it.sev]||"hollow")}<span class="ui-sr">${esc(t("sev."+it.sev))}</span></span><span><span class="ui-row-title">${esc(it.title)}</span><span class="ui-row-facts"><span class="ui-mono">${esc(it.code)}</span><span class="ui-mono" lang="en">${esc(it.tech)}</span><span lang="en">${esc(it.tactic)}</span><span>${esc(MODSHORT[it.num]||"")}</span></span></span>${pill(st)}</button>`;
 }
 /* head: [{label, num}], rows: [[cell html] | {cells, selected}], o: {stack=true, label}. Cell html is trusted: escape it first. */
-export function table(head,rows,{stack=true,label}={}){
-  return`<table class="${cx("ui-table",stack&&head.length>3&&"is-stack")}"${label?` aria-label="${esc(label)}"`:""}><thead><tr>${head.map(h=>`<th scope="col"${h.num?' class="is-num"':""}>${esc(h.label)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{const cells=Array.isArray(r)?r:r.cells;return`<tr${r.selected?' aria-selected="true"':""}${attrs(r.attrs)}>${cells.map((c,i)=>`<td${head[i]?.num?' class="is-num"':""} data-l="${esc(head[i]?.label||"")}">${c}</td>`).join("")}</tr>`}).join("")}</tbody></table>`;
+export function table(head,rows,{stack=true,label,stackAlways=false}={}){
+  return`<table class="${cx("ui-table",stack&&(head.length>3||stackAlways)&&"is-stack")}"${label?` aria-label="${esc(label)}"`:""}><thead><tr>${head.map(h=>`<th scope="col"${h.num?' class="is-num"':""}>${esc(h.label)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{const cells=Array.isArray(r)?r:r.cells;return`<tr${r.selected?' aria-selected="true"':""}${attrs(r.attrs)}>${cells.map((c,i)=>`<td${head[i]?.num?' class="is-num"':""} data-l="${esc(head[i]?.label||"")}">${c}</td>`).join("")}</tr>`}).join("")}</tbody></table>`;
 }
 /* o: {text} or {html}; optional action (html). One sentence on what is missing, one on what to do. */
 export function notice(o){return`<div class="ui-notice" role="note">${icon("alert")}<div>${o.html??`<p>${esc(o.text)}</p>`}${o.action||""}</div></div>`}
