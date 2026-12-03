@@ -54,10 +54,12 @@ jobs:
             echo "No data change"
           else
             git commit -m "Live data $(date -u +%Y-%m-%dT%H:%MZ)"
+            pushed=no
             for i in 1 2 3; do
-              git pull --rebase origin main && git push origin HEAD:main && break
+              if git pull --rebase origin main && git push origin HEAD:main; then pushed=yes; break; fi
               echo "push attempt $i failed, retrying"; sleep 5
             done
+            if [ "$pushed" != "yes" ]; then echo "Could not push live data after 3 tries"; exit 1; fi
           fi
 
       - name: Open or close the feed health issue

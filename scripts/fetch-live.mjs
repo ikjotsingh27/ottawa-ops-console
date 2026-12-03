@@ -90,7 +90,7 @@ export const minutes = (v = "") => {
   if (!h && !mm) { const n = s.match(/\d+/); if (n) m = +n[0]; else return null; }
   return m;
 };
-const LOCAL = /cornwall|prescott|lansdowne|thousand islands|lacolle|armand|ogdensburg|massena|alexandria bay/i;
+const LOCAL = /cornwall|prescott|lansdowne|thousand islands|ogdensburg|massena|alexandria bay/i;
 export function parseBorder(csv) {
   const text = csv.replace(/^﻿/, "");
   const first = text.split(/\r?\n/)[0] || "";
@@ -174,7 +174,9 @@ async function fetchOps() {
   if (!date || !cat) throw new Error("Fields not recognised: " + fields.map((f) => f.name).join(", ").slice(0, 400));
   const tz = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   const [y, m, d] = tz.split("-").map(Number);
-  const ymd = (yy) => `${yy}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const leap = (yy) => (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
+  // Feb 29 has no match in a non-leap year, so compare to Feb 28 instead.
+  const ymd = (yy) => { const dd = m === 2 && d === 29 && !leap(yy) ? 28 : d; return `${yy}-${String(m).padStart(2, "0")}-${String(dd).padStart(2, "0")}`; };
   const stat = encodeURIComponent(JSON.stringify([{ statisticType: "count", onStatisticField: meta.objectIdField || "OBJECTID", outStatisticFieldName: "n" }]));
   async function counts(yy, field) {
     const where = encodeURIComponent(`${date.name} >= DATE '${yy}-01-01' AND ${date.name} < DATE '${ymd(yy)}'`);
