@@ -168,7 +168,7 @@ def main():
             row = page.locator("main .it[data-open]").first
             k = row.get_attribute("data-open")
             row.click()
-            page.wait_for_selector("#drawer.on")
+            page.wait_for_selector("#drawer.is-open")
             page.click('[data-setst="acknowledged"]')
             page.wait_for_timeout(200)
             stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
