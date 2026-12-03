@@ -1,17 +1,27 @@
 /* Triage queue view. */
+import {num} from "../format.js";
+import {infoBtn} from "../info.js";
+import {t, tn} from "../i18n/index.js";
 import {MODSHORT} from "../routes.js";
 import {S, ctx, statusOf} from "../state.js";
-import {SEVS, SW, esc, itemRow, sevTag} from "../ui.js";
+import {SEVS, SW, button, chip, esc, findingRow, pageHeader, panel} from "../ui.js";
+import {field, sevChip} from "./soc-parts.js";
 
 export function vQueue(){
-  const f=S.qfilter;const tx=f.text.toLowerCase();
+  const f=S.qfilter,tx=f.text.toLowerCase();
   const list=ctx.ITEMS.filter(i=>(f.sev==="all"||i.sev===f.sev)&&(f.status==="all"||statusOf(i.k)===f.status)&&(f.mod==="all"||String(i.num)===f.mod)&&(!tx||(i.code+" "+i.title+" "+i.tech+" "+i.tactic).toLowerCase().includes(tx))).sort((a,b)=>SW[b.sev]-SW[a.sev]||a.num-b.num);
-  return`<div class="head"><div><h1>Triage queue</h1><p>Every finding from all 13 modules in one queue, worst first. Filter it down, open one, and set its state as you work.</p></div><span class="tag">${list.length} shown</span></div>
-  <div class="card" style="margin-bottom:14px"><div class="grid g3">
-   <div><label class="f" for="qtx">Find in queue</label><input class="in" id="qtx" type="search" value="${esc(f.text)}" placeholder="Code, name, technique"></div>
-   <div><label class="f" for="qmod">Module</label><select class="in" id="qmod"><option value="all">All modules</option>${ctx.D.soc.map(m=>`<option value="${m.num}" ${f.mod===String(m.num)?"selected":""}>${m.num}. ${esc(MODSHORT[m.num])}</option>`).join("")}</select></div>
-   <div><label class="f">State</label><div class="chips">${["all","open","acknowledged","resolved"].map(s=>`<button class="chip" data-qst="${s}" aria-pressed="${f.status===s}">${s}</button>`).join("")}</div></div></div>
-   <div class="chips" style="margin-top:12px">${["all",...SEVS].map(s=>`<button class="chip" data-qsev="${s}" aria-pressed="${f.sev===s}">${s==="all"?"All severities":sevTag(s)}</button>`).join("")}</div></div>
-  <div class="list">${list.slice(0,f.n).map(itemRow).join("")||`<p class="dim">Nothing matches these filters.</p>`}</div>
-  ${list.length>f.n?`<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="more">Show ${Math.min(25,list.length-f.n)} more of ${list.length-f.n}</button></div>`:""}`;
+  const open=ctx.ITEMS.filter(i=>statusOf(i.k)==="open").length,shown=Math.min(f.n,list.length),rest=list.length-shown;
+  const mods=`<select class="ui-input" id="qmod"><option value="all">${esc(t("queue.allModules"))}</option>${ctx.D.soc.map(m=>`<option value="${m.num}" ${f.mod===String(m.num)?"selected":""}>${m.num}. ${esc(MODSHORT[m.num])}</option>`).join("")}</select>`;
+  const find=`<input class="ui-input" id="qtx" type="search" value="${esc(f.text)}" placeholder="${esc(t("queue.findPh"))}" autocomplete="off">`;
+  const states=["all","open","acknowledged","resolved"].map(s=>chip({label:t(s==="all"?"queue.all":"state."+s),pressed:f.status===s,attrs:{"data-qst":s}})).join("");
+  const sevs=["all",...SEVS].map(s=>s==="all"?chip({label:t("queue.allSev"),pressed:f.sev==="all",attrs:{"data-qsev":"all"}}):sevChip(s,{pressed:f.sev===s,attr:["data-qsev",s]})).join("");
+  const filters=`<div class="ui-filters"><div class="ui-filter-pair">${field(t("queue.find"),"qtx",find)}${field(t("queue.module"),"qmod",mods)}</div>
+   <div class="ui-field"><span class="ui-label" id="qstl">${esc(t("queue.state"))}</span><div class="ui-wrap" role="group" aria-labelledby="qstl">${states}</div></div>
+   <div class="ui-field"><span class="ui-label" id="qsvl">${esc(t("queue.severity"))}</span><div class="ui-wrap" role="group" aria-labelledby="qsvl">${sevs}</div></div></div>`;
+  const body=list.length?`<div class="ui-rows">${list.slice(0,f.n).map(findingRow).join("")}</div>`:`<p>${esc(t("queue.none"))}</p>`;
+  const more=rest>0?`<div class="ui-more"><p class="ui-caption">${esc(t("queue.showing",{shown:num(shown),total:num(list.length)}))}</p>${button({label:t("queue.more",{n:Math.min(25,rest)}),attrs:{"data-act":"more"}})}</div>`:"";
+  return`<div class="ui-soc-stack">${pageHeader({title:t("queue.title"),bottom:t("queue.bottom",{open:num(open),total:num(ctx.ITEMS.length)}),source:t("queue.source"),info:infoBtn("soc-queue")})}
+   ${panel({title:t("queue.filters"),body:filters})}
+   <p class="ui-count" role="status">${esc(tn("queue.shown",list.length))}</p>
+   ${panel({cls:"ui-panel-rows",body:body+more})}</div>`;
 }

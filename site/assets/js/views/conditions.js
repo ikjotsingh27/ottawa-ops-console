@@ -1,31 +1,94 @@
-/* Live conditions view. */
-import {ago, nextRun, waitTxt} from "../format.js";
+/* Live conditions view: weather, border crossings and City road incidents. */
+import {clock, num, temp, wait} from "../format.js";
+import {t, tn} from "../i18n/index.js";
 import {infoBtn} from "../info.js";
-import {liveMissing} from "../live.js";
 import {S, ctx} from "../state.js";
-import {L, bars, esc, freshTag, kpi, spark} from "../ui.js";
+import {L, chartFrame, chip, columns, esc, figureRow, gauge, icon, pageHeader, panel, rankedBars, sparkline, table} from "../ui.js";
+import {asOfText, feedNotice, liveBanner, srcLine} from "./conditions-parts.js";
+
+const PRI={HIGH:"high",MEDIUM:"medium",LOW:"low"};
+const SEVICON={high:"tri",medium:"dot",low:"hollow"};
+const sevWord=s=>`<span class="ui-sev is-${s}">${icon(SEVICON[s])}${esc(t("sev."+s))}</span>`;
+const isNum=v=>typeof v==="number"&&!Number.isNaN(v);
+
+/* ---------- text pulled from the feeds, one place per section ---------- */
+function weatherText(wd){
+  const cur=wd.current||{};
+  return{
+    alerts:(wd.alerts||[]).map(a=>({title:a.title||"",summary:String(a.summary||"").slice(0,260),link:a.link||""})),
+    temperature:cur.temperature?temp(cur.temperature):"",
+    condition:String(cur.title||"").replace(/[,:]?\s*[-−+]?\d+(?:[.,]\d+)?\s*°\s*C\s*$/i,"").trim(),
+    pairs:[["humidity",cur.humidity],["wind",cur.wind],["visibility",cur.visibility],["aqhi",cur.aqhi]].filter(p=>p[1]),
+    observed:cur.updated||"",
+    forecast:(wd.forecast||[]).slice(0,4).map(x=>{const i=String(x).indexOf(": ");return i>0?[x.slice(0,i),x.slice(i+2)]:["",String(x)]}),
+  };
+}
+function incidentText(e){
+  return{
+    title:e.headline||e.sub||t("cond.roads.incident"),
+    facts:[e.main,e.cross1&&t("cond.roads.at",{x:e.cross1}),e.area,e.closure].filter(Boolean),
+    message:e.message?String(e.message).slice(0,180):"",
+  };
+}
+/* CBSA gives "2026-12-02 20:50 AST": keep its zone, show the time in the page's style. */
+function stamp(s){const m=String(s||"").match(/(\d{2}):(\d{2})\s*([A-Za-z]{2,5})?/);return m?t("cond.border.stamp",{h:m[1],m:m[2],tz:m[3]||""}).trim():String(s||"")}
+
+/* ---------- panels ---------- */
+function weatherPanel(){
+  const s=L("weather"),wd=s?.data;let body;
+  if(!wd)body=`<p class="ui-small">${esc(t("cond.weather.none"))}</p>`;
+  else{
+    const w=weatherText(wd);
+    const alerts=w.alerts.length?w.alerts.map(a=>`<div class="cv-alert"><div class="cv-alert-head"><span class="ui-pill is-warn">${icon("alert")}${esc(t("state.alert"))}</span><b>${esc(a.title)}</b></div>${a.summary?`<p class="ui-small">${esc(a.summary)}</p>`:""}${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(t("cond.alert.read"))}</a>`:""}</div>`).join(""):`<p class="cv-clear">${icon("check")}${esc(t("cond.alert.none"))}</p>`;
+    const cur=w.temperature||w.condition?`<div class="cv-now"><span class="cv-temp">${esc(w.temperature)}</span><span class="cv-cond">${esc(w.condition)}</span></div>`:"";
+    const pairs=w.pairs.length?`<dl class="cv-kv">${w.pairs.map(([k,v])=>`<div><dt>${esc(t("cond.weather."+k))}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
+    const obs=w.observed?`<p class="ui-caption">${esc(t("cond.weather.observed",{time:clock(w.observed)}))}</p>`:"";
+    const fc=w.forecast.length?`<h3 class="cv-h3">${esc(t("cond.weather.forecast"))}</h3><dl class="cv-fc">${w.forecast.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
+    body=`${alerts}${cur}${pairs}${obs}${fc}`;
+  }
+  return panel({title:t("cond.weather.title"),info:infoBtn("live-weather"),gauge:gauge(s,{compact:true}),body:`<div class="cv-body">${feedNotice("weather")}${body}${srcLine("weather")}</div>`});
+}
+function borderPanel(){
+  const s=L("border"),bd=s?.data,all=bd?.crossings||[];
+  const local=all.filter(c=>c.local);
+  const hist=ctx.HIST?.border||[];
+  const head=[{label:t("cond.border.crossing")},{label:t("cond.border.travellers"),num:true},{label:t("cond.border.commercial"),num:true},{label:t("cond.border.trend")},{label:t("cond.border.updated")}];
+  const rows=local.map(c=>[`<b>${esc(c.name)}</b>`,esc(wait(c.travellers)),esc(wait(c.commercial)),sparkline(hist.map(h=>h.w?.[c.name]).map(v=>isNum(v)?v:null)),esc(stamp(c.updated))]);
+  const busiest=all.filter(c=>isNum(c.travellers)).sort((a,b)=>b.travellers-a.travellers).slice(0,5);
+  let rank="";
+  if(busiest.length){
+    const top=busiest[0],title=top.travellers?t("cond.rank.title",{name:top.name,wait:wait(top.travellers)}):t("cond.rank.titleNone");
+    rank=`<h3 class="cv-h3">${esc(t("cond.rank.h"))}</h3>${chartFrame({title,sub:t("cond.rank.sub"),label:t("cond.rank.aria",{title,n:busiest.length}),chart:rankedBars(busiest.map(c=>({label:c.name,v:c.travellers,txt:wait(c.travellers)}))),table:table([{label:t("cond.border.crossing")},{label:t("cond.rank.col"),num:true}],busiest.map(c=>[esc(c.name),esc(wait(c.travellers))]),{stack:false,label:title}),source:t("cond.rank.source")})}`;
+  }
+  const body=local.length?`<div class="cv-scroll">${table(head,rows,{label:t("cond.border.title")})}</div>`:`<p class="ui-small">${esc(t("cond.border.none"))}</p>`;
+  return panel({title:t("cond.border.title"),info:infoBtn("live-border"),gauge:gauge(s,{compact:true}),body:`<div class="cv-body"><p class="ui-small cv-sub">${esc(t("cond.border.sub"))}</p>${feedNotice("border")}${body}${rank}${srcLine("border")}</div>`});
+}
+function roadsPanel(){
+  const s=L("traffic"),td=s?.data,tp=S.sel.tpri||"all";let body;
+  if(!td)body=`<p class="ui-small">${esc(t("cond.roads.nodata"))}</p>`;
+  else{
+    const c=td.counts||{},list=(td.incidents||[]).filter(e=>tp==="all"||e.priority===tp),shown=list.slice(0,15);
+    const figs=figureRow([
+      {label:t("cond.roads.incidents"),value:num(c.incidents??0),ctx:t("cond.roads.incidentsCtx")},
+      {label:t("cond.roads.high"),value:num(c.highPriority??0),ctx:t("cond.roads.highCtx")},
+      {label:t("cond.roads.construction"),value:num(c.construction??0),ctx:t("cond.roads.constructionCtx")},
+      {label:t("cond.roads.special"),value:num(c.special??0),ctx:t("cond.roads.specialCtx")},
+    ]);
+    const chips=`<div class="ui-chips-row" role="group" aria-label="${esc(t("cond.roads.filter"))}">${["all","HIGH","MEDIUM","LOW"].map(x=>chip({label:x==="all"?t("cond.roads.all"):t("sev."+PRI[x]),pressed:tp===x,attrs:{"data-tpri":x}})).join("")}</div>`;
+    const rows=shown.map(e=>{const x=incidentText(e),p=PRI[e.priority]||"low";return`<li class="cv-inc"><div><span class="ui-row-title">${esc(x.title)}</span>${x.facts.length?`<span class="ui-row-facts">${x.facts.map(f=>`<span>${esc(f)}</span>`).join("")}</span>`:""}${x.message?`<span class="ui-caption">${esc(x.message)}</span>`:""}</div>${sevWord(p)}</li>`}).join("");
+    const more=list.length>shown.length?`<p class="ui-caption">${esc(t("cond.roads.showing",{shown:num(shown.length),total:num(list.length)}))}</p>`:"";
+    body=`${figs}${chips}${rows?`<ul class="cv-incs">${rows}</ul>${more}`:`<p class="ui-small">${esc(t(tp==="all"?"cond.roads.noneAll":"cond.roads.none"))}</p>`}`;
+  }
+  return panel({title:t("cond.roads.title"),info:infoBtn("live-traffic"),gauge:gauge(s,{compact:true}),body:`<div class="cv-body">${feedNotice("traffic")}${body}${srcLine("traffic")}</div>`});
+}
 
 export function vLive(){
-  if(!ctx.LIVE)return`<div class="head"><div><h1>Live conditions</h1><p>What is happening in and around Ottawa right now: weather alerts, border crossings and road incidents, checked every two hours.</p></div></div>${liveMissing()}`;
-  const w=L("weather"),b=L("border"),t=L("traffic");const wd=w?.data,bd=b?.data,td=t?.data;
-  const tp=S.sel.tpri||"all";
-  const local=(bd?.crossings||[]).filter(c=>c.local);
-  const busiest=(bd?.crossings||[]).filter(c=>typeof c.travellers==="number").sort((x,y)=>y.travellers-x.travellers).slice(0,5);
-  const inc=(td?.incidents||[]).filter(e=>tp==="all"||e.priority===tp);
-  return`<div class="head"><div><h1>Live conditions</h1><p>What is happening in and around Ottawa right now. Each feed shows when it last updated, so you never mistake an old reading for a current one.</p></div><span class="tag">Checked every 2 hours · last run ${ago(ctx.LIVE.generatedAt)} · next ${nextRun(ctx.LIVE.generatedAt)}</span></div>
-  <div class="grid g2">
-   <section class="card"><div class="row" style="justify-content:space-between"><h3>Weather and alerts · Ottawa${infoBtn("live-weather")}</h3>${freshTag("weather")}</div>
-    ${wd?`${wd.alerts.length?wd.alerts.map(a=>`<div class="note" style="margin-top:12px;border-color:var(--crit)"><b style="color:var(--ink)">${esc(a.title)}</b><br>${esc(a.summary.slice(0,260))}${a.link?` <a href="${esc(a.link)}" target="_blank" rel="noopener">Full alert</a>`:""}</div>`).join(""):`<p class="good" style="margin-top:10px;font-weight:600">No watches or warnings in effect.</p>`}
-    ${wd.current?`<div class="row" style="margin-top:14px;gap:18px;align-items:baseline"><span class="kpi"><span class="v">${esc(wd.current.temperature||"")}</span></span><span><b>${esc(wd.current.title)}</b><br><span class="dim" style="font-size:14px">${[wd.current.humidity&&"Humidity "+wd.current.humidity,wd.current.wind&&"Wind "+wd.current.wind,wd.current.aqhi&&"AQHI "+wd.current.aqhi].filter(Boolean).map(esc).join(" · ")}</span></span></div>`:""}
-    ${wd.forecast?.length?`<ul style="margin:12px 0 0;padding-left:18px;font-size:14px" class="dim">${wd.forecast.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`:`<p class="dim" style="margin-top:10px">No weather data yet.</p>`}
-   </section>
-   <section class="card"><div class="row" style="justify-content:space-between"><h3>Border crossings near Ottawa, entering Canada${infoBtn("live-border")}</h3>${freshTag("border")}</div>
-    ${local.length?`<div class="tw"><table class="stack" style="margin-top:8px"><thead><tr><th>Crossing</th><th class="r">Travellers</th><th class="r">Commercial</th><th class="sp">Last 24 checks</th></tr></thead><tbody>${local.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.updated?`<br><span class="faint" style="font-size:12px">${esc(c.updated)}</span>`:""}</td><td class="r">${waitTxt(c.travellers)}</td><td class="r">${waitTxt(c.commercial)}</td><td class="sp">${spark(c.name)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="dim" style="margin-top:10px">No border data yet.</p>`}
-    ${busiest.length?`<h3 style="margin-top:16px;font-size:14px">Longest traveller waits in Canada right now</h3><div style="margin-top:8px">${bars(busiest.map(c=>({label:c.name,v:Math.max(c.travellers,0.5),txt:waitTxt(c.travellers)})),"var(--acc)")}</div>`:""}
-   </section></div>
-  <section class="card sec"><div class="row" style="justify-content:space-between"><h3>City of Ottawa road incidents${infoBtn("live-traffic")}</h3>${freshTag("traffic")}</div>
-   ${td?`<div class="grid g4" style="margin-top:12px">${kpi(td.counts.incidents,"Active incidents","Collisions, emergency closures, hazards")}${kpi(td.counts.highPriority,"High priority","City rates impact as high",td.counts.highPriority?"bad":"")}${kpi(td.counts.construction,"Construction events","Active right now")}${kpi(td.counts.special,"Special events","Planned closures")}</div>
-   <div class="chips" style="margin:14px 0 10px">${["all","HIGH","MEDIUM","LOW"].map(x=>`<button class="chip" data-tpri="${x}" aria-pressed="${tp===x}">${x==="all"?"All priorities":x[0]+x.slice(1).toLowerCase()}</button>`).join("")}</div>
-   <div class="list">${inc.slice(0,15).map(e=>`<div class="it" style="cursor:default;grid-template-columns:auto minmax(0,1fr) auto"><span class="dot ${e.priority==="HIGH"?"critical":e.priority==="MEDIUM"?"medium":"low"}"></span><span><span class="nm">${esc(e.headline||e.sub||"Incident")}</span><span class="meta" style="display:block">${esc([e.main,e.cross1&&"at "+e.cross1,e.area].filter(Boolean).join(" · "))}${e.closure?" · "+esc(e.closure):""}</span>${e.message?`<span class="meta" style="display:block;margin-top:2px">${esc(e.message.slice(0,180))}</span>`:""}</span><span class="st">${esc(e.priority.toLowerCase())}</span></div>`).join("")||`<p class="dim">No active incidents at this priority.</p>`}</div>`:`<p class="dim" style="margin-top:10px">No traffic data yet.</p>`}
-  </section>`;
+  const head=(bottom,asOf)=>pageHeader({title:t("nav.ps-live"),bottom,source:t("cond.sources"),asOf,info:infoBtn("ps-live")});
+  if(!ctx.LIVE)return`<div class="cv-stack">${head(t("cond.b.noData"))}${liveBanner()}</div>`;
+  const wd=L("weather")?.data,bd=L("border")?.data,td=L("traffic")?.data,parts=[];
+  if(wd)parts.push(wd.alerts?.length?tn("cond.b.alerts",wd.alerts.length):t("cond.b.alertsNone"));
+  const waits=(bd?.crossings||[]).filter(c=>c.local&&isNum(c.travellers)).map(c=>c.travellers);
+  if(waits.length)parts.push(t("cond.b.border",{wait:wait(Math.max(...waits))}));
+  if(td)parts.push(td.counts?.highPriority?tn("cond.b.roads",td.counts.highPriority):t("cond.b.roadsNone"));
+  return`<div class="cv-stack">${head(parts.join(" ")||t("cond.b.noData"),asOfText())}${liveBanner()}${columns([[6,weatherPanel()],[6,borderPanel()],[12,roadsPanel()]])}</div>`;
 }
