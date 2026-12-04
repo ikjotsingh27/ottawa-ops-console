@@ -4,6 +4,8 @@
 
 **Live site:** https://ikjotsingh27.github.io/ottawa-ops-console/
 
+**En français :** https://ikjotsingh27.github.io/ottawa-ops-console/fr/ (use the language link in the top bar to switch, the page you are on stays open)
+
 One console with two desks:
 
 - **Public safety (Ottawa).** Live conditions (weather alerts, border waits, City road incidents), Ottawa Police year to date, and the 2025 published picture for police, fire, paramedics, 9-1-1 and by-law, with sources and caveats on every number.
@@ -37,12 +39,24 @@ You can also run it on demand: **Actions → Live data and deploy → Run workfl
 
 Published figures (2025 annual reports released in 2026, Statistics Canada July 2026) live in `site/data.json` with their sources.
 
+## French version
+
+The French site lives at `/fr/` and uses the same pages and code as the English one. Three things make it work:
+
+- **Screen text** is in `site/assets/js/i18n/en/` and `site/assets/js/i18n/fr/`, one file per area. If a French key is missing the English text shows, so nothing goes blank.
+- **Published content** (the notes, readings and findings in `site/data.json`) has its French in `site/data.fr.json`. The page loads `data.json` first and lays the French words over it. The file holds words only. A number in it is treated as a mistake and ignored, so the French page cannot show a different figure from the English one.
+- **Live feeds** carry a French copy where the source publishes one (weather, border names, road incidents, Cyber Centre alerts). If a French copy fails, the page shows the English one with a small EN marker.
+
+Anything still in English on the French pages carries that EN marker. The long write-ups on the lab module pages are the main part not yet translated.
+
+To check the French side: `python3 scripts/qa/check_i18n.py` (missing keys, hard-coded text), `python3 scripts/qa/check_i18n.py --untranslated` (walks every `/fr/` page with the server running), and `node scripts/qa/check_data.mjs` (checks `data.json` is unchanged and `data.fr.json` holds no numbers). Add `?i18n=debug` to a page address to see which text fell back to English.
+
 ## Run locally
 
 ```bash
-node --test test/parsers.test.mjs   # parser tests
+node --test test/*.test.mjs         # parser, overlay and formatting tests
 node scripts/fetch-live.mjs         # refresh site/live.json (needs internet)
-cd site && python3 -m http.server   # open http://localhost:8000
+cd site && python3 -m http.server   # open http://localhost:8000 (French at /fr/)
 ```
 
 ## Notes

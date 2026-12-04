@@ -48,21 +48,21 @@ const tag = (xml, name) => { const m = xml.match(new RegExp(`<${name}(?:\\s[^>]*
 const attr = (xml, name, a) => { const m = xml.match(new RegExp(`<${name}\\b[^>]*\\b${a}="([^"]*)"`, "i")); return m ? decode(m[1]) : ""; };
 
 /* ---------- parsers (exported for tests) ---------- */
-export function parseWeather(xml) {
+export function parseWeather(xml, lang = "en") {
   const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/gi)].map((m) => m[1]).map((e) => ({
     title: plain(tag(e, "title")), cat: attr(e, "category", "term"), updated: plain(tag(e, "updated")),
     summary: plain(tag(e, "summary")), link: attr(e, "link", "href"),
   }));
-  const warn = entries.filter((e) => /warning|watch/i.test(e.cat));
-  const alerts = warn.filter((e) => !/^no watches or warnings/i.test(e.title)).map((e) => ({ title: e.title, updated: e.updated, summary: e.summary.slice(0, 600), link: e.link }));
-  const cur = entries.find((e) => /current conditions/i.test(e.cat));
+  const warn = entries.filter((e) => /warning|watch|veille|avertissement/i.test(e.cat));
+  const alerts = warn.filter((e) => !/^(no watches or warnings|aucune veille ou alerte)/i.test(e.title)).map((e) => ({ title: e.title, updated: e.updated, summary: e.summary.slice(0, 600), link: e.link }));
+  const cur = entries.find((e) => /current conditions|conditions actuelles/i.test(e.cat));
   const lines = cur ? cur.summary.split("\n").map((l) => l.trim()).filter(Boolean) : [];
   const pick = (re) => (lines.find((l) => re.test(l)) || "").replace(/^[^:]+:\s*/, "");
-  const forecast = entries.filter((e) => /forecast/i.test(e.cat)).slice(0, 4).map((e) => e.title);
+  const forecast = entries.filter((e) => /forecast|pr[ée]vision/i.test(e.cat)).slice(0, 4).map((e) => e.title);
   if (!cur && !entries.length) throw new Error("No entries in weather feed");
   return {
     alerts,
-    current: cur ? { title: cur.title.replace(/^Current Conditions:\s*/i, ""), observed: pick(/observed at/i), temperature: pick(/^temperature/i), humidity: pick(/humidity/i), wind: pick(/^wind/i), visibility: pick(/visibility/i), aqhi: pick(/air quality/i), updated: cur.updated } : null,
+    current: cur ? { title: cur.title.replace(/^(Current Conditions|Conditions actuelles):\s*/i, ""), observed: pick(/observed at|enregistr/i), temperature: pick(/^temp[ée]rature/i), humidity: pick(/humidit/i), wind: pick(/^(wind|vents?)/i), visibility: pick(/visib/i), aqhi: pick(/air quality|cote air/i), updated: cur.updated } : null,
     forecast,
   };
 }
@@ -135,6 +135,18 @@ export function parseTraffic(json) {
   return { counts, incidents, total: ev.length };
 }
 
+/* French border file: names and places only, matched to the English rows by position. Null when the row counts differ. */
+export function parseBorderNames(csv, englishCount) {
+  const rows = parseCSV(csv.replace(/^\ufeff/, ""));
+  if (rows.length < 2) return null;
+  const h = rows[0].map((x) => x.trim().toLowerCase());
+  const iName = h.findIndex((x) => /bureau|office|passage|nom|port/.test(x));
+  const iLoc = h.findIndex((x) => /endroit|lieu|location|emplacement|r[ée]gion|province/.test(x));
+  if (iName < 0) return null;
+  const list = rows.slice(1).map((r) => ({ name: (r[iName] || "").trim(), location: iLoc >= 0 ? (r[iLoc] || "").trim() : "" })).filter((x) => x.name);
+  return list.length === englishCount ? list : null;
+}
+
 export function parseFeed(xml) {
   const items = [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) => m[2]).map((e) => ({
     title: plain(tag(e, "title")),
@@ -143,7 +155,7 @@ export function parseFeed(xml) {
     summary: plain(tag(e, "description") || tag(e, "summary")).slice(0, 400),
   })).filter((x) => x.title);
   if (!items.length) throw new Error("No items in advisory feed");
-  items.forEach((x) => { const d = Date.parse(x.date); x.iso = isNaN(d) ? null : new Date(d).toISOString(); const id = x.title.match(/\b(AL|AV)\d{2}-\d{3}\b/); x.kind = id ? (id[1] === "AL" ? "Alert" : "Advisory") : ""; });
+  items.forEach((x) => { const d = Date.parse(x.date); x.iso = isNaN(d) ? null : new Date(d).toISOString(); const id = x.title.match(/\b(AL|AV)\d{2}-\d{3,4}\b/); x.id = id ? id[0] : ""; x.kind = id ? (id[1] === "AL" ? "alert" : "advisory") : ""; });
   items.sort((a, b) => (b.iso || "").localeCompare(a.iso || ""));
   return { items: items.slice(0, 15) };
 }
@@ -207,6 +219,39 @@ const JOBS = {
   ops: fetchOps,
 };
 
+/* ---------- French copies of the feeds (never change the English fields) ---------- */
+export const FR_URLS = {
+  weather: "https://meteo.gc.ca/rss/weather/45.403_-75.687_f.xml",
+  border: "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-fra.csv",
+  traffic: "https://traffic.ottawa.ca/map/service/events?accept-language=fr",
+  cyber: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=fr",
+};
+export const looksFrench = (data) => /ferm[ée]e?s?\b|\bvoies?\b|travaux|chauss[ée]e/i.test(JSON.stringify(data || {}));
+export const FR_JOBS = {
+  weather: async () => parseWeather(await get(FR_URLS.weather), "fr"),
+  border: async (en) => {
+    const names = parseBorderNames(await get(FR_URLS.border), en.data.crossings.length);
+    if (!names) throw new Error("French border rows do not match English rows");
+    return { names };
+  },
+  traffic: async () => {
+    const data = parseTraffic(await get(FR_URLS.traffic, "json"));
+    if (!looksFrench(data)) throw new Error("not French");
+    return data;
+  },
+  cyber: async () => parseFeed(await get(FR_URLS.cyber)),
+};
+/* Attach entry.fr = {ok, fetchedAt, data, error}. A French failure keeps the last good French data and never touches ok, fetchedAt or failingSince. */
+export async function attachFrench(entry, job, prevFr, at = NOW) {
+  try {
+    const data = await job(entry);
+    entry.fr = { ok: true, fetchedAt: at, data, error: null };
+  } catch (e) {
+    entry.fr = { ok: false, fetchedAt: prevFr?.fetchedAt || null, data: prevFr?.data || null, error: String(e.message || e).slice(0, 300) };
+  }
+  return entry;
+}
+
 export function markFailure(old, message, at) {
   return { ok: false, checkedAt: at, fetchedAt: old?.fetchedAt || null, failingSince: old?.failingSince || at, error: String(message).slice(0, 500), data: old?.data || null };
 }
@@ -227,6 +272,12 @@ export async function run() {
       out.sources[id] = { ...meta, ...markFailure(prev.sources?.[id], e.message || e, NOW) };
       console.log(`FAIL ${id}: ${e.message || e}`);
     }
+  }));
+  await Promise.all(Object.entries(FR_JOBS).map(async ([id, job]) => {
+    const e = out.sources[id];
+    if (e?.ok && e.data) await attachFrench(e, job, prev.sources?.[id]?.fr);
+    else if (e) e.fr = prev.sources?.[id]?.fr || { ok: false, fetchedAt: null, data: null, error: "English source not ok" };
+    console.log(`${e?.fr?.ok ? "ok  " : "FAIL"} ${id} (fr)${e?.fr?.ok ? "" : ": " + e?.fr?.error}`);
   }));
   const b = out.sources.border;
   if (b?.ok) {

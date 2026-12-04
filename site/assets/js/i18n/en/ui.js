@@ -1,0 +1,18 @@
+export default {
+  "ui.bottomLine": "Bottom line",
+  "ui.source": "Source",
+  "ui.asOf": "As of",
+  "ui.aboutSection": "About this section: {title}",
+  "ui.showTable": "Show as table",
+  "ui.showChart": "Show as chart",
+  "ui.enTag": "EN",
+  "ui.enHidden": "Text in English",
+  "ui.changeUp": "up {pct} on {year}",
+  "ui.changeDown": "down {pct} on {year}",
+  "ui.changeSame": "unchanged on {year}",
+  "ui.openOf": "{open} open of {total}",
+  "ui.noHistory": "building history",
+  "ui.sparkLabel": "Trend, last {n} checks, lowest {min}, highest {max}",
+  "ui.sparkNone": "No trend yet",
+  "ui.liveLink": "source",
+};
