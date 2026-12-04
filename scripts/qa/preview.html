@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..700&family=Atkinson+Hyperlegible+Mono:wght@400..500&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400&display=swap">
+<link rel="stylesheet" href="/site/assets/css/tokens.css">
+<link rel="stylesheet" href="/site/assets/css/base.css">
+<link rel="stylesheet" href="/site/assets/css/components.css">
+<style>
+/* Preview page layout only (not part of the product). */
+html.ui-root body.ui-root{background:var(--paper)}
+.pv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.pv-scroll{overflow-x:auto}.pv-scroll>*{min-width:1180px}@media (max-width:719px){.pv-scroll>*{min-width:0}}
+.pv-theme{background:var(--paper);color:var(--ink);padding:var(--s5);display:grid;gap:var(--s5);align-content:start;min-width:0}
+.pv-theme h2.pv-h{font:700 13px/18px var(--font-text);color:var(--ink-3);border-bottom:1px solid var(--rule);padding-bottom:var(--s1);margin-top:var(--s3)}
+.pv-row{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.pv-sticky{position:static}
+@media (max-width:900px){.pv{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="ui-root">
+<script>document.documentElement.classList.add("ui-root")</script>
+<div class="pv" id="pv"></div>
+<script type="module">
+import {ICONS, glyph} from "/site/assets/js/icons.js";
+const I=(n)=>`<span class="ui-ic">${ICONS[n]}</span>`;
+const body=(theme)=>`
+<h1>Page title in Archivo</h1>
+<p>Body text in Atkinson Hyperlegible Next. Theme: ${theme}. <a href="#x">A plain link</a>, and a code value <code>203.0.113.42</code>.</p>
+
+<h2 class="pv-h">Chrome</h2>
+<div class="pv-scroll"><div class="ui-top pv-sticky"><div class="ui-top-in">
+  <a class="ui-brand" href="#x" aria-label="Unified Operations Console">${glyph()}<span class="ui-brand-text"><span class="ui-brand-name">Unified Operations Console</span><span class="ui-brand-sub">Ottawa public safety and cyber defence</span></span></a>
+  <span class="ui-desk-name">Home</span>
+  <nav class="ui-desks ui-desks-top" aria-label="Desks"><button aria-current="page">Home</button><button>Public safety</button><button>Cyber defence</button></nav>
+  <div class="ui-search"><input type="search" placeholder="Search both desks" aria-label="Search both desks"><span class="ui-keycap">/</span></div>
+  <button class="ui-search-btn" aria-label="Search">${I("search")}</button>
+  <button class="ui-status-btn"><span class="ui-gauge is-compact"><span class="ui-gauge-track"><span class="ui-gauge-fill" style="--fill:70%"></span></span></span><span class="ui-status-text">6 of 6 feeds, 4 h ago</span></button>
+  <a class="ui-lang" href="#x" lang="fr" hreflang="fr" aria-label="Fran&ccedil;ais"><span class="ui-lang-full">Fran&ccedil;ais</span><span class="ui-lang-short" aria-hidden="true">FR</span></a>
+</div></div></div>
+<div class="ui-grid"><nav class="ui-rail ui-span-4" aria-label="Sections" style="position:static"><h4>Cyber defence</h4>
+  <button aria-current="page">Overview</button><button>Threat feed</button><button>Triage queue <span class="ui-count">107</span></button>
+  <h4>Detection</h4><button>1. Detection <span class="ui-count is-critical">${I("diamond")}2<span class="ui-sr"> critical findings open</span></span></button><button>2. SIEM logs <span class="ui-count">9</span></button></nav>
+  <div class="ui-span-8"><div class="ui-chips-row"><button class="ui-chip" aria-pressed="true">${I("check")}Live conditions</button><button class="ui-chip" aria-pressed="false">Briefing</button><button class="ui-chip" aria-pressed="false">Police</button><button class="ui-chip" aria-pressed="false">Fire</button><button class="ui-chip" aria-pressed="false">Paramedics</button><button class="ui-chip" aria-pressed="false">By-law</button></div></div></div>
+<div class="ui-footer"><p>Independent portfolio project by Ikjot Singh. Not affiliated with the City of Ottawa, the Ottawa Police Service, the Government of Canada or CISA.</p><p>Built by Ikjot Singh, Bachelor of Public Safety student, Algonquin College</p></div>
+
+<h2 class="pv-h">Status: gauge, pills, severity</h2>
+<div class="ui-grid"><div class="ui-span-4"><div class="ui-gauge" title="Fetched 20:08 EST"><div class="ui-gauge-track"><div class="ui-gauge-fill" style="--fill:72%"></div></div><span class="ui-gauge-text">${I("check")}Updated 2 h ago</span></div></div>
+<div class="ui-span-4"><div class="ui-gauge is-ageing"><div class="ui-gauge-track"><div class="ui-gauge-fill" style="--fill:40%"></div></div><span class="ui-gauge-text">${I("half")}Updated 4 h ago</span></div></div>
+<div class="ui-span-4"><div class="ui-gauge is-stale"><div class="ui-gauge-track"><div class="ui-gauge-fill" style="--fill:6%"></div></div><span class="ui-gauge-text">${I("alert")}Updated 7 h ago</span></div></div></div>
+<div class="ui-gauge is-compact"><span class="ui-gauge-track"><span class="ui-gauge-fill" style="--fill:60%"></span></span><span class="ui-gauge-text">Compact: Updated 3 h ago</span></div>
+<div class="pv-row"><span class="ui-pill is-ok">${I("check")}Fresh</span><span class="ui-pill is-caution">${I("half")}Ageing</span><span class="ui-pill is-warn">${I("alert")}Stale</span><span class="ui-pill">${I("hollow")}Open</span><span class="ui-pill is-ok">${I("check")}Resolved</span><span class="ui-pill is-caution">${I("half")}Acknowledged</span><span class="ui-pill is-warn">${I("alert")}Missed</span></div>
+<div class="pv-row"><span class="ui-sev is-critical">${I("diamond")}Critical</span><span class="ui-sev is-high">${I("tri")}High</span><span class="ui-sev is-medium">${I("dot")}Medium</span><span class="ui-sev is-low">${I("hollow")}Low</span></div>
+
+<h2 class="pv-h">Page header, panel, info button</h2>
+<header class="ui-page-head"><div class="ui-h1-line"><h1>Police</h1><button class="ui-info" aria-label="About this section: Police" aria-expanded="false">${ICONS.info}</button></div><p class="ui-agency">Ottawa Police Service</p>
+<div class="ui-bottom"><div class="ui-bottom-label">Bottom line</div><p class="ui-bottom-text">Serious violence fell in 2025 while everyday crime did not.</p></div>
+<dl class="ui-prov"><div><dt>Source:</dt> <dd>Ottawa Police Service, Community Safety Data Portal</dd></div><div><dt>As of:</dt> <dd>2025 preliminary, read 20 Nov 2026</dd></div></dl></header>
+<section class="ui-panel"><div class="ui-panel-head"><div class="ui-panel-title"><h2>Section panel</h2><button class="ui-info" aria-label="About this section" aria-expanded="false">${ICONS.info}</button></div><div class="ui-panel-actions"><div class="ui-gauge is-compact"><span class="ui-gauge-track"><span class="ui-gauge-fill" style="--fill:55%"></span></span><span class="ui-gauge-text">Updated 3 h ago</span></div><button class="ui-btn">Copy citation</button></div></div><p>Panel body text. Panels have a hairline, a 10 px radius and no shadow.</p></section>
+
+<h2 class="pv-h">Figure row</h2>
+<div class="ui-figures" style="--n:2"><div class="ui-figure is-board"><span class="ui-figure-label">Weather</span><span class="ui-figure-value">0.2 &deg;C</span><span class="ui-figure-ctx">Mainly clear. No warnings.</span><span class="ui-gauge"><span class="ui-gauge-track"><span class="ui-gauge-fill" style="--fill:70%"></span></span><span class="ui-gauge-text">${I("check")}Updated 2 h ago</span></span></div>
+<div class="ui-figure is-board"><span class="ui-figure-label">Border near Ottawa</span><span class="ui-figure-value">No delay</span><span class="ui-figure-ctx">Longest wait: Prescott, 0 min</span><span class="ui-gauge is-ageing"><span class="ui-gauge-track"><span class="ui-gauge-fill" style="--fill:40%"></span></span><span class="ui-gauge-text">${I("half")}Updated 4 h ago</span></span></div>
+<div class="ui-figure is-board"><span class="ui-figure-label">City roads</span><span class="ui-figure-value">3</span><span class="ui-figure-ctx">3 high priority</span><span class="ui-gauge is-stale"><span class="ui-gauge-track"><span class="ui-gauge-fill" style="--fill:6%"></span></span><span class="ui-gauge-text">${I("alert")}Updated 7 h ago</span></span></div>
+<div class="ui-figure is-board"><span class="ui-figure-label">Cyber threats</span><span class="ui-figure-value">51,360</span><span class="ui-figure-ctx">exploited CVEs this week</span><span class="ui-change is-good">${I("down")}down 1.5% on 2024</span></div></div>
+<div class="ui-figures" style="--n:3"><div class="ui-figure"><span class="ui-figure-label">Robberies</span><span class="ui-figure-value">561</span><span class="ui-figure-ctx">2025, preliminary</span><span class="ui-change is-bad">${I("up")}up 4.3% on 2024</span></div><div class="ui-figure"><span class="ui-figure-label">Calls for service</span><span class="ui-figure-value">1,204</span><span class="ui-figure-ctx">context only</span><span class="ui-change">up 1.1% on 2024</span></div><div class="ui-figure"><span class="ui-figure-label">Open findings</span><span class="ui-figure-value">107</span><span class="ui-figure-ctx">of 107</span></div></div>
+
+<h2 class="pv-h">Finding rows</h2>
+<section class="ui-panel" style="padding:0"><button class="ui-row"><span class="ui-sev is-critical">${I("diamond")}<span class="ui-sr">Critical</span></span><span><span class="ui-row-title" style="display:block">Credential dumping from LSASS memory</span><span class="ui-row-facts"><span class="ui-mono">DET-04</span><span class="ui-mono">T1003.001</span><span>Credential access</span><span>Detection</span></span></span><span class="ui-pill">${I("hollow")}Open</span></button>
+<button class="ui-row"><span class="ui-sev is-high">${I("tri")}<span class="ui-sr">High</span></span><span><span class="ui-row-title" style="display:block">Scheduled task persistence</span><span class="ui-row-facts"><span class="ui-mono">DET-07</span><span class="ui-mono">T1053.005</span><span>Persistence</span></span></span><span class="ui-pill is-caution">${I("half")}Acknowledged</span></button>
+<button class="ui-row"><span class="ui-sev is-low">${I("hollow")}<span class="ui-sr">Low</span></span><span><span class="ui-row-title" style="display:block">Benign admin tool matched a rule</span><span class="ui-row-facts"><span class="ui-mono">DET-10</span><span>Discovery</span></span></span><span class="ui-pill is-ok">${I("check")}Resolved</span></button></section>
+
+<h2 class="pv-h">Table (selectable row, stacked under 600 px)</h2>
+<section class="ui-panel"><table class="ui-table is-stack"><thead><tr><th>Indicator</th><th class="is-num">2024</th><th class="is-num">2025</th><th>Status</th></tr></thead><tbody>
+<tr><td data-l="Indicator"><button class="ui-btn is-quiet">Robberies</button></td><td class="is-num" data-l="2024">538</td><td class="is-num" data-l="2025">561</td><td data-l="Status"><span class="ui-pill is-warn">${I("alert")}Missed</span></td></tr>
+<tr aria-selected="true"><td data-l="Indicator"><button class="ui-btn is-quiet">Shootings</button></td><td class="is-num" data-l="2024">41</td><td class="is-num" data-l="2025">38</td><td data-l="Status"><span class="ui-pill is-ok">${I("check")}Met</span></td></tr></tbody></table></section>
+
+<h2 class="pv-h">Notice</h2>
+<div class="ui-notice">${I("alert")}<p>Live data did not load. Showing the last saved readings from 20:08 EST. The next update is due at 22:17 EST.</p></div>
+
+<h2 class="pv-h">Buttons, chips, segmented control</h2>
+<div class="pv-row"><button class="ui-btn is-primary">Run all 10 rules</button><button class="ui-btn">Copy citation</button><button class="ui-btn is-quiet">Show 25 more</button><button class="ui-btn" disabled>Disabled</button></div>
+<div class="pv-row"><button class="ui-chip" aria-pressed="true">${I("check")}Critical</button><button class="ui-chip" aria-pressed="false">High</button><button class="ui-chip" aria-pressed="false">Medium</button></div>
+<div class="pv-row"><span class="ui-seg" role="group" aria-label="Triage state"><button aria-pressed="true">Open</button><button aria-pressed="false">Acknowledged</button><button aria-pressed="false">Resolved</button></span></div>
+
+<h2 class="pv-h">Tabs</h2>
+<div class="ui-tabs" role="tablist"><button class="ui-tab" role="tab" aria-selected="true" aria-controls="p1" id="t1">Indicators</button><button class="ui-tab" role="tab" aria-selected="false" aria-controls="p2" id="t2" tabindex="-1">2026 year to date</button><button class="ui-tab" role="tab" aria-selected="false" aria-controls="p3" id="t3" tabindex="-1">Crime mix</button><button class="ui-tab" role="tab" aria-selected="false" aria-controls="p4" id="t4" tabindex="-1">Two totals and context</button><button class="ui-tab" role="tab" aria-selected="false" aria-controls="p5" id="t5" tabindex="-1">Situation report</button></div>
+
+<h2 class="pv-h">Inputs</h2>
+<div class="ui-grid"><label class="ui-field ui-span-6">Search sources<input class="ui-input" type="search" value="police"></label><label class="ui-field ui-span-6">Module<select class="ui-input"><option>All modules</option></select></label><label class="ui-field ui-span-12">Log lines<textarea class="ui-input">2026-11-21T09:02:11Z WIN-LAB01 EventID=4624 Logon Type: 2</textarea></label></div>
+
+<h2 class="pv-h">Overlays: info panel, drawer, toast, search results</h2>
+<div class="ui-pop is-open" style="position:static;width:auto"><h3>About this section: Police</h3><dl><dt>What you're looking at</dt><dd>Published counts of police-reported crime.</dd><dt>Where it comes from</dt><dd>Ottawa Police Service data portal.</dd><dt>How often it updates</dt><dd>Once a year, preliminary in spring.</dd><dt>How to read it</dt><dd>Compare each year with the one before.</dd></dl></div>
+<div class="ui-drawer is-open" style="position:static;display:block"><div class="ui-drawer-pane" style="position:static;width:auto"><span class="ui-mono">DET-04, Module 1</span><h2>Credential dumping from LSASS memory</h2><div class="pv-row"><span class="ui-sev is-critical">${I("diamond")}Critical</span><span class="ui-mono">T1003.001</span></div><div class="pv-row" style="margin:var(--s3) 0"><span class="ui-seg"><button aria-pressed="true">Open</button><button aria-pressed="false">Acknowledged</button><button aria-pressed="false">Resolved</button></span></div><pre class="ui-code">proc where image endswith "procdump.exe"</pre></div></div>
+<div class="ui-results" style="position:static"><div class="ui-results-group">Sections</div><button aria-selected="true">Police</button><button>Fire</button><div class="ui-results-group">Findings</div><button>DET-04 Credential dumping</button></div>
+<div class="ui-toast is-on" role="status" style="position:static;transform:none;display:inline-block">Citation copied</div>
+
+<h2 class="pv-h">Charts</h2>
+<section class="ui-panel"><div class="ui-chart-title">Level Zero fell to 866 minutes in 2025</div><div class="ui-chart-sub">Minutes with no ambulance available, per year</div>
+<div class="ui-cols" role="img" aria-label="Level Zero minutes by year, 866 to 3,100" ><div class="ui-col" style="--h:60%" title="2021: 1,900"></div><div class="ui-col" style="--h:100%" title="2022: 3,100"><span class="ui-col-val">3,100</span></div><div class="ui-col" style="--h:70%" title="2023: 2,200"></div><div class="ui-col" style="--h:45%" title="2024: 1,400"></div><div class="ui-col is-accent" style="--h:28%" title="2025: 866"><span class="ui-col-val">866</span></div></div>
+<div class="ui-col-axis"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span></div><p class="ui-caption">Source: Ottawa Paramedic Service</p><button class="ui-btn is-quiet">Show as table</button></section>
+<section class="ui-panel"><div class="ui-chart-title">Ranked bars, largest first</div>
+<div class="ui-rank"><span>Theft under $5,000</span><span class="ui-rank-bar"><span class="ui-rank-fill" style="--w:100%;display:block"></span></span><span class="ui-rank-val">3,820, 34%</span></div>
+<div class="ui-rank"><span>Fraud</span><span class="ui-rank-bar"><span class="ui-rank-fill" style="--w:62%;display:block"></span></span><span class="ui-rank-val">2,370, 21%</span></div>
+<div class="ui-rank"><span>Mischief</span><span class="ui-rank-bar"><span class="ui-rank-fill is-accent" style="--w:30%;display:block"></span></span><span class="ui-rank-val">1,150, 10%</span></div></section>
+<section class="ui-panel"><div class="ui-chart-title">Meter list</div>
+<div class="ui-meter"><span>Life-threatening calls</span><span class="ui-meter-track"><span class="ui-meter-fill" style="--w:78%;display:block"></span><span class="ui-meter-tick" style="--t:80%"></span></span><span class="ui-pill is-warn">${I("alert")}Missed</span></div>
+<div class="ui-meter" style="margin-top:var(--s3)"><span>Critical findings</span><span class="ui-meter-track"><span class="ui-meter-fill is-critical" style="--w:100%;display:block"></span></span><span class="ui-sev is-critical">${I("diamond")}Critical, 3 open of 3</span></div>
+<div class="ui-meter" style="margin-top:var(--s3)"><span>Medium findings</span><span class="ui-meter-track"><span class="ui-meter-fill is-medium" style="--w:60%;display:block"></span></span><span class="ui-sev is-medium">${I("dot")}Medium, 30 open of 50</span></div>
+<div class="ui-meter" style="margin-top:var(--s3)"><span>Low findings</span><span class="ui-meter-track"><span class="ui-meter-fill is-low" style="--w:40%;display:block"></span></span><span class="ui-sev is-low">${I("hollow")}Low, 8 open of 20</span></div></section>
+<div class="pv-row"><svg class="ui-spark" viewBox="0 0 120 28" role="img" aria-label="Wait time trend, min 0, max 25"><path d="M1 24 L20 18 L40 20 L60 8 L80 14 L100 6 L119 12"/><circle cx="119" cy="12" r="3"/></svg><span class="ui-lang-tag" title="Texte en anglais">EN</span> a language tag</div>
+`;
+document.getElementById("pv").innerHTML=["light","dark"].map(t=>`<div class="pv-theme" data-theme="${t}">${body(t)}</div>`).join("");
+</script>
+</body>
+</html>

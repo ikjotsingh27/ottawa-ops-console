@@ -1,0 +1,52 @@
+/* Threat feed view: Cyber Centre alerts and advisories, and CISA known exploited vulnerabilities. */
+import {day, num} from "../format.js";
+import {lang, t, tn} from "../i18n/index.js";
+import {infoBtn} from "../info.js";
+import {ctx} from "../state.js";
+import {L, columns, esc, figureRow, gauge, pageHeader, panel, pill} from "../ui.js";
+import {asOfText, feedNotice, isoDay, liveBanner, srcLine} from "./conditions-parts.js";
+
+/* Alert or advisory: lowercase kind from the parser, "Alert" or "" from older live.json files, else derived from the AL or AV number in the title. */
+const ID_RE=/\b(AL|AV)\d{2}-\d{3,4}\b/;
+export function cccsKind(x){
+  const k=String(x.kind||"").toLowerCase();if(k==="alert"||k==="advisory")return k;
+  const m=String(x.id||"").match(ID_RE)||String(x.title||"").match(ID_RE);
+  return m?(m[1]==="AL"?"alert":"advisory"):"";
+}
+const inLab=x=>{const v=(x.vendor||"").toLowerCase(),p=(x.product||"").toLowerCase();return ctx.LABTEXT.includes(" "+v+" ")||(p.length>3&&ctx.LABTEXT.includes(" "+p.split(/\s+/)[0]+" "))};
+const ext=()=>`<span class="ui-sr"> ${esc(t("tf.newTab"))}</span>`;
+
+/* ---------- text pulled from the feeds, one place per section ---------- */
+function cccsText(x){
+  const idm=String(x.id||"").match(ID_RE)||String(x.title||"").match(ID_RE),id=idm?idm[0]:"";
+  const title=String(x.title||"").replace(/\s*\(?\b(?:AL|AV)\d{2}-\d{3,4}\b\)?\s*$/,"").trim()||String(x.title||"");
+  return{id,title,summary:x.summary?String(x.summary).slice(0,160):"",date:x.iso?day(x.iso):String(x.date||"")};
+}
+function kevText(x){return{cve:x.cve,vendor:x.vendor||"",product:x.product||"",name:x.name||"",added:isoDay(x.added),due:x.due?isoDay(x.due):""}}
+
+function cccsPanel(){
+  const s=L("cyber"),items=(s?.data?.items||[]).slice(0,10);
+  const rows=items.map(x=>{const k=cccsKind(x),c=cccsText(x);
+    return`<a class="ui-row tf-item" href="${esc(x.link)}" target="_blank" rel="noopener"><span class="tf-kind">${k?pill(k):""}</span><span><span class="ui-row-title" lang="en">${esc(c.title)}${ext()}</span>${c.summary?`<span class="ui-caption" lang="en">${esc(c.summary)}</span>`:""}<span class="ui-row-facts">${c.id?`<span class="ui-mono">${esc(c.id)}</span>`:""}<span>${esc(c.date)}</span></span></span></a>`}).join("");
+  return panel({title:t("tf.cccs.title"),info:infoBtn("live-cccs"),gauge:gauge(s,{compact:true}),body:`<div class="tf-body">${feedNotice("cyber")}${rows?`<div class="tf-list">${rows}</div>`:`<p class="ui-small">${esc(t("tf.cccs.none"))}</p>`}${srcLine("cyber")}</div>`});
+}
+function kevPanel(k){
+  const s=L("kev"),items=k?.latest||[];
+  const rows=items.map(x=>{const c=kevText(x);
+    return`<div class="ui-row tf-item tf-kev"><span><span class="ui-row-title"><a class="ui-mono" href="https://nvd.nist.gov/vuln/detail/${esc(c.cve)}" target="_blank" rel="noopener" hreflang="en">${esc(c.cve)}${ext()}</a> <span lang="en">${esc((c.vendor+" "+c.product).trim())}</span></span>${c.name?`<span class="ui-caption" lang="en">${esc(c.name)}</span>`:""}<span class="ui-row-facts"><span>${esc(t("tf.kev.added",{date:c.added}))}</span><span>${esc(c.due?t("tf.kev.due",{date:c.due}):t("tf.kev.dueNone"))}</span></span></span><span class="tf-pills">${x.ransomware==="Known"?pill("failed",t("tf.kev.ransom")):""}${inLab(x)?pill("inLab"):""}</span></div>`}).join("");
+  return panel({title:t("tf.kev.title"),info:infoBtn("live-kev"),gauge:gauge(s,{compact:true}),body:`<div class="tf-body">${lang==="fr"?`<p class="ui-caption">${esc(t("tf.kev.enOnly"))}</p>`:""}${feedNotice("kev")}${rows?`<div class="tf-list">${rows}</div>`:`<p class="ui-small">${esc(t("tf.kev.none"))}</p>`}${srcLine("kev")}</div>`});
+}
+
+export function vFeed(){
+  const head=(bottom,asOf)=>pageHeader({title:t("nav.soc-feed"),bottom,source:t("tf.source"),asOf,info:infoBtn("soc-feed")});
+  if(!ctx.LIVE)return`<div class="tf-stack">${head(t("tf.b.noData"))}${liveBanner()}</div>`;
+  const k=L("kev")?.data,labN=k?(k.latest||[]).filter(inLab).length:0,total=k?(k.latest||[]).length:0;
+  const bottom=k?`${tn("tf.b.added",k.added7)} ${tn("tf.b.lab",labN,{total:num(total)})}`:t("tf.b.noData");
+  const figs=k?figureRow([
+    {label:t("tf.kev.total"),value:num(k.total),ctx:t("tf.kev.catalog",{v:k.catalogVersion||""})},
+    {label:t("tf.added7"),value:num(k.added7),ctx:t("tf.added7Ctx")},
+    {label:t("tf.added30"),value:num(k.added30)},
+    {label:t("tf.lab",{n:num(total)}),value:num(labN),ctx:t("tf.labCtx")},
+  ]):"";
+  return`<div class="tf-stack">${head(bottom,asOfText())}${liveBanner()}${figs}${columns([[6,cccsPanel()],[6,kevPanel(k)]])}</div>`;
+}

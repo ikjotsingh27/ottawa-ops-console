@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseWeather, parseBorder, parseTraffic, parseFeed, parseKev, minutes } from "../scripts/fetch-live.mjs";
+import { parseWeather, parseBorder, parseBorderNames, attachFrench, looksFrench, parseTraffic, parseFeed, parseKev, minutes } from "../scripts/fetch-live.mjs";
 
 test("weather: alert, current conditions, forecast", () => {
   const xml = `<feed><entry><title>YELLOW ADVISORY - FOG, Ottawa</title><link type="text/html" href="https://weather.gc.ca/warnings/report_e.html?onrm96"/><updated>2026-11-21T14:58:16Z</updated><category term="Warnings and Watches"/><summary type="html">Persons in or near this area should be on the lookout for adverse weather conditions.</summary></entry>
@@ -59,7 +59,7 @@ test("traffic: active incidents ranked by priority", () => {
 test("cyber feed: RSS items sorted newest first with alert ids", () => {
   const f = parseFeed(`<rss><channel><item><title>AV26-900 - Microsoft security advisory</title><link>https://www.cyber.gc.ca/en/alerts-advisories/av26-900</link><pubDate>Fri, 20 Nov 2026 12:00:00 EST</pubDate><description>&lt;p&gt;Microsoft published updates&lt;/p&gt;</description></item>
   <item><title>AL26-028 - Help desk voice phishing campaign</title><link>https://www.cyber.gc.ca/en/alerts-advisories/al26-028</link><pubDate>Sat, 21 Nov 2026 09:00:00 EST</pubDate></item></channel></rss>`);
-  assert.equal(f.items[0].kind, "Alert");
+  assert.equal(f.items[0].kind, "alert");
   assert.equal(f.items[1].summary, "Microsoft published updates");
 });
 test("kev: counts and latest", () => {
@@ -112,4 +112,47 @@ test("fetch: a failing feed records when it started failing and keeps it", async
   assert.equal(second.failingSince, t0);
   assert.equal(second.checkedAt, t1);
   assert.equal(second.fetchedAt, "2026-11-23T08:00:00Z");
+});
+
+test("cyber feed: four-digit advisory ids get a kind", () => {
+  const f = parseFeed(`<rss><channel><item><title>Fortinet security advisory (AV26-1223)</title><link>https://www.cyber.gc.ca/en/alerts-advisories/av26-1223</link><pubDate>Fri, 20 Nov 2026 12:00:00 EST</pubDate></item>
+  <item><title>AL26-015 - Active exploitation</title><link>https://www.cyber.gc.ca/en/alerts-advisories/al26-015</link><pubDate>Thu, 19 Nov 2026 12:00:00 EST</pubDate></item></channel></rss>`);
+  assert.equal(f.items[0].kind, "advisory");
+  assert.equal(f.items[1].kind, "alert");
+  assert.equal(f.items[0].id, "AV26-1223");
+});
+test("weather (fr): alerts, conditions, wind and forecast", () => {
+  const xml = `<feed><entry><title>Aucune veille ou alerte en vigueur, Ottawa</title><category term="Veilles et avertissements"/><summary>x</summary></entry>
+  <entry><title>Conditions actuelles: Généralement nuageux, -0,7&#xB0;C</title><updated>2026-12-02T15:00:00Z</updated><category term="Conditions actuelles"/><summary type="html"><![CDATA[<b>Enregistrées à:</b> Aéroport international Macdonald-Cartier d'Ottawa 10:00 HNE mercredi 2 décembre 2026 <br/>
+<b>Température:</b> -0,7&deg;C <br/><b>Humidité:</b> 80 % <br/><b>Vents:</b> O 9 km/h<br/><b>Visibilité:</b> 16 km<br/><b>Cote air santé:</b> 2 <br/>]]></summary></entry>
+  <entry><title>Jeudi: Possibilité d'averses. Maximum plus 4. PdP 40%</title><category term="Prévisions météo"/><summary>x</summary></entry></feed>`;
+  const w = parseWeather(xml, "fr");
+  assert.equal(w.alerts.length, 0);
+  assert.equal(w.current.title, "Généralement nuageux, -0,7°C");
+  assert.equal(w.current.temperature, "-0,7°C");
+  assert.equal(w.current.wind, "O 9 km/h");
+  assert.equal(w.current.aqhi, "2");
+  assert.equal(w.forecast.length, 1);
+});
+test("border names (fr): by row position, null when row counts differ", () => {
+  const fr = '\ufeffBureau de l\'ASFC,Endroit,Flux commercial,Flux de voyageurs,Mis à jour\r\nLansdowne (pont des Mille-Îles),"Lansdowne, ON",Aucun délai,15 minutes,2026-11-21\r\nPrescott,"Prescott, ON",s.o.,Aucun délai,2026-11-21\r\n';
+  const n = parseBorderNames(fr, 2);
+  assert.deepEqual(n, [{ name: "Lansdowne (pont des Mille-Îles)", location: "Lansdowne, ON" }, { name: "Prescott", location: "Prescott, ON" }]);
+  assert.equal(parseBorderNames(fr, 3), null);
+});
+
+test("french feeds: a French failure leaves the English fields untouched", async () => {
+  const entry = { ok: true, fetchedAt: "2026-12-02T20:08:00Z", failingSince: undefined, data: { crossings: [] } };
+  const before = JSON.stringify({ ok: entry.ok, fetchedAt: entry.fetchedAt, failingSince: entry.failingSince });
+  await attachFrench(entry, async () => { throw new Error("HTTP 500"); }, { fetchedAt: "2026-12-02T18:00:00Z", data: { x: 1 } });
+  assert.equal(JSON.stringify({ ok: entry.ok, fetchedAt: entry.fetchedAt, failingSince: entry.failingSince }), before);
+  assert.equal(entry.fr.ok, false);
+  assert.deepEqual(entry.fr.data, { x: 1 });
+  await attachFrench(entry, async () => ({ y: 2 }), null, "2026-12-02T22:00:00Z");
+  assert.equal(entry.fr.ok, true);
+  assert.equal(entry.fr.fetchedAt, "2026-12-02T22:00:00Z");
+});
+test("french traffic is kept only if the headlines are French", () => {
+  assert.equal(looksFrench({ incidents: [{ title: "Voie fermée sur la rue Bank" }] }), true);
+  assert.equal(looksFrench({ incidents: [{ title: "Lane closed on Bank Street" }] }), false);
 });
