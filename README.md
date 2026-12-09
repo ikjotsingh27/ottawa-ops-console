@@ -37,6 +37,8 @@ You can also run it on demand: **Actions → Live data and deploy → Run workfl
 | Known Exploited Vulnerabilities | CISA | When the catalog changes |
 | Occurrences year to date (experimental) | Ottawa Police Service | Daily, 7:30 a.m. |
 
+Plain-text versions of the published figures for search engines and readers without JavaScript: [Fire](site/fire.html), [Paramedics](site/paramedics.html), [By-law](site/bylaw.html). They are generated from `site/data.json` by `scripts/static_pages.py`.
+
 Published figures (2025 annual reports released in 2026, Statistics Canada July 2026) live in `site/data.json` with their sources.
 
 ## French version
