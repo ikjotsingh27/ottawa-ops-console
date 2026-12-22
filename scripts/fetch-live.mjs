@@ -3,6 +3,7 @@
 // a failing source keeps its last good data and is marked stale instead of breaking the page.
 import { readFile, writeFile } from "node:fs/promises";
 import { AIR_URL, WEATHER_URL, parseAir, parseWeather } from "../site/assets/js/feeds/weather.js";
+import { parseRoads, roadsUrl } from "../site/assets/js/feeds/roads.js";
 import { FEED as POLICE_URL, updatePolice } from "./fetch-police.mjs";
 
 const OUT = process.env.LIVE_OUT || "site/live.json";
@@ -14,7 +15,7 @@ const NOW = now.toISOString();
 export const SOURCES = {
   weather: { name: "Environment Canada: Ottawa weather and alerts", url: WEATHER_URL, page: "https://weather.gc.ca/en/location/index.html?coords=45.403,-75.687", cadence: "Alerts as issued, conditions hourly" },
   border: { name: "CBSA: border wait times", url: "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv", page: "https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html", cadence: "At least hourly" },
-  traffic: { name: "City of Ottawa: traffic events", url: "https://traffic.ottawa.ca/map/service/events?accept-language=en", page: "https://traffic.ottawa.ca/en/", cadence: "Live" },
+  traffic: { name: "City of Ottawa: traffic events", url: roadsUrl("en"), page: "https://traffic.ottawa.ca/en/", cadence: "Live" },
   cyber: { name: "Canadian Centre for Cyber Security: alerts and advisories", url: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=en", page: "https://www.cyber.gc.ca/en/alerts-advisories", cadence: "Several times a day" },
   kev: { name: "CISA: Known Exploited Vulnerabilities", url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json", page: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", cadence: "When CISA updates the catalog" },
   ops: { name: "Ottawa Police: crime map, year to date", url: POLICE_URL, page: "https://data.ottawapolice.ca", cadence: "Daily, about 7:30 a.m." },
@@ -99,25 +100,6 @@ export function parseBorder(csv) {
   return { crossings: list };
 }
 
-export function parseTraffic(json) {
-  const arr = Array.isArray(json) ? json : json.events || json.features?.map((f) => f.properties) || [];
-  if (!Array.isArray(arr)) throw new Error("Traffic feed shape not recognised");
-  const g = (o, k) => o[k] ?? o[k[0].toLowerCase() + k.slice(1)] ?? o[k.toLowerCase()];
-  const ev = arr.map((o) => ({
-    id: g(o, "Id"), type: String(g(o, "EventType") || ""), sub: String(g(o, "eventSubType") || ""), status: String(g(o, "status") || ""),
-    headline: plain(g(o, "headline") || ""), message: plain(g(o, "message") || "").slice(0, 260),
-    main: g(o, "mainStreet") || "", cross1: g(o, "crossStreet1") || "", cross2: g(o, "crossStreet2") || "",
-    priority: String(g(o, "priority") || g(o, "Priority") || "UNKNOWN").toUpperCase(), closure: g(o, "closureType") || "", area: g(o, "area") || "",
-    updated: g(o, "Updated") || "", created: g(o, "Created") || "",
-  }));
-  const active = ev.filter((e) => /^act/i.test(e.status) || !e.status);
-  const isInc = (e) => /incident/i.test(e.type);
-  const counts = { incidents: active.filter(isInc).length, construction: active.filter((e) => /construct/i.test(e.type)).length, special: active.filter((e) => /special/i.test(e.type)).length, highPriority: active.filter((e) => isInc(e) && e.priority === "HIGH").length };
-  const rank = { HIGH: 0, MEDIUM: 1, LOW: 2, UNKNOWN: 3 };
-  const incidents = active.filter(isInc).sort((a, b) => (rank[a.priority] ?? 3) - (rank[b.priority] ?? 3) || String(b.updated).localeCompare(String(a.updated))).slice(0, 30);
-  return { counts, incidents, total: ev.length };
-}
-
 /* French border file: names and places only, matched to the English rows by position. Null when the row counts differ. */
 export function parseBorderNames(csv, englishCount) {
   const rows = parseCSV(csv.replace(/^\ufeff/, ""));
@@ -165,7 +147,7 @@ async function fetchWeather(lang) {
 const JOBS = {
   weather: () => fetchWeather("en"),
   border: async () => parseBorder(await get(SOURCES.border.url)),
-  traffic: async () => parseTraffic(await get(SOURCES.traffic.url, "json")),
+  traffic: async () => parseRoads(await get(SOURCES.traffic.url, "json")),
   cyber: async () => parseFeed(await get(SOURCES.cyber.url)),
   kev: async () => parseKev(await get(SOURCES.kev.url, "json")),
   ops: updatePolice,
@@ -174,7 +156,7 @@ const JOBS = {
 /* ---------- French copies of the feeds (never change the English fields) ---------- */
 export const FR_URLS = {
   border: "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-fra.csv",
-  traffic: "https://traffic.ottawa.ca/map/service/events?accept-language=fr",
+  traffic: roadsUrl("fr"),
   cyber: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=fr",
 };
 export const looksFrench = (data) => /ferm[ée]e?s?\b|\bvoies?\b|travaux|chauss[ée]e/i.test(JSON.stringify(data || {}));
@@ -186,7 +168,7 @@ export const FR_JOBS = {
     return { names };
   },
   traffic: async () => {
-    const data = parseTraffic(await get(FR_URLS.traffic, "json"));
+    const data = parseRoads(await get(FR_URLS.traffic, "json"));
     if (!looksFrench(data)) throw new Error("not French");
     return data;
   },

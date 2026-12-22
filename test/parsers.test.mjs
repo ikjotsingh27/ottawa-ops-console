@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseBorder, parseBorderNames, attachFrench, looksFrench, parseTraffic, parseFeed, parseKev, minutes } from "../scripts/fetch-live.mjs";
+import { parseBorder, parseBorderNames, attachFrench, looksFrench, parseFeed, parseKev, minutes } from "../scripts/fetch-live.mjs";
 
 test("border: tolerant columns and minute parsing", () => {
   const csv = '﻿CBSA Office,Location,Commercial Flow,Travellers Flow,Updated\r\n"Lansdowne (Thousand Islands Bridge)","Lansdowne, ON",No Delay,15 minutes,2026-11-21 17:00 EST\r\nPrescott,"Prescott, ON",Not Applicable,No Delay,2026-11-21 16:55 EST\r\nAmbassador Bridge,"Windsor, ON",1 hour 10 minutes,Temporarily closed,2026-11-21 17:01 EST\r\n';
@@ -25,18 +25,6 @@ test("border: real CBSA ';;' format", () => {
   assert.equal(b.crossings[1].travellers, 65);
   assert.equal(b.crossings[1].commercialUS, 5);
   assert.equal(b.crossings[1].local, false);
-});
-test("traffic: active incidents ranked by priority", () => {
-  const t = parseTraffic([
-    { Id: 1, EventType: "INCIDENT", status: "ACTVE", headline: "Collision", priority: "LOW", mainStreet: "Bank St", Updated: "2026-11-21 16:00" },
-    { Id: 2, EventType: "INCIDENT", status: "ACTVE", headline: "Road closed", priority: "HIGH", mainStreet: "Hwy 417", Updated: "2026-11-21 15:00" },
-    { Id: 3, EventType: "CONSTRUCTION", status: "ACTVE", headline: "Works", priority: "LOW" },
-    { Id: 4, EventType: "INCIDENT", status: "ARCHIVED", headline: "Old" },
-  ]);
-  assert.equal(t.counts.incidents, 2);
-  assert.equal(t.counts.construction, 1);
-  assert.equal(t.counts.highPriority, 1);
-  assert.equal(t.incidents[0].headline, "Road closed");
 });
 test("cyber feed: RSS items sorted newest first with alert ids", () => {
   const f = parseFeed(`<rss><channel><item><title>AV26-900 - Microsoft security advisory</title><link>https://www.cyber.gc.ca/en/alerts-advisories/av26-900</link><pubDate>Fri, 20 Nov 2026 12:00:00 EST</pubDate><description>&lt;p&gt;Microsoft published updates&lt;/p&gt;</description></item>
