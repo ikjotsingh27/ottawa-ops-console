@@ -19,7 +19,7 @@ jobs:
         run: |
           YEAR=$(date -u +%Y)
           cat > body.md <<'BODY'
-          The live feeds update on their own, but the published annual figures in site/data.json are typed in by hand. Check for new releases and update the numbers, sources and coverage notes:
+          The live feeds update on their own, but the published annual figures in site/city.json are typed in by hand. Check for new releases and update the numbers, sources and coverage notes:
 
           - Ottawa Police Service annual report
           - Ottawa Fire Services annual report
@@ -29,7 +29,7 @@ jobs:
           - Statistics Canada Crime Severity Index (usually July)
           - Hospital offload delay figures
 
-          When a number, date or source changes in site/data.json, update the French text in site/data.fr.json too. It holds only the words (the numbers stay in data.json), so a changed note or reading needs its French sentence changed beside it.
+          When a number, date or source changes in site/city.json, update the French text in site/city.fr.json too. It holds only the words (the numbers stay in city.json), so a changed note or reading needs its French sentence changed beside it.
 
           Close this issue when done.
           BODY
