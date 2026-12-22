@@ -1,6 +1,6 @@
-// Data integrity: fingerprints every number, boolean, date and link in site/data.json.
+// Data integrity: fingerprints every number, boolean, date and link in site/city.json and site/lab.json.
 // node scripts/qa/check_data.mjs --write   (save once)
-// node scripts/qa/check_data.mjs           (compare; also validates site/data.fr.json if present)
+// node scripts/qa/check_data.mjs           (compare; also validates the French files)
 import fs from "node:fs";
 import crypto from "node:crypto";
 const FP = "scripts/qa/data-fingerprint.json";
@@ -11,7 +11,8 @@ function facts(node, path, out) {
   else if (typeof node === "number" || typeof node === "boolean") out.push(`${path}=${node}`);
   else if (typeof node === "string" && (/^https?:\/\//.test(node) || DATE.test(node) || /^[A-Z]+-\d+$/.test(node))) out.push(`${path}=${node}`);
 }
-const data = JSON.parse(fs.readFileSync("site/data.json", "utf8"));
+const both = (ext) => Object.assign({}, ...["city", "lab"].map((n) => JSON.parse(fs.readFileSync(`site/${n}${ext}`, "utf8"))));
+const data = both(".json");
 const out = []; facts(data, "$", out);
 const hash = crypto.createHash("sha256").update(out.join("\n")).digest("hex");
 if (process.argv.includes("--write")) {
@@ -24,11 +25,11 @@ if (saved.hash !== hash) {
   const s = new Set(saved.facts), c = new Set(out);
   for (const f of saved.facts) if (!c.has(f)) { console.log("CHANGED/REMOVED", f); if (++bad > 20) break; }
   for (const f of out) if (!s.has(f)) { console.log("ADDED", f); if (++bad > 40) break; }
-  console.log("data.json CHANGED"); process.exitCode = 1;
-} else console.log("data.json unchanged");
+  console.log("figures CHANGED"); process.exitCode = 1;
+} else console.log("figures unchanged");
 
-if (fs.existsSync("site/data.fr.json")) {
-  const fr = JSON.parse(fs.readFileSync("site/data.fr.json", "utf8"));
+{
+  const fr = both(".fr.json");
   const problems = [];
   (function walk(n, p) {
     if (typeof n === "number" || typeof n === "boolean") problems.push(`number or boolean in overlay at ${p}`);
@@ -44,5 +45,5 @@ if (fs.existsSync("site/data.fr.json")) {
   for (const c of Object.keys(fr.soc?.findings || {})) if (!codes.has(c)) problems.push(`unknown finding code ${c}`);
   for (const m of Object.keys(fr.soc?.modules || {})) if (!mods.has(m)) problems.push(`unknown module ${m}`);
   if (problems.length) { problems.slice(0, 30).forEach(x => console.log("FR", x)); process.exitCode = 1; }
-  else console.log("data.fr.json valid");
+  else console.log("French files valid");
 }

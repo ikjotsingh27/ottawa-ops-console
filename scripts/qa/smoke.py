@@ -63,6 +63,12 @@ def faults(a, base):
     if a.live_faults:
         run("live.json 404 (en home)", "", route_live(None), lambda pg, t: len(t) > 200)
         run("weather failing 8 h (en home)", "", route_live(stale), lambda pg, t: len(t) > 200)
+        def blocked(page):
+            route_live(stale)(page)
+            for host in ("**/api.weather.gc.ca/**", "**/traffic.ottawa.ca/**"): page.route(host, lambda r: r.abort())
+        run("publishers blocked (en home)", "", blocked, lambda pg, t: "°C" in t and "incident" in t)
+        run("no police or ward files (en home)", "", lambda pg: [pg.route(f"**/{f}*", lambda r: r.fulfill(status=404, body="x")) for f in ("police.json", "wards.json")], lambda pg, t: "What changed" in t)
+        run("no police file (police page)", "#ps-police", lambda pg: pg.route("**/police.json*", lambda r: r.fulfill(status=404, body="x")), lambda pg, t: "data.ottawapolice.ca" in t)
         run("no fr objects (fr home)", "fr/", route_live(nofr), lambda pg, t: len(t) > 200 and pg.locator('main [lang="en"]').count() > 0)
     if a.storage:
         for label, val in (("broken json", "{bad"), ("unknown finding code", json.dumps({"states": {"NOPE-99": {"status": "acknowledged"}}, "activity": [{"k": "NOPE-99", "t": 1}], "vulnOrder": ["x"], "role": "zzz"}))):
@@ -72,11 +78,77 @@ def faults(a, base):
     if a.overlay_faults:
         def short(page):
             def h(route):
-                r = route.fetch(); d = json.loads(r.text()); d["ott"]["BEATS"] = d["ott"]["BEATS"][:1]; route.fulfill(response=r, body=json.dumps(d))
-            page.route("**/data.fr.json*", h)
-        run("short BEATS array (fr briefing)", "fr/#ps-brief", short, lambda pg, t: len(t) > 200 and pg.locator('main [lang="en"]').count() > 0, warn=1)
+                r = route.fetch(); d = json.loads(r.text()); d["ott"]["FINDINGS"] = d["ott"]["FINDINGS"][:1]; route.fulfill(response=r, body=json.dumps(d))
+            page.route("**/city.fr.json*", h)
+        run("short FINDINGS list (fr briefing)", "fr/#ps-brief/findings", short, lambda pg, t: len(t) > 200 and pg.locator('main [lang="en"]').count() > 0, warn=1)
     for name, ok, d in out: print(("PASS " if ok else "FAIL ") + name + f"  [{d}]")
     bad = [o for o in out if not o[1]]; print(f"{len(out) - len(bad)}/{len(out)} fault checks passed"); return 1 if bad else 0
+
+
+def site_checks(page, base):
+    """Links, Back, filters, search, theme and layout."""
+    at = lambda: page.evaluate("location.hash")
+    def visit(h, wait="main h1"): page.goto("about:blank"); page.goto(base + h); page.wait_for_selector(wait, timeout=8000); page.wait_for_timeout(500)
+
+    def back_from_finding():
+        visit("#soc-m2", "main [data-open]")
+        page.locator("main .ui-row[data-open]").first.click(); page.wait_for_selector("#drawer.is-open")
+        need("INV-" in at(), "the finding is not in the link: " + at())
+        page.go_back(); page.wait_for_timeout(300)
+        need(at() == "#soc-m2" and not page.locator("#drawer.is-open").count(), "Back did not just close the finding: " + at())
+        page.locator("main .ui-row[data-open]").first.click(); page.keyboard.press("Escape"); page.wait_for_timeout(300)
+        need(at() == "#soc-m2", "Escape left the finding in the link: " + at())
+    def linked_items():
+        visit("#home/-/weather", "#drawer.is-open"); visit("#soc-m2/-/INV-03", "#drawer.is-open")
+        need("INV-03" in page.inner_text("#pane"), "wrong finding opened")
+        visit("#soc-queue/open/INV-01", ".q-pane"); need("INV-01" in page.inner_text(".q-pane"), "the queue did not open INV-01")
+        visit("#ps-place"); need(at().startswith("#ps-police/place"), "old place link went to " + at())
+    def explorer():
+        visit("#ps-police", "#f-cat")
+        lede = lambda: page.inner_text("main .ui-lede"); a = lede()
+        page.select_option("#f-cat", "3"); page.wait_for_timeout(200); b = lede()
+        page.locator("#w-12").dispatch_event("click"); page.wait_for_timeout(200); c = lede()
+        need(a != b != c and "Rideau-Vanier" in c, "the sentence did not follow the filters")
+        need(page.get_attribute("#wr-12", "aria-pressed") == "true", "the list does not show the ward picked on the map")
+        need("cat=3" in at() and "ward=12" in at(), "filters are not in the link: " + at())
+        page.reload(); page.wait_for_selector("#f-cat"); need(lede() == c, "a reload lost the filters")
+        page.select_option("#f-cat", "11"); page.wait_for_timeout(200)
+        need(not page.locator("main .map").count() and "Rideau" not in lede(), "homicide is shown by ward")
+        page.click('.ui-sub [data-go="ps-fire"]'); page.wait_for_timeout(400); page.go_back(); page.wait_for_timeout(400)
+        need("cat=11" in at(), "Back lost the filters: " + at())
+    def queue_keys():
+        visit("#soc-queue", ".q-pane"); page.locator(".q-list [data-open]").first.focus()
+        page.keyboard.press("ArrowDown"); code = page.inner_text(".q-pane > .ui-mono"); page.keyboard.press("a"); page.wait_for_timeout(200)
+        need(code in page.evaluate("document.activeElement.textContent"), "focus left the list")
+        need("1" in page.inner_text("#qst-acknowledged"), "the count did not change")
+        page.keyboard.press("r"); page.wait_for_timeout(150); need("1" in page.inner_text("#qst-resolved"), "R did not resolve")
+        page.evaluate(f"localStorage.removeItem('{KEY}')")
+    def saved_before():
+        visit("#home"); page.evaluate(f"localStorage.setItem('{KEY}', JSON.stringify({{states:{{'2:0':{{status:'acknowledged'}}}},activity:[],vulnOrder:null}}))")
+        visit("#soc-queue/acknowledged", ".q-pane"); need("INV-01" in page.inner_text(".q-list"), "a saved state from before was lost")
+        page.evaluate(f"localStorage.removeItem('{KEY}')")
+    def every_search():
+        visit("#home")
+        for q in ["ambulance", "false alarm", "parking", "911", "crime severity", "level zero", "weather", "kanata", "robbery", "203.0.113.87"]:
+            page.fill("#q", q); page.wait_for_timeout(320); need(page.locator("#results [data-ri]").count() and not page.locator("#results .ui-results-none").count(), "nothing for " + q)
+        page.fill("#q", "")
+    def theme():
+        visit("#home"); page.click('.ui-top [data-act="theme"]'); t = page.evaluate("document.documentElement.dataset.theme")
+        page.reload(); page.wait_for_selector("main h1"); need(page.evaluate("document.documentElement.dataset.theme") == t, "the theme did not survive a reload"); page.evaluate("localStorage.removeItem('ops-theme')")
+    def csv():
+        visit("#ps-police?cat=3", "[data-csv]")
+        with page.expect_download() as d: page.locator("[data-csv]").first.click()
+        text = open(d.value.path(), encoding="utf-8-sig").read(); need(len(text.splitlines()) == 53, f"{len(text.splitlines())} lines in the weekly CSV, expected 53")
+    def no_sideways():
+        bad = []
+        for w in (320, 390, 768, 1024, 1440):
+            page.set_viewport_size({"width": w, "height": 860})
+            for r in ["home", "ps-live", "ps-police", "ps-police/explore", "ps-police/totals", "ps-fire", "ps-para", "ps-bylaw", "ps-brief", "ps-sources", "about", "soc-overview", "soc-queue", "soc-feed", "soc-modules", "soc-m1/tool", "soc-m11/tool"]:
+                for l in ("", "fr/"):
+                    page.goto(base + l + "#" + r); page.wait_for_timeout(120)
+                    if page.evaluate("document.documentElement.scrollWidth") > w: bad.append(f"{l}{r} at {w}")
+        page.set_viewport_size({"width": 1366, "height": 860}); need(not bad, ", ".join(bad[:8]))
+    return [("Back closes a finding first", back_from_finding), ("links open their item", linked_items), ("police explorer", explorer), ("queue keys", queue_keys), ("triage saved before still loads", saved_before), ("everyday searches", every_search), ("theme is remembered", theme), ("CSV download", csv), ("no sideways scroll, 320 to 1440", no_sideways)]
 
 
 def main():
@@ -85,7 +157,7 @@ def main():
     ap.add_argument("--live", default="site/live.json", help="live.json used to freeze the clock like shots.py")
     ap.add_argument("--live-faults", action="store_true", help="broken or stale live.json, and French without fr objects")
     ap.add_argument("--storage", action="store_true", help="damaged or old saved triage in localStorage")
-    ap.add_argument("--overlay-faults", action="store_true", help="data.fr.json with a short BEATS array")
+    ap.add_argument("--overlay-faults", action="store_true", help="city.fr.json with a short FINDINGS list")
     a = ap.parse_args()
     base = a.base.rstrip("/") + "/"
     if a.live_faults or a.storage or a.overlay_faults:
@@ -227,8 +299,8 @@ def main():
             row = page.locator("main .ui-row[data-open]").first
             k = row.get_attribute("data-open")
             row.click()
-            page.wait_for_selector("#drawer.is-open")
-            page.click('[data-setst="acknowledged"]')
+            page.wait_for_selector(".q-pane")
+            page.click('.q-pane [data-setst="acknowledged"]')
             page.wait_for_timeout(200)
             stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
             need(stored["states"][k]["status"] == "acknowledged", "state not written to localStorage")
@@ -243,6 +315,7 @@ def main():
             return f"{k} acknowledged, kept, cleared"
 
         check("triage state persists (ops-console-v1)", triage)
+        for name, fn in site_checks(page, base): check(name, fn)
         ctx.close()
         br.close()
     for name, ok, detail in results:

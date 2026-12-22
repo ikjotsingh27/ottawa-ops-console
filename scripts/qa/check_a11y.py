@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Accessibility checks. See blueprint QA section.
+"""Accessibility checks.
 Usage:
   python3 scripts/qa/check_a11y.py --overlays            drawer, info panel, search (desktop and phone): focus moves in, stays in, Escape closes, focus returns
   python3 scripts/qa/check_a11y.py [--views a,b] [--strict] [--lang en|fr]
                                                          per view: one h1, heading order, accessible names, lang, tabs with arrow keys
 Serve the site first: python3 -m http.server 8765 -d site
-Heading order problems are warnings (legacy views are rebuilt in Phase 4); --strict turns them into failures.
+Heading order problems are warnings; --strict turns them into failures.
 Exits non-zero on any failure.
 """
 import argparse, json, sys
@@ -13,8 +13,8 @@ from datetime import datetime, timedelta
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8765"
-VIEWS = ["home", "ps-live", "ps-brief", "ps-police", "ps-fire", "ps-para", "ps-bylaw", "ps-place", "ps-sources", "about",
-         "soc-overview", "soc-feed", "soc-queue"] + [f"soc-m{i}" for i in range(1, 14)]
+VIEWS = ["home", "ps-live", "ps-brief", "ps-police", "ps-fire", "ps-para", "ps-bylaw", "ps-sources", "about",
+         "soc-overview", "soc-feed", "soc-queue", "soc-modules"] + [f"soc-m{i}" for i in range(1, 14)]
 results = []
 
 
@@ -60,8 +60,8 @@ def tab_stays(page, sel, n=8):
 def overlays(br, root):
     # ---------- drawer, desktop ----------
     ctx, page, errs = new_page(br, root, 1366, 860)
-    page.goto(root + "#soc-queue")
-    page.wait_for_selector("main .ui-row[data-open], main .it[data-open]", timeout=8000)
+    page.goto(root + "#soc-m2")
+    page.wait_for_selector("main .ui-row[data-open]", timeout=8000)
 
     def drawer_desktop():
         row = page.locator("main [data-open]").nth(2)
@@ -100,7 +100,7 @@ def overlays(br, root):
         return "focus returns to the re-rendered row"
     check("drawer after a state change (1366)", drawer_state_return)
 
-    # ---------- info panel, desktop (new .ui-info button and the legacy .ibtn) ----------
+    # ---------- info panel, desktop ----------
     page.goto(root + "#ps-police")
     page.wait_for_selector("main [data-info]", timeout=8000)
 
@@ -122,8 +122,6 @@ def overlays(br, root):
             return label
         return f
     check("info panel, .ui-info button (1366)", info_button("main .ui-info[data-info]", "opens, traps, Escape returns focus"))
-    page.evaluate("""() => { const b = document.createElement('button'); b.className = 'ibtn'; b.dataset.info = 'ps-police'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'legacy'); document.querySelector('main').appendChild(b); }""")
-    check("info panel, legacy .ibtn button (1366)", info_button("main .ibtn[data-info]", "legacy button handled too"))
 
     def info_anchor():
         btn = page.locator("main .ui-info[data-info]").first

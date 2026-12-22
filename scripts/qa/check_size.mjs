@@ -1,18 +1,20 @@
-// Weight budget: node scripts/qa/check_size.mjs
+// Weight budget for what a visitor downloads: node scripts/qa/check_size.mjs (run scripts/build.mjs first)
 import fs from "node:fs";
 import path from "node:path";
 const KB = 1024;
 const walk = (d, ext) => fs.readdirSync(d, {withFileTypes: true}).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name), ext) : e.name.endsWith(ext) ? [path.join(d, e.name)] : []);
 const sum = (files) => files.reduce((n, f) => n + fs.statSync(f).size, 0);
+const js = walk("dist/assets/js", ".js"), dict = (f, word) => fs.readFileSync(f, "utf8").includes(word);
+/* The two dictionaries are chunks of their own, and a visitor downloads one of them. */
+const en = js.filter((f) => dict(f, '"footer.scope":"Published')), fr = js.filter((f) => dict(f, '"footer.scope":"Chiffres') || dict(f, '"footer.translation":"Version'));
 const checks = [
-  ["site/index.html", fs.statSync("site/index.html").size, 6 * KB],
-  ["site/fr/index.html", fs.statSync("site/fr/index.html").size, 6 * KB],
-  ["all CSS", sum(walk("site/assets/css", ".css")), 45 * KB],
-  /* The 170 KB limit covers code. The two string dictionaries (about 1,050 strings each, including 150 info panels) are counted apart: a visitor needs one of them, never both in the same view. */
-  ["JavaScript code (no dictionaries)", sum(walk("site/assets/js", ".js").filter((f) => !f.includes("/i18n/en") && !f.includes("/i18n/fr"))), 170 * KB],
-  ["English dictionary", sum(walk("site/assets/js/i18n/en", ".js")) + fs.statSync("site/assets/js/i18n/en.js").size, 90 * KB],
-  ["French dictionary", sum(walk("site/assets/js/i18n/fr", ".js")) + fs.statSync("site/assets/js/i18n/fr.js").size, 90 * KB],
-  ["site/data.fr.json", fs.statSync("site/data.fr.json").size, 350 * KB],
+  ["index.html", fs.statSync("dist/index.html").size, 6 * KB],
+  ["fr/index.html", fs.statSync("dist/fr/index.html").size, 6 * KB],
+  ["all CSS", sum(walk("dist/assets/css", ".css")), 45 * KB],
+  ["JavaScript code (no dictionaries)", sum(js.filter((f) => !en.includes(f) && !fr.includes(f))), 170 * KB],
+  ["English dictionary", sum(en), 90 * KB],
+  ["French dictionary", sum(fr), 90 * KB],
+  ["French data files", fs.statSync("dist/city.fr.json").size + fs.statSync("dist/lab.fr.json").size, 350 * KB],
 ];
 let bad = 0;
 for (const [name, size, limit] of checks) {

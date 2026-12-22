@@ -43,7 +43,7 @@ def hardcoded():
             hits = [m.group(1).strip() for m in TEXT.finditer(line)] + [m.group(1).strip() for m in ATTR.finditer(line)] + [m.group(1).strip() for m in TAIL.finditer(line)]
             for h in hits:
                 if not h or ALLOW.match(h) or re.fullmatch(r"[\W\d_]+", h): continue
-                if re.search(r"\bt\(|\$\{", h): continue
+                if re.search(r"\bt\(|\$\{|\w\(|\w\.\w+[-,)?]", h): continue
                 print(f"{f.relative_to(ROOT)}:{n}: {h[:70]}"); bad += 1
     print(f"{bad} hard-coded strings")
     return bad

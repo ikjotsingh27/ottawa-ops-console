@@ -1,4 +1,4 @@
-// Reads both themes from tokens.css and checks every text/control pair named in the blueprint.
+// Reads both themes from tokens.css and checks every text and control pair used on the site.
 import fs from "node:fs";
 const css = fs.readFileSync("site/assets/css/tokens.css", "utf8");
 function block(re) { const m = css.match(re); return m ? m[1] : ""; }
@@ -13,8 +13,9 @@ const text = [["ink", "paper", 4.5], ["ink", "panel", 4.5], ["ink", "panel-2", 4
   ["signal-ink", "signal", 4.5], ["ok", "ok-wash", 4.5], ["ok", "panel", 4.5], ["caution", "caution-wash", 4.5], ["caution", "panel", 4.5], ["warn", "warn-wash", 4.5], ["warn", "panel", 4.5],
   ["sev-critical", "panel", 4.5], ["sev-high", "panel", 4.5], ["sev-medium", "panel", 4.5], ["sev-low", "panel", 4.5],
   ["rule-strong", "panel", 3], ["rule-strong", "paper", 3], ["viz-accent", "panel", 3], ["viz-base", "panel", 3]];
+const band = { ...dark, paper: "#0F1C2E", panel: "#16263B", rule: "#2A3B52", "rule-strong": "#67799A", "viz-base": "#67799A" };
 let fail = 0;
-for (const [name, v] of [["light", light], ["dark", dark]]) {
+for (const [name, v] of [["light", light], ["dark", dark], ["dark band", band]]) {
   for (const [f, b, min] of text) {
     if (!v[f] || !v[b]) { console.log(`MISSING ${name} ${f}/${b}`); fail++; continue; }
     const r = ratio(v[f], v[b]);
