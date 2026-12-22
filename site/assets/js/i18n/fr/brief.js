@@ -2,9 +2,9 @@
 const fx=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.replace(/ ([:%$»])/g," $1").replace(/« /g,"« ")]));
 export default fx({
   "view.ps-brief.title": "Synthèse",
-  "view.ps-brief.bottom": "Le volume policier est presque stable, la demande en incendies continue de grimper à cause des appels médicaux, et les paramédics ont presque éliminé le niveau zéro.",
+  "view.ps-brief.bottom": "Le volume policier est presque stable, les pompiers répondent à plus d'alarmes et à moins d'appels médicaux, et les paramédics ont presque éliminé le niveau zéro, mais ont raté la cible pour les appels où la vie est en danger.",
   "brief.source": "Rapports du Service de police d'Ottawa, du Service des incendies d'Ottawa, du Service paramédic d'Ottawa et des Services des règlements municipaux",
-  "brief.asOf": "Portrait du {date}",
+  "brief.asOf": "Rapports annuels de 2025, publiés d'avril à juillet 2026",
   "brief.tab.beats": "Trois points",
   "brief.tab.watch": "Liste de surveillance",
   "brief.tab.findings": "Constats",

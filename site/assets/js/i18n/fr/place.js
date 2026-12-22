@@ -21,4 +21,8 @@ export default {
   "place.csi.ottawa": "Ottawa",
   "place.csi.canada": "Canada",
   "place.csi.source": "Source : Statistique Canada, publié en juillet 2026",
+  "place.wards.title": "Signalements par quartier, {year}, au {date}",
+  "place.wards.sub": "Des nombres, pas des taux. Les quartiers du centre accueillent aussi des visiteurs et des travailleurs.",
+  "place.wards.col": "Quartier",
+  "place.wards.none": "Quartier non précisé",
 };

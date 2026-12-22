@@ -17,7 +17,7 @@ export default {
   "gauge.down": "Feed down, showing data from {age}",
   "gauge.downNone": "Feed down",
   "gauge.none": "Not connected",
-  "gauge.detail": "Fetched {time}, {date}. Next update due about {next}.",
+  "gauge.detail": "Last read {time}, {date}.",
   "gauge.detailNone": "No reading yet.",
   "findings.open.one": "{n} open finding",
   "findings.open.other": "{n} open findings",

@@ -15,14 +15,14 @@ Every section has an **info button** explaining what it shows, where the data co
 
 Built by Ikjot Singh as a portfolio project (Bachelor of Public Safety, Algonquin College).
 
-## How the two-hour refresh works
+## How the live data updates
 
 A browser page cannot pull data from government sites directly, so a GitHub Actions job does it:
 
-1. Every two hours, `.github/workflows/live-data.yml` runs `scripts/fetch-live.mjs` (Node 22, no dependencies). Two backup schedule slots exist because GitHub sometimes drops scheduled runs; a guard step skips a backup when the data is already under 90 minutes old.
+1. Through the day, `.github/workflows/live-data.yml` runs `scripts/fetch-live.mjs` (Node 22, no dependencies). There are four schedule slots an hour because GitHub delays or drops many scheduled runs. A guard step skips a run when the data is under 100 minutes old.
 2. The script fetches each feed on its own. A failing feed keeps its last good data and is marked stale, so one outage never breaks the page. If a feed fails for 6 hours or more, the job opens a GitHub issue and closes it when the feed recovers.
 3. Results are written to `site/live.json` and `site/history.json` (7 days of border wait history) and committed. A second job deploys the `site/` folder to GitHub Pages and retries once if the first attempt fails.
-4. The page reloads `live.json` every 10 minutes and shows how old each feed is and when the next update is expected.
+4. The page reloads `live.json` every 10 minutes and shows how old each reading is.
 
 A separate workflow opens a reminder issue every 1 April to refresh the yearly figures.
 
@@ -35,7 +35,7 @@ You can also run it on demand: **Actions → Live data and deploy → Run workfl
 | Traffic events | City of Ottawa | Live |
 | Alerts and advisories | Canadian Centre for Cyber Security | Several times a day |
 | Known Exploited Vulnerabilities | CISA | When the catalog changes |
-| Occurrences year to date (experimental) | Ottawa Police Service | Daily, 7:30 a.m. |
+| Crime map, year to date and past years | Ottawa Police Service | Each morning, about 7:30 |
 
 Plain-text versions of the published figures for search engines and readers without JavaScript: [Fire](site/fire.html), [Paramedics](site/paramedics.html), [By-law](site/bylaw.html). They are generated from `site/data.json` by `scripts/static_pages.py`.
 

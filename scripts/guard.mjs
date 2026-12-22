@@ -1,9 +1,9 @@
 // Decides whether a scheduled run should skip because the data is already fresh.
 // Several backup schedule slots exist because GitHub can drop scheduled runs; this keeps
-// the backups from refreshing more often than every two hours. Manual and push runs never skip.
+// the backups from refreshing much more often than needed. Manual and push runs never skip.
 import { readFile, appendFile } from "node:fs/promises";
 
-export function shouldSkip(event, generatedAt, nowMs = Date.now(), minutes = 90) {
+export function shouldSkip(event, generatedAt, nowMs = Date.now(), minutes = 100) {
   if (event !== "schedule" || !generatedAt) return false;
   const t = Date.parse(generatedAt);
   if (isNaN(t)) return false;

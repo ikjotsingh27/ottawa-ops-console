@@ -25,7 +25,7 @@ export default {
   "role.hire.label": "Hiring panel",
   "role.hire.why": "How this analyst sources, caveats and briefs: start with the method, then the tools.",
   "role.hire.0.t": "Sources and caveats", "role.hire.0.d": "Every number traced to its publisher",
-  "role.hire.1.t": "Live border panel", "role.hire.1.d": "CBSA wait times, checked every {hours} hours",
+  "role.hire.1.t": "Live border panel", "role.hire.1.d": "CBSA wait times, with the time of each reading",
   "role.hire.2.t": "Indicator enrichment", "role.hire.2.d": "Pivoting on an indicator across {modules} modules",
   "role.hire.3.t": "Briefing", "role.hire.3.d": "Oral brief and situation report",
 };

@@ -13,7 +13,11 @@ export function cccsKind(x){
   const m=String(x.id||"").match(ID_RE)||String(x.title||"").match(ID_RE);
   return m?(m[1]==="AL"?"alert":"advisory"):"";
 }
-const inLab=x=>{const v=(x.vendor||"").toLowerCase(),p=(x.product||"").toLowerCase();return ctx.LABTEXT.includes(" "+v+" ")||(p.length>3&&ctx.LABTEXT.includes(" "+p.split(/\s+/)[0]+" "))};
+/* Software the lab really runs or attacks. Vendor and product must both match, so "Drupal Core" is not a hit for the word "core". */
+const LAB=new Set(["microsoft|windows","microsoft|office","microsoft|word","linux|kernel","sudo|sudo","apache|log4j2","aquasecurity|trivy"]);
+export const inLab=x=>LAB.has(`${x.vendor||""}|${x.product||""}`.toLowerCase().trim());
+/* Some product names repeat the vendor ("Acronis", "Acronis Backup"). */
+export const fullName=x=>{const v=(x.vendor||"").trim(),p=(x.product||"").trim();return p.toLowerCase().startsWith(v.toLowerCase())?p:`${v} ${p}`.trim()};
 const ext=()=>`<span class="ui-sr"> ${esc(t("tf.newTab"))}</span>`;
 
 /* ---------- text pulled from the feeds, one place per section ---------- */
@@ -33,7 +37,7 @@ function cccsPanel(){
 function kevPanel(k){
   const s=L("kev"),items=k?.latest||[];
   const rows=items.map(x=>{const c=kevText(x);
-    return`<div class="ui-row tf-item tf-kev"><span><span class="ui-row-title"><a class="ui-mono" href="https://nvd.nist.gov/vuln/detail/${esc(c.cve)}" target="_blank" rel="noopener" hreflang="en">${esc(c.cve)}${ext()}</a> <span lang="en">${esc((c.vendor+" "+c.product).trim())}</span></span>${c.name?`<span class="ui-caption" lang="en">${esc(c.name)}</span>`:""}<span class="ui-row-facts"><span>${esc(t("tf.kev.added",{date:c.added}))}</span><span>${esc(c.due?t("tf.kev.due",{date:c.due}):t("tf.kev.dueNone"))}</span></span></span><span class="tf-pills">${x.ransomware==="Known"?pill("failed",t("tf.kev.ransom")):""}${inLab(x)?pill("inLab"):""}</span></div>`}).join("");
+    return`<div class="ui-row tf-item tf-kev"><span><span class="ui-row-title"><a class="ui-mono" href="https://nvd.nist.gov/vuln/detail/${esc(c.cve)}" target="_blank" rel="noopener" hreflang="en">${esc(c.cve)}${ext()}</a> <span lang="en">${esc(fullName(c))}</span></span>${c.name?`<span class="ui-caption" lang="en">${esc(c.name)}</span>`:""}<span class="ui-row-facts"><span>${esc(t("tf.kev.added",{date:c.added}))}</span><span>${esc(c.due?t("tf.kev.due",{date:c.due}):t("tf.kev.dueNone"))}</span></span></span><span class="tf-pills">${x.ransomware==="Known"?pill("failed",t("tf.kev.ransom")):""}${inLab(x)?pill("inLab"):""}</span></div>`}).join("");
   return panel({title:t("tf.kev.title"),info:infoBtn("live-kev"),gauge:gauge(s,{compact:true}),body:`<div class="tf-body">${lang==="fr"?`<p class="ui-caption">${esc(t("tf.kev.enOnly"))}</p>`:""}${feedNotice("kev")}${rows?`<div class="tf-list">${rows}</div>`:`<p class="ui-small">${esc(t("tf.kev.none"))}</p>`}${srcLine("kev")}</div>`});
 }
 

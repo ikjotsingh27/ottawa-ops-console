@@ -17,7 +17,7 @@ export default {
   "sources.col.feed": "Feed",
   "sources.col.cadence": "Publisher updates",
   "sources.col.status": "Status",
-  "sources.liveNote": "This console checks every feed every two hours. A feed is only as fresh as its publisher: border waits change hourly, the police crime map daily, annual reports once a year.",
+  "sources.liveNote": "This console checks every feed through the day and shows the age of each reading. A feed is only as fresh as its publisher: border waits change hourly, the police crime map daily, annual reports once a year.",
   "feed.weather.name": "Environment and Climate Change Canada: Ottawa weather and alerts",
   "feed.weather.cadence": "Alerts as issued, conditions hourly",
   "feed.kev.name": "CISA: Known Exploited Vulnerabilities",
@@ -29,5 +29,5 @@ export default {
   "feed.traffic.name": "City of Ottawa: traffic events",
   "feed.traffic.cadence": "Live",
   "feed.ops.name": "Ottawa Police Service: occurrences year to date (experimental)",
-  "feed.ops.cadence": "Daily at 7:30 a.m.",
+  "feed.ops.cadence": "Each morning, about 7:30",
 };

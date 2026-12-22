@@ -46,7 +46,7 @@ export function gauge(source,{compact=false,fillIn=false,now=Date.now()}={}){
   else{
     const a=age(f.fetchedAt,now);
     text=source.ok?t("gauge.updated",{age:a}):t("gauge.down",{age:a});
-    detail=t("gauge.detail",{time:clock(f.fetchedAt),date:day(f.fetchedAt),next:clock(f.nextDue)});
+    detail=t("gauge.detail",{time:clock(f.fetchedAt),date:day(f.fetchedAt)});
   }
   const fill=f.ageMin==null?0:Math.max(0,1-f.ageMin/360)*100;
   const ic={fresh:"check",ageing:"half",stale:"alert"}[state];

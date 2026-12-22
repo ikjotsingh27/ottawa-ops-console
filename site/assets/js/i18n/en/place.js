@@ -21,4 +21,8 @@ export default {
   "place.csi.ottawa": "Ottawa",
   "place.csi.canada": "Canada",
   "place.csi.source": "Source: Statistics Canada, released July 2026",
+  "place.wards.title": "Reports by ward, {year} to {date}",
+  "place.wards.sub": "Counts, not rates. Downtown wards take in visitors and workers as well as residents.",
+  "place.wards.col": "Ward",
+  "place.wards.none": "No ward given",
 };

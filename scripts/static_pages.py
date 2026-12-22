@@ -104,7 +104,7 @@ fire_extra = "".join((
         ["The Unified Operations Console was built by Ikjot Singh, a Bachelor of Public Safety student at Algonquin College in Ottawa, as a portfolio project. "
          "It is not an official City of Ottawa or Ottawa Fire Services tool, and it is not a dispatch feed.",
          "The fire figures were copied from the published reports, and the source is listed below. Other parts of the console, "
-         "like weather alerts, border wait times and City road incidents, refresh from public feeds every two hours."])))
+         "like weather alerts, border wait times and City road incidents, refresh from public feeds through the day."])))
 page("fire.html",
      "Ottawa Fire Services demand, 2022 to 2025 | Unified Operations Console",
      "Ottawa Fire Services calls, incidents, false alarms and fire responses for 2022 to 2025, from the published annual reports. A student portfolio project.",

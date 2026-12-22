@@ -1,6 +1,7 @@
 /* Live conditions view: weather, border crossings and City road incidents. */
-import {clock, num, temp, wait} from "../format.js";
+import {clock, num, pct, temp, wait} from "../format.js";
 import {t, tn} from "../i18n/index.js";
+import {liveWarnings} from "../feeds/weather.js";
 import {infoBtn} from "../info.js";
 import {S, ctx} from "../state.js";
 import {L, chartFrame, chip, columns, esc, figureRow, gauge, icon, pageHeader, panel, rankedBars, sparkline, table} from "../ui.js";
@@ -13,14 +14,11 @@ const isNum=v=>typeof v==="number"&&!Number.isNaN(v);
 
 /* ---------- text pulled from the feeds, one place per section ---------- */
 function weatherText(wd){
-  const cur=wd.current||{};
+  const chill=typeof wd.windChill==="number"?temp(wd.windChill):"";
   return{
-    alerts:(wd.alerts||[]).map(a=>({title:a.title||"",summary:String(a.summary||"").slice(0,260),link:a.link||""})),
-    temperature:cur.temperature?temp(cur.temperature):"",
-    condition:String(cur.title||"").replace(/[,:]?\s*[-−+]?\d+(?:[.,]\d+)?\s*°\s*C\s*$/i,"").trim(),
-    pairs:[["humidity",cur.humidity],["wind",cur.wind],["visibility",cur.visibility],["aqhi",cur.aqhi]].filter(p=>p[1]),
-    observed:cur.updated||"",
-    forecast:(wd.forecast||[]).slice(0,4).map(x=>{const i=String(x).indexOf(": ");return i>0?[x.slice(0,i),x.slice(i+2)]:["",String(x)]}),
+    alerts:liveWarnings(wd.warnings),temperature:wd.temp!=null?temp(wd.temp):"",condition:wd.condition||"",
+    pairs:[["chill",chill],["humidity",wd.humidity!=null?pct(wd.humidity/100):""],["wind",wd.wind],["aqhi",wd.aqhi]].filter(p=>p[1]),
+    observed:wd.observedAt||"",forecast:(wd.forecast||[]).slice(0,4).map(f=>[f.name,f.text]),
   };
 }
 function incidentText(e){
@@ -39,7 +37,7 @@ function weatherPanel(){
   if(!wd)body=`<p class="ui-small">${esc(t("cond.weather.none"))}</p>`;
   else{
     const w=weatherText(wd);
-    const alerts=w.alerts.length?w.alerts.map(a=>`<div class="cv-alert"><div class="cv-alert-head"><span class="ui-pill is-warn">${icon("alert")}${esc(t("state.alert"))}</span><b>${esc(a.title)}</b></div>${a.summary?`<p class="ui-small">${esc(a.summary)}</p>`:""}${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(t("cond.alert.read"))}</a>`:""}</div>`).join(""):`<p class="cv-clear">${icon("check")}${esc(t("cond.alert.none"))}</p>`;
+    const alerts=w.alerts.length?w.alerts.map(a=>`<div class="cv-alert"><div class="cv-alert-head"><span class="ui-pill is-warn">${icon("alert")}${esc(t("state.alert"))}</span><b>${esc(a.title)}</b></div>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(t("cond.alert.read"))}</a>`:""}</div>`).join(""):`<p class="cv-clear">${icon("check")}${esc(t("cond.alert.none"))}</p>`;
     const cur=w.temperature||w.condition?`<div class="cv-now"><span class="cv-temp">${esc(w.temperature)}</span><span class="cv-cond">${esc(w.condition)}</span></div>`:"";
     const pairs=w.pairs.length?`<dl class="cv-kv">${w.pairs.map(([k,v])=>`<div><dt>${esc(t("cond.weather."+k))}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
     const obs=w.observed?`<p class="ui-caption">${esc(t("cond.weather.observed",{time:clock(w.observed)}))}</p>`:"";
@@ -86,7 +84,7 @@ export function vLive(){
   const head=(bottom,asOf)=>pageHeader({title:t("nav.ps-live"),bottom,source:t("cond.sources"),asOf,info:infoBtn("ps-live")});
   if(!ctx.LIVE)return`<div class="cv-stack">${head(t("cond.b.noData"))}${liveBanner()}</div>`;
   const wd=L("weather")?.data,bd=L("border")?.data,td=L("traffic")?.data,parts=[];
-  if(wd)parts.push(wd.alerts?.length?tn("cond.b.alerts",wd.alerts.length):t("cond.b.alertsNone"));
+  if(wd)parts.push(liveWarnings(wd.warnings).length?tn("cond.b.alerts",liveWarnings(wd.warnings).length):t("cond.b.alertsNone"));
   const waits=(bd?.crossings||[]).filter(c=>c.local&&isNum(c.travellers)).map(c=>c.travellers);
   if(waits.length)parts.push(t("cond.b.border",{wait:wait(Math.max(...waits))}));
   if(td)parts.push(td.counts?.highPriority?tn("cond.b.roads",td.counts.highPriority):t("cond.b.roadsNone"));

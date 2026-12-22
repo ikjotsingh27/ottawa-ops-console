@@ -1,7 +1,9 @@
-// Live data job for the Unified Operations Console (runs every two hours).
+// Live data job for the Unified Operations Console (runs through the day).
 // Runs on GitHub Actions (Node 22, no dependencies). Each source is fetched on its own;
 // a failing source keeps its last good data and is marked stale instead of breaking the page.
 import { readFile, writeFile } from "node:fs/promises";
+import { AIR_URL, WEATHER_URL, parseAir, parseWeather } from "../site/assets/js/feeds/weather.js";
+import { FEED as POLICE_URL, updatePolice } from "./fetch-police.mjs";
 
 const OUT = process.env.LIVE_OUT || "site/live.json";
 const HIST = process.env.HIST_OUT || "site/history.json";
@@ -10,12 +12,12 @@ const now = new Date();
 const NOW = now.toISOString();
 
 export const SOURCES = {
-  weather: { name: "Environment Canada: Ottawa weather and alerts", url: "https://weather.gc.ca/rss/weather/45.403_-75.687_e.xml", page: "https://weather.gc.ca/en/location/index.html?coords=45.403,-75.687", cadence: "Alerts as issued, conditions hourly" },
+  weather: { name: "Environment Canada: Ottawa weather and alerts", url: WEATHER_URL, page: "https://weather.gc.ca/en/location/index.html?coords=45.403,-75.687", cadence: "Alerts as issued, conditions hourly" },
   border: { name: "CBSA: border wait times", url: "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv", page: "https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html", cadence: "At least hourly" },
   traffic: { name: "City of Ottawa: traffic events", url: "https://traffic.ottawa.ca/map/service/events?accept-language=en", page: "https://traffic.ottawa.ca/en/", cadence: "Live" },
   cyber: { name: "Canadian Centre for Cyber Security: alerts and advisories", url: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=en", page: "https://www.cyber.gc.ca/en/alerts-advisories", cadence: "Several times a day" },
   kev: { name: "CISA: Known Exploited Vulnerabilities", url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json", page: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", cadence: "When CISA updates the catalog" },
-  ops: { name: "Ottawa Police: occurrences year to date (experimental)", url: "https://services8.arcgis.com/lYI034SQcOoxRCR7/ArcGIS/rest/services/PublicCrimeDataFME/FeatureServer/0", page: "https://data.ottawapolice.ca", cadence: "Daily at 7:30 a.m." },
+  ops: { name: "Ottawa Police: crime map, year to date", url: POLICE_URL, page: "https://data.ottawapolice.ca", cadence: "Daily, about 7:30 a.m." },
 };
 
 async function get(url, type = "text", ms = 25000) {
@@ -48,25 +50,6 @@ const tag = (xml, name) => { const m = xml.match(new RegExp(`<${name}(?:\\s[^>]*
 const attr = (xml, name, a) => { const m = xml.match(new RegExp(`<${name}\\b[^>]*\\b${a}="([^"]*)"`, "i")); return m ? decode(m[1]) : ""; };
 
 /* ---------- parsers (exported for tests) ---------- */
-export function parseWeather(xml, lang = "en") {
-  const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/gi)].map((m) => m[1]).map((e) => ({
-    title: plain(tag(e, "title")), cat: attr(e, "category", "term"), updated: plain(tag(e, "updated")),
-    summary: plain(tag(e, "summary")), link: attr(e, "link", "href"),
-  }));
-  const warn = entries.filter((e) => /warning|watch|veille|avertissement/i.test(e.cat));
-  const alerts = warn.filter((e) => !/^(no watches or warnings|aucune veille ou alerte)/i.test(e.title)).map((e) => ({ title: e.title, updated: e.updated, summary: e.summary.slice(0, 600), link: e.link }));
-  const cur = entries.find((e) => /current conditions|conditions actuelles/i.test(e.cat));
-  const lines = cur ? cur.summary.split("\n").map((l) => l.trim()).filter(Boolean) : [];
-  const pick = (re) => (lines.find((l) => re.test(l)) || "").replace(/^[^:]+:\s*/, "");
-  const forecast = entries.filter((e) => /forecast|pr[ée]vision/i.test(e.cat)).slice(0, 4).map((e) => e.title);
-  if (!cur && !entries.length) throw new Error("No entries in weather feed");
-  return {
-    alerts,
-    current: cur ? { title: cur.title.replace(/^(Current Conditions|Conditions actuelles):\s*/i, ""), observed: pick(/observed at|enregistr/i), temperature: pick(/^temp[ée]rature/i), humidity: pick(/humidit/i), wind: pick(/^(wind|vents?)/i), visibility: pick(/visib/i), aqhi: pick(/air quality|cote air/i), updated: cur.updated } : null,
-    forecast,
-  };
-}
-
 export function parseCSV(text) {
   const rows = []; let row = [], f = "", q = false;
   for (let i = 0; i < text.length; i++) {
@@ -173,62 +156,30 @@ export function parseKev(json, ref = now) {
   };
 }
 
-/* Ottawa Police occurrences: discover fields at run time, then count year to date by category. */
-async function fetchOps() {
-  const base = SOURCES.ops.url;
-  const meta = await get(base + "?f=json", "json");
-  if (meta.error) throw new Error(`ArcGIS: ${meta.error.message || meta.error.code}`);
-  const fields = meta.fields || [];
-  const date = fields.find((f) => f.type === "esriFieldTypeDate" && /rep|report/i.test(f.name)) || fields.find((f) => f.type === "esriFieldTypeDate" && /occ|date/i.test(f.name)) || fields.find((f) => f.type === "esriFieldTypeDate");
-  const byName = (n) => fields.find((f) => f.name.toLowerCase() === n);
-  const cat = byName("occ_type") || byName("case_type_pubtrans") || fields.find((f) => f.type === "esriFieldTypeString" && /offen[cs]e|crime_?type|occurrence type/i.test(f.name + " " + (f.alias || "")));
-  const extra = { district: byName("district"), shooting: byName("shooting"), hate: byName("hate_crime") };
-  if (!date || !cat) throw new Error("Fields not recognised: " + fields.map((f) => f.name).join(", ").slice(0, 400));
-  const tz = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  const [y, m, d] = tz.split("-").map(Number);
-  const leap = (yy) => (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
-  // Feb 29 has no match in a non-leap year, so compare to Feb 28 instead.
-  const ymd = (yy) => { const dd = m === 2 && d === 29 && !leap(yy) ? 28 : d; return `${yy}-${String(m).padStart(2, "0")}-${String(dd).padStart(2, "0")}`; };
-  const stat = encodeURIComponent(JSON.stringify([{ statisticType: "count", onStatisticField: meta.objectIdField || "OBJECTID", outStatisticFieldName: "n" }]));
-  async function counts(yy, field) {
-    const where = encodeURIComponent(`${date.name} >= DATE '${yy}-01-01' AND ${date.name} < DATE '${ymd(yy)}'`);
-    const r = await get(`${base}/query?where=${where}&outStatistics=${stat}&groupByFieldsForStatistics=${field}&f=json`, "json");
-    if (r.error) throw new Error(`ArcGIS query: ${r.error.message || r.error.code}`);
-    const out = {}; for (const f of r.features || []) { const k = String(f.attributes[field] ?? "Unknown").trim() || "Unknown"; out[k] = (out[k] || 0) + (f.attributes.n ?? f.attributes.N ?? 0); } return out;
-  }
-  const compare = async (field, top) => {
-    const [cur, prev] = await Promise.all([counts(y, field), counts(y - 1, field)]);
-    let rows = [...new Set([...Object.keys(cur), ...Object.keys(prev)])].map((k) => ({ category: k, ytd: cur[k] || 0, prior: prev[k] || 0 })).sort((a, b) => b.ytd - a.ytd);
-    if (top && rows.length > top) { const rest = rows.slice(top); rows = rows.slice(0, top).concat([{ category: `All other (${rest.length} types)`, ytd: rest.reduce((s, r) => s + r.ytd, 0), prior: rest.reduce((s, r) => s + r.prior, 0) }]); }
-    return rows;
-  };
-  const rows = await compare(cat.name, 15);
-  const flag = (rs) => { const yes = rs.filter((r) => !/^(n|no|false|0|unknown|null|none|-|)$/i.test(r.category.trim())); return yes.length ? { ytd: yes.reduce((s, r) => s + r.ytd, 0), prior: yes.reduce((s, r) => s + r.prior, 0) } : null; };
-  const safe = async (f, top) => { try { return f ? await compare(f.name, top) : null; } catch { return null; } };
-  const [districts, shootRows, hateRows] = await Promise.all([safe(extra.district, 12), safe(extra.shooting), safe(extra.hate)]);
-  const flagValues = { shooting: shootRows?.map((r) => r.category), hate: hateRows?.map((r) => r.category) };
-  return { flagValues, asOf: ymd(y), year: y, dateField: date.name, categoryField: cat.name, rows, districts, shootings: shootRows && flag(shootRows), hateCrimes: hateRows && flag(hateRows), totalYtd: rows.reduce((s, r) => s + r.ytd, 0), totalPrior: rows.reduce((s, r) => s + r.prior, 0) };
+/* Weather and the air quality index come from two addresses. Air quality is a bonus: without it the weather still shows. */
+async function fetchWeather(lang) {
+  const [w, air] = await Promise.all([get(WEATHER_URL, "json"), get(AIR_URL, "json").then(parseAir).catch(() => null)]);
+  return { ...parseWeather(w, lang), aqhi: air };
 }
 
 const JOBS = {
-  weather: async () => parseWeather(await get(SOURCES.weather.url)),
+  weather: () => fetchWeather("en"),
   border: async () => parseBorder(await get(SOURCES.border.url)),
   traffic: async () => parseTraffic(await get(SOURCES.traffic.url, "json")),
   cyber: async () => parseFeed(await get(SOURCES.cyber.url)),
   kev: async () => parseKev(await get(SOURCES.kev.url, "json")),
-  ops: fetchOps,
+  ops: updatePolice,
 };
 
 /* ---------- French copies of the feeds (never change the English fields) ---------- */
 export const FR_URLS = {
-  weather: "https://meteo.gc.ca/rss/weather/45.403_-75.687_f.xml",
   border: "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-fra.csv",
   traffic: "https://traffic.ottawa.ca/map/service/events?accept-language=fr",
   cyber: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=fr",
 };
 export const looksFrench = (data) => /ferm[ée]e?s?\b|\bvoies?\b|travaux|chauss[ée]e/i.test(JSON.stringify(data || {}));
 export const FR_JOBS = {
-  weather: async () => parseWeather(await get(FR_URLS.weather), "fr"),
+  weather: () => fetchWeather("fr"),
   border: async (en) => {
     const names = parseBorderNames(await get(FR_URLS.border), en.data.crossings.length);
     if (!names) throw new Error("French border rows do not match English rows");

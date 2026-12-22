@@ -51,3 +51,8 @@ export async function loadData(root, lang = "en") {
   }
   return data;
 }
+
+/* Ward names and shapes. Without them the pages still work and leave out the ward parts. */
+export async function loadWards(root){
+  try{const r=await fetch(new URL("wards.json",root));return r.ok?await r.json():null}catch{return null}
+}

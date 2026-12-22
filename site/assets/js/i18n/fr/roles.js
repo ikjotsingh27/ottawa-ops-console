@@ -25,7 +25,7 @@ export default {
   "role.hire.label": "Comité de sélection",
   "role.hire.why": "Comment cet analyste cite ses sources, signale les limites et présente ses synthèses : d'abord la méthode, puis les outils.",
   "role.hire.0.t": "Sources et mises en garde", "role.hire.0.d": "Chaque chiffre est relié à son éditeur",
-  "role.hire.1.t": "Panneau frontalier en direct", "role.hire.1.d": "Temps d'attente de l'ASFC, vérifiés toutes les {hours} heures",
+  "role.hire.1.t": "Panneau frontalier en direct", "role.hire.1.d": "Temps d'attente de l'ASFC, avec l'heure de chaque lecture",
   "role.hire.2.t": "Enrichissement des indicateurs", "role.hire.2.d": "Rebondir sur un indicateur à travers {modules} modules",
   "role.hire.3.t": "Synthèse", "role.hire.3.d": "Breffage oral et rapport de situation",
 };

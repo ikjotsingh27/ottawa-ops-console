@@ -144,23 +144,23 @@
    },
    {
     "service": "Flux en direct",
-    "year": "Vérifiés toutes les heures",
+    "year": "Vérifiés au cours de la journée",
     "what": "Alertes météo, temps d'attente à la frontière, circulation de la Ville, Centre pour la cybersécurité, CISA KEV"
    }
   ],
-  "SITREP": "Portrait de la sécurité publique à Ottawa, 20 novembre 2026. Il s'agit d'une synthèse publiée, pas d'un flux de répartition en direct. Police, chiffres préliminaires de 2025 : la criminalité totale, sauf la circulation, est de 51 360, soit +1 % selon le SPO par rapport à 50 610 en 2024. Les fusillades sont passées de 52 à 38. Les victimes d'homicide sont passées de 26 à 19. Les vols qualifiés ont grimpé de 488 à 561. Les vols de 5 000 $ ou moins ont grimpé à 21 050. Le Rapport annuel 2025 arrondit les infractions à 51 100 et cite environ 381 000 appels et signalements en ligne. Ces chiffres viennent d'une autre publication et ne doivent pas être opposés au total du portail. Incendies, 2024 : 34 372 incidents, dont 1 408 incendies, 8 307 interventions médicales et 11 827 fausses alarmes. Les appels reçus (114 851), les incidents (34 372) et les interventions des véhicules (85 511) ne sont pas interchangeables. Paramédics : 121 461 appels en 2024, contre 127 107 en 2023. Le niveau zéro, soit les minutes sans ambulance disponible, était de 73 060 en 2022, de 11 372 en 2024 et de 866 en 2025. Les cibles de temps d'intervention ont été atteintes en 2024 pour la première fois depuis 2020. Statistique Canada place l'indice de gravité de la criminalité (IGC) de la RMR d'Ottawa à 53,8 en 2024, sous celui du Canada, à 77,9. Le SPO publie son propre indice, à 55. Ne faites pas la moyenne de ces séries. Les chiffres de 2025 de la police sont préliminaires et peuvent être révisés.",
+  "SITREP": "Portrait de la sécurité publique à Ottawa, d'après les rapports annuels de 2025 publiés en 2026. Il s'agit d'une synthèse publiée, pas d'un flux de répartition en direct. Police, chiffres préliminaires de 2025 : la criminalité totale, sauf la circulation, est de 51 360, soit +1 % selon le SPO par rapport à 50 610 en 2024. Les fusillades sont passées de 52 à 38. Les victimes d'homicide sont passées de 26 à 19. Les vols qualifiés ont grimpé de 488 à 561. Les vols de 5 000 $ ou moins ont grimpé à 21 050. Le Rapport annuel 2025 arrondit les infractions à 51 100 : ce chiffre vient d'une autre publication et ne doit pas être opposé au total du portail. Incendies, 2025 : 34 582 incidents, contre 34 372. Les fausses alarmes sont passées de 11 827 à 12 013. Les appels médicaux des pompiers ont reculé de 12 %. Les appels reçus (125 319) et les incidents (34 582) ne sont pas interchangeables. Paramédics, 2025 : le niveau zéro, soit les minutes sans ambulance disponible, était de 866, contre 11 372 en 2024 et 73 060 en 2022. Les équipes ont atteint 70,4 % des appels où la vie est en danger en moins de 8 minutes, sous la cible de 75 % atteinte en 2024, à 75,1 %. Statistique Canada place l'indice de gravité de la criminalité d'Ottawa, partie ontarienne de la région, à 50,6 en 2025, sous celui du Canada, à 75,0. Le SPO publie son propre indice, qui est une autre série. Les chiffres de 2025 de la police sont préliminaires et peuvent être révisés.",
   "BEATS": [
    {
     "title": "Le volume policier est presque stable. La composition, non.",
     "text": "La criminalité totale, sauf la circulation, est de 51 360, soit +1 % selon le SPO par rapport à 50 610. Les fusillades ont reculé à 38. Les vols qualifiés ont grimpé à 561. Les vols de 5 000 $ ou moins ont grimpé à 21 050."
    },
    {
-    "title": "La demande en incendies a augmenté, et la plupart n'ont rien d'un incendie.",
-    "text": "34 372 incidents en 2024, contre 28 663 en 2022. Les incendies réels étaient au nombre de 1 408. Les fausses alarmes, de 11 827. Les interventions médicales, de 8 307, en hausse de 18 % selon les rapports."
+    "title": "Les pompiers répondent à plus d'alarmes et à moins d'appels médicaux.",
+    "text": "34 582 incidents en 2025, contre 34 372 en 2024. Les fausses alarmes sont passées à 12 013. Les appels médicaux des pompiers ont reculé de 12 %, et les interventions pour incendie ont augmenté de 8 %."
    },
    {
-    "title": "La disponibilité des paramédics est le vrai changement opérationnel.",
-    "text": "Le niveau zéro, soit les minutes sans ambulance disponible, est passé de 73 060 en 2022 à 866 en 2025. Les cibles d'intervention ont été atteintes en 2024 pour la première fois depuis 2020."
+    "title": "Les ambulances sont de nouveau disponibles, mais la cible a été ratée.",
+    "text": "Le niveau zéro, soit les minutes sans ambulance disponible, est passé de 73 060 en 2022 à 866 en 2025. Les équipes ont atteint 70,4 % des appels où la vie est en danger en moins de 8 minutes en 2025, sous la cible de 75 %. Elles l'avaient atteinte en 2024, à 75,1 %."
    }
   ],
   "CAVEATS": [
@@ -198,7 +198,7 @@
    {
     "kicker": "Constat 02 · Incendies",
     "title": "Le service des incendies répond surtout à des alarmes et à des urgences médicales.",
-    "text": "Les incendies réels représentent 4,1 % des 34 372 incidents. Les fausses alarmes et les interventions médicales, ensemble, dépassent la moitié. Le volume d'appels peut augmenter sans qu'il y ait plus d'incendies."
+    "text": "En 2024, dernière année dont la ventilation complète est publique, les incendies réels représentaient 4,1 % des 34 372 incidents. Les fausses alarmes et les interventions médicales, ensemble, dépassaient la moitié. En 2025, les fausses alarmes sont passées à 12 013 et les appels médicaux ont reculé de 12 %."
    },
    {
     "kicker": "Constat 03 · Paramédics",
@@ -218,7 +218,7 @@
    {
     "kicker": "Constat 06 · Contexte",
     "title": "Ottawa se situe sous l'indice de gravité national.",
-    "text": "Statistique Canada : IGC d'Ottawa de 53,8 en 2024, taux de criminalité de 4 298 pour 100 000 habitants. Canada : 77,9 et 5 672. Le SPO publie son propre IGC, à 55. Ne faites pas la moyenne des deux séries."
+    "text": "Statistique Canada, 2025 : l'indice de gravité d'Ottawa est de 50,6 et son taux de criminalité, de 4 212 pour 100 000 habitants. Canada : 75,0 et 5 585. Le SPO publie son propre indice, qui est une autre série. Ne faites pas la moyenne des deux."
    }
   ],
   "WATCH": [
@@ -230,9 +230,9 @@
    },
    {
     "tag": "Pression",
-    "title": "Interventions médicales des incendies : 8 307",
-    "text": "En hausse de 18 % selon les rapports, avec l'intervention à paliers. Seulement 4,1 % des incidents d'incendie étaient de vrais incendies.",
-    "figure": "8 307"
+    "title": "Fausses alarmes en hausse, à 12 013",
+    "text": "Contre 11 827 en 2024. Les appels médicaux des pompiers ont fait l'inverse : en baisse de 12 % en 2025.",
+    "figure": "12 013"
    },
    {
     "tag": "En amélioration",

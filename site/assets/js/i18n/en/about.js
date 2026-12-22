@@ -4,7 +4,7 @@ export default {
   "about.what.title": "What this is",
   "about.what": "A portfolio project that puts two kinds of public safety work side by side: an Ottawa operating picture built from public data, and a cyber defence lab built around one simulated intrusion.",
   "about.flow.title": "How the live data moves",
-  "about.flow.1": "Every {hours} hours a GitHub Actions job reads {feeds} public feeds: Environment and Climate Change Canada, the Canada Border Services Agency, the City of Ottawa, the Canadian Centre for Cyber Security, CISA and the Ottawa Police Service.",
+  "about.flow.1": "Through the day a GitHub Actions job reads {feeds} public feeds: Environment and Climate Change Canada, the Canada Border Services Agency, the City of Ottawa, the Canadian Centre for Cyber Security, CISA and the Ottawa Police Service.",
   "about.flow.2": "The job tests its parsers and saves the results.",
   "about.flow.3": "A feed that fails keeps its last good data and is marked stale.",
   "about.flow.4": "After 6 hours of failure the job opens an issue.",

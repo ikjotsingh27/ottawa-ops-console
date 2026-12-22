@@ -1,6 +1,6 @@
 /* Shared app state: data context, view state and the saved (localStorage) store. */
 
-export const ctx={D:undefined,ITEMS:[],BYCODE:{},MOD:{},LABTEXT:"",LIVE:null,HIST:null,LIVE_ERR:null,CODE_RE:/$^/};
+export const ctx={D:undefined,ITEMS:[],BYCODE:{},MOD:{},WARDS:null,LIVE:null,HIST:null,LIVE_ERR:null,CODE_RE:/$^/};
 /* ---------- local store (one viewer, this browser only) ---------- */
 const KEY="ops-console-v1";
 export const P={states:{},activity:[],vulnOrder:null};

@@ -1,8 +1,8 @@
 export default {
   "view.ps-brief.title": "Briefing",
-  "view.ps-brief.bottom": "Police volume is almost flat, fire demand keeps climbing on medical calls, and paramedics nearly eliminated Level Zero.",
+  "view.ps-brief.bottom": "Police volume is almost flat, fire crews face more alarms and fewer medical calls, and paramedics nearly eliminated Level Zero but missed the target for life threatening calls.",
   "brief.source": "Ottawa Police Service, Ottawa Fire Services, Ottawa Paramedic Service and By-law and Regulatory Services reports",
-  "brief.asOf": "Snapshot of {date}",
+  "brief.asOf": "2025 annual reports, published April to July 2026",
   "brief.tab.beats": "Three points",
   "brief.tab.watch": "Watchlist",
   "brief.tab.findings": "Findings",

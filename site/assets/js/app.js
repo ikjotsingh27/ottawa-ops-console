@@ -1,5 +1,5 @@
 /* Entry point: delegated event listeners and start-up. */
-import {loadData} from "./data.js";
+import {loadData, loadWards} from "./data.js";
 import {closeDrawer, drawerOpen, findingText, openItem} from "./drawer.js";
 import {closeInfo, infoOpen, openInfo} from "./info.js";
 import {loadLive} from "./live.js";
@@ -91,6 +91,5 @@ function rerenderLight(){renderRail();const v=S.view;const tab=S.tab[v]||"findin
 /* ============ BOOT ============ */
 function init(data){ctx.D=data;ctx.D.soc.forEach(m=>{ctx.MOD[m.num]=m;m.items.forEach((i,ix)=>{i.k=m.num+":"+ix;i.num=m.num;ctx.ITEMS.push(i);ctx.BYCODE[i.code]=i})});
  ctx.CODE_RE=new RegExp(`\\b(?:${[...new Set(ctx.ITEMS.map(i=>i.code.split("-")[0]))].join("|")})-\\d{2}\\b`,"g");
- ctx.LABTEXT=" "+ctx.ITEMS.map(i=>(i.title+" "+i.logic+" "+i.ev+" "+i.src).toLowerCase().replace(/[^a-z0-9]+/g," ")).join(" ")+" ";
  S.view=initRoute();render()}
-(async()=>{let data;try{data=await loadData(ROOT,lang)}catch(err){$("#main").innerHTML=notice({text:t_("err.dataNotLoaded")});return}await loadLive(ROOT);init(data);setInterval(async()=>{await loadLive(ROOT);const v=S.view;if(!S.drawer&&!infoOpen()&&(v==="home"||v==="ps-live"||v==="soc-feed"||(v==="ps-police"&&S.tab[v]==="ytd")||(v==="ps-sources"&&S.tab[v]==="live"))){const y=scrollY;render();scrollTo({top:y})}},600000)})();
+(async()=>{let data;try{data=await loadData(ROOT,lang)}catch(err){$("#main").innerHTML=notice({text:t_("err.dataNotLoaded")});return}[ctx.WARDS]=await Promise.all([loadWards(ROOT),loadLive(ROOT)]);init(data);setInterval(async()=>{await loadLive(ROOT);const v=S.view;if(!S.drawer&&!infoOpen()&&(v==="home"||v==="ps-live"||v==="soc-feed"||(v==="ps-police"&&S.tab[v]==="ytd")||(v==="ps-sources"&&S.tab[v]==="live"))){const y=scrollY;render();scrollTo({top:y})}},600000)})();

@@ -17,7 +17,7 @@ export default {
   "gauge.down": "Flux en panne, dernières données {age}",
   "gauge.downNone": "Flux en panne",
   "gauge.none": "Non connecté",
-  "gauge.detail": "Récupéré à {time}, le {date}. Prochaine mise à jour vers {next}.",
+  "gauge.detail": "Dernière lecture à {time}, le {date}.",
   "gauge.detailNone": "Aucune lecture pour le moment.",
   "findings.open.one": "{n} constat ouvert",
   "findings.open.other": "{n} constats ouverts",

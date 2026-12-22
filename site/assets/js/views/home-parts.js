@@ -1,14 +1,14 @@
 /* Home pieces: the "Ottawa right now" board, the minute clocks and the "Read it as" roles. */
 import {clock, day, num, share, temp, wait} from "../format.js";
 import {lang, t, tn} from "../i18n/index.js";
-import {CADENCE_MIN} from "../freshness.js";
+import {liveWarnings} from "../feeds/weather.js";
 import {infoBtn} from "../info.js";
 import {P, ctx} from "../state.js";
 import {L, button, chip, esc, gauge, icon, notice} from "../ui.js";
 import {O} from "./shared.js";
 
-export const HOURS = CADENCE_MIN / 60;
-export const YEAR = 2025;
+/* The latest year in the annual reports. */
+export const reportYear = () => Number(O().PARA.levelZero.at(-1).year);
 
 /* A live source and the data to show for it: the French copy when the page is French and it is good, otherwise English (flagged so the view can mark it lang="en"). */
 export function feed(id) {
@@ -42,12 +42,12 @@ function cell(go, label, value, ctxHtml, id, fillIn) {
   return `<a class="ui-figure is-board hm-cell" href="#${go}" data-go="${go}"><span class="ui-figure-label">${esc(label)}</span><span class="ui-figure-value${empty ? " hm-nodata" : ""}">${empty ? esc(t("home.noData")) : Array.isArray(value) ? `${esc(value[0])} <span class="hm-unit">${esc(value[1])}</span>` : esc(value)}</span><span class="ui-figure-ctx">${ctxHtml || ""}</span>${gauge(L(id), {fillIn})}</a>`;
 }
 function weatherCell(fillIn) {
-  const f = feed("weather"), wd = f && f.data, cur = wd && wd.current;
-  const value = cur && cur.temperature ? temp(cur.temperature) : null;
-  const cond = sentence(String(cur?.title || "").replace(/^[^:]+:\s*/, "").replace(/,\s*[-−+]?\d[\d.,]*\s*°?\s*C.*$/i, ""));
+  const f = feed("weather"), wd = f && f.data;
+  const value = wd && wd.temp != null ? temp(wd.temp) : null;
+  const cond = sentence(wd?.condition);
   let c = "";
   if (wd) {
-    const al = wd.alerts || [];
+    const al = liveWarnings(wd.warnings);
     if (al.length) c = `<span class="hm-alert">${icon("alert")}${enSpan(esc(tn("home.weather.alerts", al.length, {title: al[0].title})), f.en)}</span>`;
     else c = cond ? enSpan(esc(t("home.weather.ctxNone", {cond})), f.en) : esc(t("home.weather.noAlerts"));
   }
@@ -73,7 +73,7 @@ function cyberCell(fillIn) {
 }
 export function board(copyBtn) {
   const head = `<div class="hm-board-head"><p class="hm-clocks">${clocksHtml()}</p>${copyBtn}</div>`;
-  if (!ctx.LIVE) return `<section class="hm-board" aria-label="${esc(t("home.boardLabel"))}">${head}${notice({text: t("home.live.missing", {hours: HOURS})})}</section>`;
+  if (!ctx.LIVE) return `<section class="hm-board" aria-label="${esc(t("home.boardLabel"))}">${head}${notice({text: t("home.live.missing")})}</section>`;
   const fillIn = !filled; filled = true;
   return `<section class="hm-board" aria-label="${esc(t("home.boardLabel"))}">${head}<div class="ui-figures hm-figures" data-n="4">${weatherCell(fillIn)}${borderCell(fillIn)}${roadsCell(fillIn)}${cyberCell(fillIn)}</div></section>`;
 }
@@ -88,7 +88,7 @@ export const ROLE_PATHS = {
 };
 export function rolesSection() {
   const r = ROLE_PATHS[P.role] ? P.role : null, f = O().Y2025.fire;
-  const vars = {pct: share(Math.round((f.calls - f.callsPrior) / f.callsPrior * 100) / 100), hours: HOURS, modules: ctx.D.soc.length};
+  const vars = {pct: share(Math.round((f.calls - f.callsPrior) / f.callsPrior * 100) / 100), modules: ctx.D.soc.length};
   const chips = Object.keys(ROLE_PATHS).map((k) => chip({label: t(`role.${k}.label`), pressed: r === k, attrs: {"data-role": k}})).join("") + (r ? chip({label: t("home.roles.clear"), attrs: {"data-role": ""}}) : "");
   const path = r
     ? `<ol class="hm-steps" aria-label="${esc(t("home.roles.pathLabel", {role: t(`role.${r}.label`)}))}">${ROLE_PATHS[r].map(([v, tab], i) => `<li><a class="hm-step" href="#${v}" data-go="${v}"${tab ? ` data-gotab="${tab}"` : ""}><span class="hm-step-title">${esc(t(`role.${r}.${i}.t`))}</span><span class="hm-step-desc">${esc(t(`role.${r}.${i}.d`, vars))}</span></a></li>`).join("")}</ol>`

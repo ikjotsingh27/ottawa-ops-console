@@ -4,7 +4,7 @@ import {t} from "./i18n/index.js";
 import {ctx} from "./state.js";
 import {esc, notice} from "./ui.js";
 
-export {CADENCE_MIN,FRESH_MAX,AGEING_MAX,freshness} from "./freshness.js";
+export {FRESH_MAX,AGEING_MAX,freshness} from "./freshness.js";
 
 /* ============ ctx.LIVE DATA ============ */
 const SITE="https://ikjotsingh27.github.io/ottawa-ops-console/";
