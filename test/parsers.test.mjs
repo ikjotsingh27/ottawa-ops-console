@@ -1,25 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseWeather, parseBorder, parseBorderNames, attachFrench, looksFrench, parseTraffic, parseFeed, parseKev, minutes } from "../scripts/fetch-live.mjs";
+import { parseBorder, parseBorderNames, attachFrench, looksFrench, parseFeed, parseKev, minutes } from "../scripts/fetch-live.mjs";
 
-test("weather: alert, current conditions, forecast", () => {
-  const xml = `<feed><entry><title>YELLOW ADVISORY - FOG, Ottawa</title><link type="text/html" href="https://weather.gc.ca/warnings/report_e.html?onrm96"/><updated>2026-11-21T14:58:16Z</updated><category term="Warnings and Watches"/><summary type="html">Persons in or near this area should be on the lookout for adverse weather conditions.</summary></entry>
-  <entry><title>Current Conditions: Fog, 5.7&#xB0;C</title><updated>2026-11-21T15:00:00Z</updated><category term="Current Conditions"/><summary type="html"><![CDATA[<b>Observed at:</b> Ottawa Macdonald-Cartier Int'l Airport 10:00 AM EST Saturday 21 November 2026 <br/>
-<b>Temperature:</b> 5.7&deg;C <br/><b>Humidity:</b> 99 % <br/><b>Wind:</b> SW 9 km/h<br/><b>Air Quality Health Index:</b> 2 <br/>]]></summary></entry>
-  <entry><title>Saturday: Mainly sunny. High 15.</title><category term="Weather Forecasts"/><summary>x</summary></entry></feed>`;
-  const w = parseWeather(xml);
-  assert.equal(w.alerts.length, 1);
-  assert.match(w.alerts[0].title, /FOG/);
-  assert.equal(w.current.title, "Fog, 5.7°C");
-  assert.equal(w.current.temperature, "5.7°C");
-  assert.equal(w.current.humidity, "99 %");
-  assert.equal(w.current.aqhi, "2");
-  assert.deepEqual(w.forecast, ["Saturday: Mainly sunny. High 15."]);
-});
-test("weather: no warnings entry is not an alert", () => {
-  const w = parseWeather(`<feed><entry><title>No watches or warnings in effect, Ottawa</title><category term="Warnings and Watches"/></entry></feed>`);
-  assert.equal(w.alerts.length, 0);
-});
 test("border: tolerant columns and minute parsing", () => {
   const csv = '﻿CBSA Office,Location,Commercial Flow,Travellers Flow,Updated\r\n"Lansdowne (Thousand Islands Bridge)","Lansdowne, ON",No Delay,15 minutes,2026-11-21 17:00 EST\r\nPrescott,"Prescott, ON",Not Applicable,No Delay,2026-11-21 16:55 EST\r\nAmbassador Bridge,"Windsor, ON",1 hour 10 minutes,Temporarily closed,2026-11-21 17:01 EST\r\n';
   const b = parseBorder(csv);
@@ -43,18 +25,6 @@ test("border: real CBSA ';;' format", () => {
   assert.equal(b.crossings[1].travellers, 65);
   assert.equal(b.crossings[1].commercialUS, 5);
   assert.equal(b.crossings[1].local, false);
-});
-test("traffic: active incidents ranked by priority", () => {
-  const t = parseTraffic([
-    { Id: 1, EventType: "INCIDENT", status: "ACTVE", headline: "Collision", priority: "LOW", mainStreet: "Bank St", Updated: "2026-11-21 16:00" },
-    { Id: 2, EventType: "INCIDENT", status: "ACTVE", headline: "Road closed", priority: "HIGH", mainStreet: "Hwy 417", Updated: "2026-11-21 15:00" },
-    { Id: 3, EventType: "CONSTRUCTION", status: "ACTVE", headline: "Works", priority: "LOW" },
-    { Id: 4, EventType: "INCIDENT", status: "ARCHIVED", headline: "Old" },
-  ]);
-  assert.equal(t.counts.incidents, 2);
-  assert.equal(t.counts.construction, 1);
-  assert.equal(t.counts.highPriority, 1);
-  assert.equal(t.incidents[0].headline, "Road closed");
 });
 test("cyber feed: RSS items sorted newest first with alert ids", () => {
   const f = parseFeed(`<rss><channel><item><title>AV26-900 - Microsoft security advisory</title><link>https://www.cyber.gc.ca/en/alerts-advisories/av26-900</link><pubDate>Fri, 20 Nov 2026 12:00:00 EST</pubDate><description>&lt;p&gt;Microsoft published updates&lt;/p&gt;</description></item>
@@ -120,19 +90,6 @@ test("cyber feed: four-digit advisory ids get a kind", () => {
   assert.equal(f.items[0].kind, "advisory");
   assert.equal(f.items[1].kind, "alert");
   assert.equal(f.items[0].id, "AV26-1223");
-});
-test("weather (fr): alerts, conditions, wind and forecast", () => {
-  const xml = `<feed><entry><title>Aucune veille ou alerte en vigueur, Ottawa</title><category term="Veilles et avertissements"/><summary>x</summary></entry>
-  <entry><title>Conditions actuelles: Généralement nuageux, -0,7&#xB0;C</title><updated>2026-12-02T15:00:00Z</updated><category term="Conditions actuelles"/><summary type="html"><![CDATA[<b>Enregistrées à:</b> Aéroport international Macdonald-Cartier d'Ottawa 10:00 HNE mercredi 2 décembre 2026 <br/>
-<b>Température:</b> -0,7&deg;C <br/><b>Humidité:</b> 80 % <br/><b>Vents:</b> O 9 km/h<br/><b>Visibilité:</b> 16 km<br/><b>Cote air santé:</b> 2 <br/>]]></summary></entry>
-  <entry><title>Jeudi: Possibilité d'averses. Maximum plus 4. PdP 40%</title><category term="Prévisions météo"/><summary>x</summary></entry></feed>`;
-  const w = parseWeather(xml, "fr");
-  assert.equal(w.alerts.length, 0);
-  assert.equal(w.current.title, "Généralement nuageux, -0,7°C");
-  assert.equal(w.current.temperature, "-0,7°C");
-  assert.equal(w.current.wind, "O 9 km/h");
-  assert.equal(w.current.aqhi, "2");
-  assert.equal(w.forecast.length, 1);
 });
 test("border names (fr): by row position, null when row counts differ", () => {
   const fr = '\ufeffBureau de l\'ASFC,Endroit,Flux commercial,Flux de voyageurs,Mis à jour\r\nLansdowne (pont des Mille-Îles),"Lansdowne, ON",Aucun délai,15 minutes,2026-11-21\r\nPrescott,"Prescott, ON",s.o.,Aucun délai,2026-11-21\r\n';

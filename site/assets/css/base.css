@@ -14,7 +14,7 @@ img, svg{ max-width:100%; }
 .ui-sr{ position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0; }
 
 /* Type roles */
-.ui-root h1{ font:700 40px/44px var(--font-display);font-stretch:85%;letter-spacing:-.01em; }
+.ui-root h1{ font:700 36px/40px var(--font-display);font-stretch:85%;letter-spacing:-.01em; }
 .ui-root h2{ font:650 23px/28px var(--font-display);font-stretch:90%; }
 .ui-root h3{ font:700 17px/24px var(--font-text); }
 .ui-root p{ max-width:72ch;hyphens:auto; }
@@ -29,8 +29,8 @@ img, svg{ max-width:100%; }
 
 /* 12-column grid; panels span 12, 6+6, 8+4 or 4+4+4 and stack on phones */
 .ui-grid{ display:grid;grid-template-columns:repeat(12, minmax(0, 1fr));gap:var(--s5); }
-.ui-span-12 { grid-column: span 12; } .ui-span-8 { grid-column: span 8; } .ui-span-6 { grid-column: span 6; } .ui-span-4 { grid-column: span 4; }
-@media (max-width: 1099px) { .ui-span-8, .ui-span-4 { grid-column: span 12; } }
+.ui-span-7 { grid-column: span 7; } .ui-span-5 { grid-column: span 5; } .ui-span-12 { grid-column: span 12; } .ui-span-8 { grid-column: span 8; } .ui-span-6 { grid-column: span 6; } .ui-span-4 { grid-column: span 4; }
+@media (max-width: 1099px) { .ui-span-8, .ui-span-7, .ui-span-5, .ui-span-4 { grid-column: span 12; } }
 @media (max-width: 719px) { .ui-grid { gap: var(--s4); } .ui-span-6 { grid-column: span 12; } }
 
 /* Focus ring: 2 px signal, 2 px offset, on keyboard focus */

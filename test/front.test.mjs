@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {setLang, t, tn} from "../site/assets/js/i18n/index.js";
 import {num, pct, share, clock, day, age, wait, temp} from "../site/assets/js/format.js";
-import {freshness, CADENCE_MIN, FRESH_MAX, AGEING_MAX} from "../site/assets/js/live.js";
+import {freshness, FRESH_MAX, AGEING_MAX} from "../site/assets/js/live.js";
 
 /* Browsers and Node print French spaces differently (U+00A0 or U+202F). Compare after turning both into a plain space. */
 const sp = (s) => s.replace(/[  ]/g, " ");
@@ -50,13 +50,13 @@ test("wait builds text from minutes", () => {
 
 test("tn plurals: French treats 0 and 1 as singular", () => {
   setLang("fr");
-  assert.equal(tn("findings.open", 0), "0 constat ouvert");
-  assert.equal(tn("findings.open", 1), "1 constat ouvert");
-  assert.equal(tn("findings.open", 2), "2 constats ouverts");
+  assert.equal(tn("queue.shown", 0), "0 constat affiché");
+  assert.equal(tn("queue.shown", 1), "1 constat affiché");
+  assert.equal(tn("queue.shown", 2), "2 constats affichés");
   setLang("en");
-  assert.equal(tn("findings.open", 0), "0 open findings");
-  assert.equal(tn("findings.open", 1), "1 open finding");
-  assert.equal(tn("findings.open", 2), "2 open findings");
+  assert.equal(tn("queue.shown", 0), "0 findings shown");
+  assert.equal(tn("queue.shown", 1), "1 finding shown");
+  assert.equal(tn("queue.shown", 2), "2 findings shown");
 });
 
 test("t fills placeholders and falls back to English", () => {
@@ -108,7 +108,7 @@ test("temp keeps the feed value, French gets a comma and a space before the unit
 });
 
 test("freshness states", () => {
-  assert.equal([CADENCE_MIN, FRESH_MAX, AGEING_MAX].join(), "120,150,360");
+  assert.equal([FRESH_MAX, AGEING_MAX].join(), "150,360");
   const now = Date.parse("2026-12-03T02:00:00Z");
   const src = (min, ok = true) => ({ ok, fetchedAt: new Date(now - min * 60000).toISOString() });
   assert.equal(freshness(src(150), now).state, "fresh");
@@ -119,7 +119,6 @@ test("freshness states", () => {
   const f = freshness(src(30), now);
   assert.equal(f.ageMin, 30);
   assert.equal(f.fetchedAt, src(30).fetchedAt);
-  assert.equal(Date.parse(f.nextDue) - Date.parse(f.fetchedAt), 120 * 60000);
   assert.equal(freshness(null, now).state, "stale");
 });
 

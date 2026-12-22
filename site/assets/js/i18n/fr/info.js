@@ -1,9 +1,4 @@
 export default {
-  "info.situation.title": "Situation actuelle",
-  "info.situation.what": "Quatre tuiles en direct : alertes météo, la plus longue attente à la frontière près d'Ottawa, incidents routiers actifs de la Ville et nouvelles vulnérabilités exploitées cette semaine.",
-  "info.situation.source": "Environnement Canada, ASFC, circulation de la Ville d'Ottawa, CISA et Centre canadien pour la cybersécurité.",
-  "info.situation.cadence": "Vérifié toutes les deux heures par une tâche automatisée. Chaque lecture indique son âge : à jour sous 2,5 heures, vieillissante sous 6 heures, périmée ensuite.",
-  "info.situation.read": "Cliquez sur une tuile pour le détail. « Copier le rapport de situation » donne un court texte à coller dans un courriel ou une note.",
   "info.ps-fire.title": "Incendies",
   "info.ps-fire.what": "La demande au Service des incendies d'Ottawa : appels, incidents, fausses alarmes et interventions pour incendie, de 2022 à 2025.",
   "info.ps-fire.source": "Rapports annuels du Service des incendies d'Ottawa (rapport de 2025 reçu en mai 2026).",
@@ -57,7 +52,7 @@ export default {
   "info.ps-sources.title": "Sources et mises en garde",
   "info.ps-sources.what": "Toutes les sources derrière les chiffres, l'état des flux en direct et les règles pour citer correctement.",
   "info.ps-sources.source": "Pages des éditeurs, liées sur chaque fiche.",
-  "info.ps-sources.cadence": "L'état des flux en direct est mis à jour toutes les deux heures.",
+  "info.ps-sources.cadence": "L'état des flux en direct est mis à jour au cours de la journée.",
   "info.ps-sources.read": "Consultez « Avant de citer » avant d'utiliser un chiffre dans un travail ou une note.",
   "info.module.title": "Module du laboratoire",
   "info.module.what": "L'un des 13 projets de SOC et d'équipe bleue : ses constats, son outil, le compte rendu, un rapport et la liste de contrôle.",

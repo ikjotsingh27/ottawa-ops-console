@@ -1,6 +1,5 @@
 export default {
   "view.ps-para.title": "Paramedics",
-  "agency.ops2": "Ottawa Paramedic Service",
   "view.ps-para.bottom": "Level Zero nearly vanished in 2025, but life threatening calls missed the 8 minute target again.",
   "para.asOf": "2025 annual report, June 2026",
   "para.minutes": "{n} min",
@@ -11,8 +10,8 @@ export default {
   "para.lz.source": "Source: Ottawa Paramedic Service annual reports",
   "para.lz.note": "The City credits the new dispatch system (April 2024), the investment plan and shorter hospital offload delay.",
   "para.off.panel": "Hospital offload delay",
-  "para.off.title": "Offload delay peaked in {year}",
-  "para.off.sub": "Hours paramedics waited at hospitals, per year",
+  "para.off.title": "Offload delay reached its highest published total in {year}",
+  "para.off.sub": "Hours paramedics waited at hospitals, per year. No total for 2020, and none published after 2023.",
   "para.off.col": "Hours",
   "para.off.source": "Source: Ottawa Paramedic Service, as reported by CBC News",
   "para.off.note": "Target: patient handed over within {n} minutes, 9 times out of 10. Ottawa hospitals have missed it for years. Hour totals for 2024 and 2025 were not in the public coverage.",

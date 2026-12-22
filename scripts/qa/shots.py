@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Screenshot and sanity checks for every view. See blueprint QA section.
+"""Screenshot and sanity checks for every view.
 Usage: python3 scripts/qa/shots.py --out qa-out/baseline [--lang en|fr|both] [--views a,b] [--routes] [--themes light,dark] [--compare DIR]
 Serve the site first: python3 -m http.server 8765 -d site
 """

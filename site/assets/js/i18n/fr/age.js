@@ -10,6 +10,4 @@ export default {
   "wait.min": "{n} min",
   "wait.h": "{h} h",
   "wait.hm": "{h} h {m} min",
-  "time.soon": "bientôt",
-  "time.dueNow": "à faire maintenant",
 };

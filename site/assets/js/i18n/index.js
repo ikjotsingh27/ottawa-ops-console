@@ -1,8 +1,4 @@
 /* Language, translation and plurals. Works in the browser and in Node (no `document` needed). */
-import en from "./en.js";
-import fr from "./fr.js";
-
-const DICT = { en, fr };
 const hasDoc = typeof document !== "undefined";
 const debug = typeof location !== "undefined" && /[?&]i18n=debug\b/.test(location.search || "");
 
@@ -15,15 +11,20 @@ export function setLang(l) {
   return lang;
 }
 let rules = new Intl.PluralRules(locale);
+const DICT = {};
 if (hasDoc) setLang(/^fr/i.test(document.documentElement.lang || "") ? "fr" : "en");
+
+/* A visitor downloads one dictionary. Node (the tests) and ?i18n=debug load both. */
+const both = !hasDoc || debug;
+await Promise.all([both || lang === "en" ? import("./en.js").then((m) => { DICT.en = m.default; }) : 0, both || lang === "fr" ? import("./fr.js").then((m) => { DICT.fr = m.default; }) : 0]);
 
 const fill = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] == null ? m : String(vars[k]))) : s);
 
-/* t(key, vars): plain text, {name} placeholders filled. Falls back to English, then to the key. */
+/* t(key, vars): plain text, {name} placeholders filled. Falls back to English when it is loaded, then to the key. */
 export function t(key, vars) {
   let s = DICT[lang][key];
   if (s == null) {
-    s = DICT.en[key];
+    s = DICT.en?.[key];
     if (lang !== "en" || s == null) {
       if (debug) console.warn("i18n missing", key);
       if (s == null) return key;

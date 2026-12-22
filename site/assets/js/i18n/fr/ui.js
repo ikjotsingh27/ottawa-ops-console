@@ -1,5 +1,4 @@
 export default {
-  "ui.bottomLine": "En bref",
   "ui.source": "Source",
   "ui.asOf": "En date du",
   "ui.aboutSection": "À propos de cette section : {title}",
@@ -13,6 +12,5 @@ export default {
   "ui.openOf": "{open} ouverts sur {total}",
   "ui.noHistory": "historique en cours de constitution",
   "ui.sparkLabel": "Tendance, {n} dernières vérifications, minimum {min}, maximum {max}",
-  "ui.sparkNone": "Aucune tendance pour le moment",
-  "ui.liveLink": "source",
+  "ui.csv": "Télécharger en CSV",
 };

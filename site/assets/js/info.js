@@ -1,4 +1,4 @@
-/* Info panels: the "what am I looking at" popover (bottom sheet on phones). Handles the legacy .ibtn and the new .ui-info buttons: both carry data-info.
+/* Info panels: the "what am I looking at" popover (bottom sheet on phones). Opened by any button with data-info.
    Page text comes from the dictionary keys info.<key>.title|what|source|cadence|read when present. All page text lives in the dictionary. */
 import {t} from "./i18n/index.js";
 import {S, ctx} from "./state.js";

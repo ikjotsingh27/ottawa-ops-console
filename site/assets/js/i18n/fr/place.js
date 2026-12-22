@@ -1,6 +1,4 @@
 export default {
-  "view.ps-place.title": "Lieux et contexte",
-  "view.ps-place.bottom": "Les totaux de la ville ne sont pas la bonne échelle pour la plupart des questions de sécurité. Descendez d'une échelle avec les sources qui la publient, et ne prenez jamais un point sur une carte pour une adresse.",
   "place.source": "Étude sur les quartiers d'Ottawa, Service de police d'Ottawa par quartier, Statistique Canada",
   "place.scale": "Échelle {n}",
   "place.city": "Ville",
@@ -21,4 +19,5 @@ export default {
   "place.csi.ottawa": "Ottawa",
   "place.csi.canada": "Canada",
   "place.csi.source": "Source : Statistique Canada, publié en juillet 2026",
+  "place.bottom": "Les totaux de la ville ne sont pas la bonne échelle pour la plupart des questions de sécurité. Descendez d'une échelle, et ne prenez jamais un point sur une carte pour une adresse.",
 };

@@ -1,29 +1,27 @@
 /* Pieces shared by the Live conditions, SOC overview and Threat feed views: live banner, per feed notice, source line, dates. */
 import {clock, day} from "../format.js";
-import {freshness} from "../freshness.js";
 import {t} from "../i18n/index.js";
 import {ctx} from "../state.js";
 import {L, esc, notice} from "../ui.js";
 
-/* When the last run was and when the next is due, as {date, time, next}. null without live data. */
+/* When the last run was, as {date, time}. null without live data. */
 export function runTimes(){
   const g=ctx.LIVE?.generatedAt;if(!g)return null;
-  const f=freshness({ok:true,fetchedAt:g});
-  return{date:day(g),time:clock(g),next:clock(f.nextDue),gen:g};
+  return{date:day(g),time:clock(g)};
 }
 /* Provenance value for the "As of" line. */
-export function asOfText(){const r=runTimes();return r?t("cond.asOf",{date:r.date,time:r.time,next:r.next}):undefined}
+export function asOfText(){const r=runTimes();return r?t("cond.asOf",{date:r.date,time:r.time}):undefined}
 /* Notice for the whole page: live.json missing, failed to load, or a reload that failed while old data is kept. "" when all is well. */
 export function liveBanner(){
   if(!ctx.LIVE)return notice({text:ctx.LIVE_ERR?t("cond.notice.loadFail"):t("err.liveNotConnected")});
-  if(ctx.LIVE_ERR){const r=runTimes();return notice({text:t("err.liveNotLoaded",{time:r.time,next:r.next})})}
+  if(ctx.LIVE_ERR){const r=runTimes();return notice({text:t("err.liveNotLoaded",{time:r.time})})}
   return"";
 }
 /* Notice for one feed that is missing from live.json or failing. The last good data stays visible below it with a stale gauge. */
 export function feedNotice(id){
   const s=L(id),feed=t("cond.src."+id);
   if(!s)return notice({text:t("cond.notice.missing",{feed})});
-  if(!s.ok){const r=runTimes();return notice({text:t("cond.notice.down",{feed,next:r?r.next:t("time.soon")})})}
+  if(!s.ok)return notice({text:t("cond.notice.down",{feed})});
   return"";
 }
 /* "Source: name" with a link to the publisher's page when live.json has one. */

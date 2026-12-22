@@ -1,4 +1,4 @@
-/* Data loading: window.DATA (standalone builds) wins, otherwise data.json from the site root. On /fr/ the French text in data.fr.json is laid over the English data. Returns {soc, ott}. */
+/* Data loading. On /fr/ the French text in *.fr.json is laid over the English data. */
 const LISTS = ["BEATS", "WATCH", "FINDINGS", "CAVEATS", "COVERAGE", "SOURCES"];
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
@@ -22,32 +22,38 @@ function merge(base, fr, path) {
 }
 const clone = (x) => (x == null || typeof x !== "object" ? x : JSON.parse(JSON.stringify(x)));
 
-/* overlay(base, fr): pure; returns a new {soc, ott}. SOC modules are keyed by number and findings by code. */
+/* overlay(base, fr): pure; returns new {soc, ott}, each only when the base has it. SOC modules are keyed by number and findings by code. */
 export function overlay(base, fr) {
-  const out = {ott: merge(base.ott, fr?.ott, "ott"), soc: clone(base.soc)};
-  /* lists that stay English (missing in the overlay, or a different length); the views tag them */
-  out.ott.enLists = LISTS.filter((k) => Array.isArray(base.ott?.[k]) && !(Array.isArray(fr?.ott?.[k]) && fr.ott[k].length === base.ott[k].length));
-  const mods = fr?.soc?.modules || {}, finds = fr?.soc?.findings || {};
-  out.soc = out.soc.map((m) => {
-    const {items, ...rest} = m, fm = mods[m.num];
-    const merged = fm ? merge(rest, fm, `soc.modules.${m.num}`) : rest;
-    /* writeup keys with no French text stay English; the view tags them */
-    if (m.writeup && typeof m.writeup === "object") { const have = fm?.writeup || {}; merged.enWriteup = Object.keys(m.writeup).filter((k) => typeof m.writeup[k] === "string" && typeof have[k] !== "string"); }
-    merged.items = items.map((i) => (finds[i.code] ? merge(i, finds[i.code], `soc.findings.${i.code}`) : i));
-    return merged;
-  });
+  const out = {};
+  if (base.ott) {
+    out.ott = merge(base.ott, fr?.ott, "ott");
+    /* lists that stay English (missing in the overlay, or a different length); the views tag them */
+    out.ott.enLists = LISTS.filter((k) => Array.isArray(base.ott[k]) && !(Array.isArray(fr?.ott?.[k]) && fr.ott[k].length === base.ott[k].length));
+  }
+  if (base.soc) {
+    const mods = fr?.soc?.modules || {}, finds = fr?.soc?.findings || {};
+    out.soc = clone(base.soc).map((m) => {
+      const {items, ...rest} = m, fm = mods[m.num];
+      const merged = fm ? merge(rest, fm, `soc.modules.${m.num}`) : rest;
+      /* writeup keys with no French text stay English; the view tags them */
+      if (m.writeup && typeof m.writeup === "object") { const have = fm?.writeup || {}; merged.enWriteup = Object.keys(m.writeup).filter((k) => typeof m.writeup[k] === "string" && typeof have[k] !== "string"); }
+      merged.items = items.map((i) => (finds[i.code] ? merge(i, finds[i.code], `soc.findings.${i.code}`) : i));
+      return merged;
+    });
+  }
   return out;
 }
 
-export async function loadData(root, lang = "en") {
-  let data = window.DATA;
-  if (!data) { const r = await fetch(new URL("data.json", root), {cache: "no-cache"}); data = await r.json(); }
-  if (lang === "fr") {
-    try {
-      const r = await fetch(new URL("data.fr.json", root), {cache: "no-cache"});
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      data = overlay(data, await r.json());
-    } catch (e) { console.warn("data.fr.json not applied, showing English:", e.message || e); }
-  }
-  return data;
+async function get(root, file, opts) { const r = await fetch(new URL(file, root), opts); if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`); return r.json(); }
+/* name: "city" (published figures) or "lab" (the 13 modules). */
+async function load(root, name, lang) {
+  const [base, fr] = await Promise.all([get(root, name + ".json", {cache: "no-cache"}), lang === "fr" ? get(root, name + ".fr.json", {cache: "no-cache"}).catch((e) => { console.warn("French text not applied, showing English:", e.message || e); return {}; }) : null]);
+  return fr ? overlay(base, fr) : base;
 }
+export const loadCity = (root, lang) => load(root, "city", lang);
+let lab = null;
+/* The lab file is large, so it loads once, on the first cyber page or the first search. */
+export const loadLab = (root, lang) => (lab ??= load(root, "lab", lang).catch((e) => { lab = null; throw e; }));
+/* These two are extras: without them the pages still work and leave the police or map parts out. */
+export const loadPolice = async (root) => { const [now, history] = await Promise.all(["police.json", "police-history.json"].map((f) => get(root, f, {cache: "no-cache"}).catch(() => null))); return now && {...now, history}; };
+export const loadWards = (root) => get(root, "wards.json").catch(() => null);

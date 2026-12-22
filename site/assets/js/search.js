@@ -1,12 +1,11 @@
 /* Global search: results overlay under the top bar field (desktop) or a full-screen sheet (phones). Grouped results, 44 px rows, arrow keys and Enter, Escape returns focus. */
-import {drawerOpen, openItem, setInert} from "./drawer.js";
-import {num} from "./format.js";
-import {t} from "./i18n/index.js";
-import {go} from "./router.js";
-import {MODSHORT, PSV} from "./routes.js";
+import {drawerOpen, openItem, openPanel, setInert} from "./drawer.js";
+import {buildIndex, find} from "./find.js";
+import {lang, t} from "./i18n/index.js";
+import {go, sync} from "./router.js";
 import {S, ctx} from "./state.js";
-import {$, SW, esc} from "./ui.js";
-import {O} from "./views/shared.js";
+import {$, esc} from "./ui.js";
+import {feed, localCrossings} from "./views/shared.js";
 
 export const sch={sT:null,sel:-1,res:[],from:null};
 const sheetOpen=()=>$("#sheet").classList.contains("is-open");
@@ -30,18 +29,19 @@ export function closeSheet({restore=true}={}){
 /* "/" key: focus the field, or open the sheet where the field is hidden. */
 export function focusSearch(){if(fieldVisible()){sch.from=document.activeElement;$("#q").focus()}else openSheet($("#qbtn"))}
 
+/* The index follows the live data and the lab, so it is rebuilt for each search. It takes a few milliseconds. */
+const index=()=>buildIndex({city:ctx.D?.ott,police:ctx.POLICE,wards:ctx.WARDS,lab:ctx.labReady?ctx.D.soc:null,lang,names:localCrossings(),live:Object.fromEntries(["weather","traffic","kev","cyber"].map(k=>[k,feed(k)?.data]))});
+const GROUPS=["page","ward","number","offence","live","finding"];
+const TRY=["ps-police","ps-live","soc-queue"];
 export function doSearch(){
-  const {input,box}=els(),q=input.value.trim().toLowerCase();
+  const {input,box}=els(),q=input.value.trim();
   if(q.length<2){closeSearch();return}
-  const o=O();
-  const views=[["home",t("nav.home")],...PSV,["about",t("nav.about")],["soc-overview",t("nav.soc-overview")],["soc-feed",t("nav.soc-feed")],["soc-queue",t("nav.soc-queue")],...ctx.D.soc.map(m=>["soc-m"+m.num,m.title])].filter(([,l])=>l.toLowerCase().includes(q)).slice(0,5).map(([v,l])=>({go:v,t:l,s:t("search.kindSection")}));
-  const inds=o.INDICATORS.filter(x=>(x.name+" "+x.note).toLowerCase().includes(q)).slice(0,5).map(x=>({ind:x.id,t:x.name,s:t("search.kindIndicator",{n:num(x.cy)})}));
-  const srcs=o.SOURCES.filter(x=>(x.title+" "+x.kw).toLowerCase().includes(q)).slice(0,3).map(x=>({go:"ps-sources",t:x.title,s:t("search.kindSource")}));
-  const its=ctx.ITEMS.filter(i=>(i.code+" "+i.title+" "+i.tech+" "+i.tactic+" "+i.src+" "+i.logic+" "+i.ev).toLowerCase().includes(q)).sort((a,b)=>SW[b.sev]-SW[a.sev]).slice(0,8).map(i=>({open:i.k,code:i.code,t:i.title,s:t("search.kindFinding",{module:MODSHORT[i.num],tech:i.tech,sev:t("sev."+i.sev)})}));
-  const groups=[];
-  if(views.length)groups.push(["search.sections",views]);if(inds.length)groups.push(["search.indicators",inds]);if(srcs.length)groups.push(["search.sources",srcs]);if(its.length)groups.push(["search.findings",its]);
-  sch.res=groups.flatMap(g=>g[1]);let ix=0,gi=0;
-  box.innerHTML=groups.length?groups.map(([h,l])=>{const id=`sg-${box.id}-${gi++}`;return`<div role="group" aria-labelledby="${id}"><div class="ui-results-group" id="${id}">${esc(t(h))}</div>${l.map(r=>`<button type="button" role="option" id="${box.id}-o${ix}" data-ri="${ix++}" aria-selected="false" tabindex="-1"><b>${r.code?`<span class="ui-mono" lang="en">${esc(r.code)}</span> `:""}${esc(r.t)}</b><span class="ui-results-sub">${esc(r.s)}</span></button>`).join("")}</div>`}).join(""):`<p class="ui-results-none">${esc(t("nav.searchNone"))}</p>`;
+  const hits=find(q,index(),400),best=[...new Set(hits.map(h=>h.kind))].sort((a,b)=>a===hits[0].kind?-1:b===hits[0].kind?1:GROUPS.indexOf(a)-GROUPS.indexOf(b));
+  sch.res=[];
+  box.innerHTML=best.map((k,gi)=>{
+    const id=`sg-${box.id}-${gi}`,l=hits.filter(h=>h.kind===k).slice(0,k==="finding"?8:5);
+    return`<div role="group" aria-labelledby="${id}"><div class="ui-results-group" id="${id}">${esc(t("search.g."+k))}</div>${l.map(r=>{const ix=sch.res.push(r)-1;return`<button type="button" role="option" id="${box.id}-o${ix}" data-ri="${ix}" aria-selected="false" tabindex="-1"><b${k==="finding"?' lang="en"':""}>${esc(r.title)}</b><span class="ui-results-sub">${esc(r.sub)}</span></button>`}).join("")}</div>`;
+  }).join("")||`<div role="group"><p class="ui-results-none">${esc(t("nav.searchNone"))}</p>${TRY.map(v=>{const ix=sch.res.push({to:{view:v}})-1;return`<button type="button" role="option" id="${box.id}-o${ix}" data-ri="${ix}" aria-selected="false" tabindex="-1"><b>${esc(t("nav."+v))}</b></button>`}).join("")}</div>`;
   box.classList.add("is-open");input.setAttribute("aria-expanded","true");input.removeAttribute("aria-activedescendant");sch.sel=-1;
 }
 function select(i){
@@ -54,7 +54,10 @@ export function pickResult(r){
   if(!r)return;const sheet=sheetOpen(),from=sheet?$("#qbtn"):$("#q");
   if(sheet)closeSheet({restore:false});else{$("#q").value=""}
   closeSearch();
-  if(r.open)openItem(r.open,from);else if(r.ind){S.sel.ind=r.ind;go("ps-police",{tab:"explore"})}else go(r.go);
+  const o=r.to;
+  if(o.open||o.panel){o.open?openItem(o.open,from):openPanel(o.panel,from);sync(true);return}
+  if(o.ind)S.sel.ind=o.ind;
+  go(o.view,{tab:o.tab,query:o.query});
 }
 /* Keys typed in either search input. Returns true when handled. */
 export function searchKey(e){

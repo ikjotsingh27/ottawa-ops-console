@@ -25,7 +25,7 @@ export function vPara(){
     {label:t("para.fig.community"),value:num(p.patients),ctx:t("para.fig.visits",{n:num(p.visits)})},
     {label:t("para.fig.lz"),value:t("para.minutes",{n:num(y.levelZero)}),ctx:t("para.fig.lzCtx",{n:num(lz[1].minutes)})}]);
   const prog=columns([[4,panel({title:t("para.prog.mwrt"),body:`<p>${esc(t("para.prog.mwrtText"))}</p>`})],[4,panel({title:t("para.prog.market"),body:`<p>${esc(t("para.prog.marketText"))}</p>`})],[4,panel({title:t("para.prog.rural"),body:`<p>${esc(t("para.prog.ruralText"))}</p>`})]]);
-  return wrap(pageHeader({title:t("view.ps-para.title"),agency:t("agency.ops2"),bottom:t("view.ps-para.bottom"),source:y.src,asOf:t("para.asOf"),info:infoBtn("ps-para")})
+  return wrap(pageHeader({title:t("view.ps-para.title"),bottom:t("view.ps-para.bottom"),source:y.src,asOf:t("para.asOf"),info:infoBtn("ps-para")})
    +stack(columns([[6,panel({title:t("para.lz.panel"),info:infoBtn("levelzero"),body:lzChart+`<p class="ps-note">${esc(t("para.lz.note"))}</p>`})],[6,panel({title:t("para.off.panel"),info:infoBtn("offload"),body:offChart+`<p class="ps-note">${esc(t("para.off.note",{n:off.targetMin}))}</p>`})]])
    +panel({title:t("para.t.panel"),info:infoBtn("para-targets"),body:`<p class="ui-caption">${esc(t("para.t.sub"))}</p>`+meters+tNote})
    +figs+prog+srcCaption(y)+srcCaption(off)));

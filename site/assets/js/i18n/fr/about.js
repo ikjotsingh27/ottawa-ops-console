@@ -4,7 +4,7 @@ export default {
   "about.what.title": "Ce que c'est",
   "about.what": "Un projet de portfolio qui réunit deux volets de la sécurité publique : un portrait opérationnel d'Ottawa tiré de données publiques, et un laboratoire de cyberdéfense construit autour d'une seule intrusion simulée.",
   "about.flow.title": "Comment circulent les données en direct",
-  "about.flow.1": "Toutes les {hours} heures, une tâche GitHub Actions lit {feeds} flux publics : Environnement et Changement climatique Canada, l'Agence des services frontaliers du Canada, la Ville d'Ottawa, le Centre canadien pour la cybersécurité, la CISA et le Service de police d'Ottawa.",
+  "about.flow.1": "Au cours de la journée, une tâche GitHub Actions lit {feeds} flux publics : Environnement et Changement climatique Canada, l'Agence des services frontaliers du Canada, la Ville d'Ottawa, le Centre canadien pour la cybersécurité, la CISA et le Service de police d'Ottawa.",
   "about.flow.2": "La tâche vérifie ses analyseurs et enregistre les résultats.",
   "about.flow.3": "Un flux en panne garde ses dernières données valides et est marqué comme périmé.",
   "about.flow.4": "Après six heures de panne, la tâche ouvre un ticket.",

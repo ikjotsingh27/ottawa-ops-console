@@ -17,7 +17,7 @@ export default {
   "sources.col.feed": "Flux",
   "sources.col.cadence": "Mises à jour de l'éditeur",
   "sources.col.status": "État",
-  "sources.liveNote": "Cette console vérifie chaque flux toutes les deux heures. Un flux n'est aussi frais que son éditeur : les temps d'attente à la frontière changent chaque heure, la carte de la criminalité de la police chaque jour, les rapports annuels une fois par année.",
+  "sources.liveNote": "Cette console vérifie chaque flux au cours de la journée et indique l'âge de chaque lecture. Un flux n'est aussi frais que son éditeur : les temps d'attente à la frontière changent chaque heure, la carte de la criminalité de la police chaque jour, les rapports annuels une fois par année.",
   "feed.weather.name": "Environnement et Changement climatique Canada : météo et alertes pour Ottawa",
   "feed.weather.cadence": "Alertes au besoin, conditions chaque heure",
   "feed.kev.name": "CISA : catalogue des vulnérabilités exploitées connues",
@@ -29,5 +29,5 @@ export default {
   "feed.traffic.name": "Ville d'Ottawa : événements routiers",
   "feed.traffic.cadence": "En direct",
   "feed.ops.name": "Service de police d'Ottawa : événements depuis le début de l'année (expérimental)",
-  "feed.ops.cadence": "Chaque jour à 7 h 30",
+  "feed.ops.cadence": "Chaque matin, vers 7 h 30",
 };

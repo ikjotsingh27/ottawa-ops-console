@@ -18,6 +18,6 @@ export function vBylaw(){
   const chart=chartFrame({title,sub:t("bylaw.mix.sub",{n:num(b.requests)}),label:title+": "+rows.map(r=>r[0]+" "+share(r[1]/100)).join(", "),
     chart:rankedBars(rows.map(([label,v],i)=>({label,v,accent:i===0,txt:share(v/100)}))),
     table:table([{label:t("bylaw.mix.col")},{label:t("police.col.share"),num:true}],rows.map(([l,v])=>[esc(l),share(v/100)])),source:t("bylaw.mix.source")});
-  return wrap(pageHeader({title:t("view.ps-bylaw.title"),agency:t("agency.bylaw"),bottom:t("view.ps-bylaw.bottom"),source:y.src,asOf:t("bylaw.asOf"),info:infoBtn("ps-bylaw")})
+  return wrap(pageHeader({title:t("view.ps-bylaw.title"),bottom:t("view.ps-bylaw.bottom"),source:y.src,asOf:t("bylaw.asOf"),info:infoBtn("ps-bylaw")})
    +stack(figs+panel({title:t("bylaw.mix.panel"),info:infoBtn("bylaw-mix"),body:chart+`<p class="ps-note">${esc(t("bylaw.mix.note"))}</p>`})+srcCaption(y)));
 }

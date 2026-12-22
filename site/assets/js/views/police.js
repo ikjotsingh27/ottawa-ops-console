@@ -1,28 +1,64 @@
-/* Police view: indicators, year to date (live), crime mix, two totals and context. */
+/* Police: reported crime this year on a map (the explorer), then the 2025 indicators, the crime mix, severity and 9-1-1, and how to read places. */
 import {day, num, pct, ratio, share} from "../format.js";
 import {infoBtn} from "../info.js";
-import {lang, t, tn} from "../i18n/index.js";
-import {S, ctx} from "../state.js";
-import {L, button, change, chartFrame, columnChart, columns, curTab, esc, figureRow, gauge, notice, pageHeader, panel, pill, rankedBars, table, tabPanel, tabs} from "../ui.js";
+import {t} from "../i18n/index.js";
+import {hourGrid, hourName, line, weekStart, weekday, yearBars} from "../charts.js";
+import {legend, seg, wardMap, wardName, zoomSeg} from "../map.js";
+import {CAT_COUNT, CITY_ONLY, changeOf, count, slice} from "../police-data.js";
+import {Q, S, ctx} from "../state.js";
+import {button, change, chartFrame, columns, curTab, esc, figureRow, notice, pageHeader, panel, pill, rankedBars, table, tabPanel, tabs} from "../ui.js";
 import {O, ind} from "./shared.js";
-import {cmp, enTag, link, note, section, srcCaption, stack, wrap} from "./ps-parts.js";
+import {cmp, link, section, srcCaption, stack, wrap} from "./ps-parts.js";
+import {placeTab} from "./place.js";
 
-const CONTEXT_CATS=["Missing Person"];
-/* Category names from the live feed: French by the fixed list, anything unknown stays English with the EN tag. */
-function catName(name){
-  if(lang==="en")return esc(name);
-  const k="cat."+name,v=t(k);
-  return v!==k?esc(v):`<span lang="en">${esc(name)}</span>${enTag()}`;
-}
-const distLabel=c=>/^\d+$/.test(c)?t("police.district",{n:c}):c;
-
+const PORTAL="https://data.ottawapolice.ca";
 export function vPolice(){
-  const o=O(),year=ctx.LIVE?.sources?.ops?.data?.year||2026;
-  const list=[["explore",t("police.tab.explore")],["ytd",t("police.tab.ytd",{year})],["mix",t("police.tab.mix")],["totals",t("police.tab.totals")]],cur=curTab("ps-police",list);
-  const body=cur==="explore"?explore(o):cur==="ytd"?ytd():cur==="mix"?mix(o):totals(o);
-  return wrap(pageHeader({title:t("view.ps-police.title"),agency:t("agency.ops"),bottom:t("view.ps-police.bottom"),source:t("police.source"),asOf:t("police.asOf",{date:day("2026-11-20T17:00:00Z")}),info:infoBtn("ps-police")})+tabs("ps-police",list)+tabPanel("ps-police",list,stack(body)));
+  const o=O(),list=[["map",t("police.tab.map")],["explore",t("police.tab.explore")],["mix",t("police.tab.mix")],["totals",t("police.tab.totals")],["place",t("police.tab.place")]],cur=curTab("ps-police",list);
+  const x=cur==="map"&&ctx.POLICE&&ctx.WARDS?pick():null;
+  const body=cur==="explore"?explore(o):cur==="mix"?mix(o):cur==="totals"?totals(o):cur==="place"?placeTab():x?explorer(x):notice({html:`<p>${esc(t("police.missing"))} ${link(PORTAL,t("police.portalLink"))}</p>`});
+  const head=x?{bottom:x.lede,note:t("police.caution")}:cur==="place"?{bottom:t("place.bottom"),source:t("place.source")}:{bottom:t("view.ps-police.bottom"),source:t("police.source"),asOf:t("police.asOf")};
+  return wrap(pageHeader({title:t("view.ps-police.title"),...head,info:infoBtn("ps-police")})+tabs("ps-police",list)+tabPanel("ps-police",list,stack(body)));
 }
 
+/* ---- the explorer ---- */
+const int=(v,max)=>{const n=Number(v);return v!=null&&Number.isInteger(n)&&n>=0&&n<=max?n:null};
+const asOf=()=>day(ctx.POLICE.asOf+"T17:00:00Z");
+/* The filters in the link, the numbers for them and the sentence that sums them up. */
+function pick(){
+  const q=Q("ps-police"),p=ctx.POLICE,cat=int(q.cat,CAT_COUNT-1),ward=int(q.ward,24)||null,s=slice(p,p.history,{cat,ward}),w=s.cityOnly?null:ward;
+  const name=cat==null?t("crime.all"):t("cat."+cat),v={name:w?t("crime.in",{name,ward:wardName(w)}):name,now:num(s.now),was:num(s.was),date:asOf(),prev:p.year-1,pct:s.change==null?"":pct(Math.abs(s.change))};
+  const lede=t(s.change==null?"crime.few":Math.abs(s.change)<.005?"crime.same":s.change>0?"crime.up":"crime.down",v);
+  return{p,cat,ward:w,s,name:v.name,lede,mode:q.map==="change"?"change":"count",zoom:q.zoom==="centre"?"centre":"city",all:q.all==="1",cityOnly:s.cityOnly};
+}
+const dash=(now,was)=>{const r=changeOf(now,was);return r==null?`<span class="ui-caption">${esc(t("police.few"))}</span>`:cmp(r,"lower-better")};
+function explorer(x){
+  const {p,cat,ward,s,mode,zoom}=x,yr=p.year,prev=yr-1,ids=Object.keys(ctx.WARDS).map(Number);
+  const opt=(v,l,on)=>`<option value="${v}"${on?" selected":""}>${esc(l)}</option>`;
+  const byName=ids.map(n=>[n,wardName(n)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  const filters=`<div class="px-bar"><div class="ui-field"><label class="ui-label" for="f-cat">${esc(t("crime.offence"))}</label><select class="ui-input" id="f-cat" data-q="cat">${opt("",t("crime.allOffences"),cat==null)}${Array.from({length:CAT_COUNT},(_,i)=>opt(i,t("cat."+i),i===cat)).join("")}</select></div>
+   <div class="ui-field"><label class="ui-label" for="f-ward">${esc(t("crime.ward"))}</label><select class="ui-input" id="f-ward" data-q="ward"${x.cityOnly?" disabled":""}>${opt("",t("crime.city"),!ward)}${byName.map(([n,l])=>opt(n,l,n===ward)).join("")}</select></div>
+   ${cat!=null||ward?`<a class="ui-link px-clear" href="#ps-police" data-go="ps-police">${esc(t("crime.clear"))}</a>`:""}
+   <p class="px-tot"><span><b>${num(s.now)}</b> ${esc(t("crime.toDate",{year:yr}))}</span><span><b>${num(s.was)}</b> ${esc(t("crime.sameDays",{year:prev}))}</span></p></div>`;
+  const map=x.cityOnly?panel({title:t("crime.mapTitle"),body:`<p>${esc(t("crime.cityOnly"))}</p>`}):panel({theme:"dark",cls:"px-map",body:`<div class="mp-head">${seg(t("map.shows"),[["count",t("map.count")],["change",t("map.change")]],mode,v=>`data-set="map:${v==="count"?"":v}"`)}${zoomSeg(zoom)}</div>${wardMap({mode,cat,ward,zoom})}${legend(mode,cat)}`});
+  const rows=ids.map(n=>({n,now:count(p,"now",cat,n),was:count(p,"was",cat,n)})).sort((a,b)=>b.now-a.now),mx=rows[0].now||1,shown=x.all?rows:rows.slice(0,innerWidth<720?6:12);
+  if(ward&&!shown.some(r=>r.n===ward))shown.push(rows.find(r=>r.n===ward));
+  const list=panel({title:t("crime.byWard"),body:`<p class="ui-caption">${esc(t("crime.counts"))}</p><div class="wl">${shown.map(r=>`<button type="button" id="wr-${r.n}" data-ward="${r.n}" aria-pressed="${r.n===ward}"><span>${esc(wardName(r.n))}</span><span class="wl-b" data-w="${(r.now/mx*100).toFixed(1)}"></span><span class="wl-n">${num(r.now)}</span><span class="wl-c">${changeOf(r.now,r.was)==null?esc(t("police.fewShort")):esc(pct(changeOf(r.now,r.was),{signed:true}))}</span></button>`).join("")}</div>
+   ${x.all||rows.length<=shown.length?`<button type="button" class="ui-link" data-set="all:">${esc(t("crime.fewerWards"))}</button>`:`<button type="button" class="ui-link" id="wr-all" data-set="all:1">${esc(t("crime.allWards"))}</button>`}`});
+  const wk=t("crime.weekLabel",{name:x.name,year:yr,prev});
+  const weeks=panel({title:t("crime.perWeek"),body:chartFrame({svg:line(s.weeksNow,s.weeksWas,{year:yr,big:true,label:wk}),table:table([{label:t("crime.week")},{label:String(yr),num:true},{label:String(prev),num:true}],s.weeksWas.map((v,i)=>[esc(weekStart(yr,i)),s.weeksNow[i]==null?"":num(s.weeksNow[i]),num(v)]),{stack:false,label:wk})})});
+  let hi=[0,0,-1];s.hours.forEach((r,d)=>r.forEach((v,h)=>{if(v>hi[2])hi=[d,h,v]}));
+  const hl=t("crime.hourLabel",{day:weekday(hi[0]),hour:hourName(hi[1])});
+  const hours=panel({title:t("crime.when"),body:chartFrame({svg:hourGrid(s.hours,{label:hl}),sub:hl,source:t(ward?"crime.whenNoteWard":"crime.whenNote",{year:yr}),table:table([{label:t("crime.hour")},...[0,1,2,3,4,5,6].map(d=>({label:weekday(d),num:true}))],Array.from({length:24},(_,h)=>[esc(hourName(h)),...s.hours.map(r=>num(r[h]))]),{stack:false,label:hl})})});
+  const off=Array.from({length:CAT_COUNT},(_,i)=>({i,now:count(p,"now",i,CITY_ONLY.includes(i)?null:ward),was:count(p,"was",i,CITY_ONLY.includes(i)?null:ward)})).sort((a,b)=>b.now-a.now);
+  const offT=ward?t("crime.byOffenceIn",{ward:wardName(ward)}):t("crime.byOffence");
+  const offences=panel({title:offT,body:`<div class="cv-scroll px-off">${table([{label:t("crime.offence")},{label:t("crime.toDate",{year:yr}),num:true},{label:t("crime.sameDays",{year:prev}),num:true},{label:t("police.col.change"),num:true}],off.map(r=>({selected:r.i===cat,cells:[`<button type="button" class="ps-rowbtn" data-set="cat:${r.i===cat?"":r.i}" aria-pressed="${r.i===cat}">${esc(t("cat."+r.i))}</button>${CITY_ONLY.includes(r.i)&&ward?` <span class="ui-caption">${esc(t("crime.wholeCity"))}</span>`:""}`,num(r.now),num(r.was),dash(r.now,r.was)]})),{stack:false,label:offT})}</div>`});
+  const yrs=s.years,yt=yrs.length?t("crime.yearsLabel",{name:x.name,a:yrs[0][0],b:yrs.at(-1)[0],na:num(yrs[0][1]),nb:num(yrs.at(-1)[1])}):"";
+  const years=yrs.length?panel({title:t("crime.years"),body:chartFrame({svg:yearBars(yrs,{label:yt,h:190}),sub:yt,table:table([{label:t("police.col.year")},{label:t("police.col.count"),num:true}],yrs.map(([y,v])=>[esc(y),num(v)]),{stack:false,label:yt}),source:t("crime.yearsNote")})}):"";
+  return filters+columns([[7,map],[5,list],[7,weeks],[5,hours],[7,offences],[5,years]])
+    +`<p class="ui-caption ps-src">${esc(t("ps.sourceLine",{src:t("crime.source",{date:asOf()})}))} ${esc(t("police.licence"))} ${link(PORTAL,t("ps.openSource"))}</p>`;
+}
+
+/* ---- 2025 indicators ---- */
 function explore(o){
   const sel=ind(S.sel.ind||"total")||o.INDICATORS[3],r=ratio(sel.cy,sel.py);
   const rows=o.INDICATORS.map(x=>({selected:x.id===sel.id,cells:[`<button type="button" class="ps-rowbtn" data-ind="${esc(x.id)}" aria-pressed="${x.id===sel.id}">${esc(x.name)}</button>`,num(x.cy),num(x.py),cmp(ratio(x.cy,x.py),x.polarity)]}));
@@ -38,31 +74,6 @@ function explore(o){
     +(sel.polarity==="context"?`<p class="ui-caption">${esc(t("police.workload"))}</p>`:"")
     +`<div class="ps-actions">${button({label:t("police.cite"),attrs:{"data-ps":"cite","data-id":sel.id}})}</div>`});
   return`<div class="ps-split">`+columns([[8,main],[4,side]])+`</div>`;
-}
-
-function ytd(){
-  const s=L("ops");
-  if(!ctx.LIVE)return notice({text:t("err.liveNotConnected")});
-  if(!s?.data)return notice({html:`<p><b>${esc(t("police.ytd.missing"))}</b> ${esc(t("police.ytd.missingHow"))} ${link(s?.page||"https://data.ottawapolice.ca",t("police.ytd.portalLink"))}</p>${s?.error?`<p class="ui-caption">${esc(t("police.ytd.lastError"))} <span lang="en">${esc(s.error)}</span></p>`:""}`});
-  const d=s.data,prev=d.year-1,r=ratio(d.totalYtd,d.totalPrior);
-  const cell=(label,x)=>({label,value:num(x.ytd),ctx:t("police.ytd.same",{year:prev,n:num(x.prior)}),change:change(ratio(x.ytd,x.prior),{polarity:"lower-better",year:prev})});
-  const cells=[{label:t("police.ytd.total",{year:d.year}),value:num(d.totalYtd),ctx:t("police.ytd.same",{year:prev,n:num(d.totalPrior)}),change:change(r,{polarity:"lower-better",year:prev})}];
-  if(d.shootings)cells.push(cell(t("police.ytd.shootings",{year:d.year}),d.shootings));
-  if(d.hateCrimes)cells.push(cell(t("police.ytd.hate",{year:d.year}),d.hateCrimes));
-  const head=`<div class="ps-sec-head"><h2>${esc(t("police.ytd.title",{year:d.year}))}</h2>${gauge(s,{compact:true})}</div><p class="ps-lead">${esc(t("police.ytd.intro",{date:day(d.asOf+"T17:00:00Z"),prev}))}</p>`;
-  const tbl=panel({title:t("police.ytd.byCat"),body:table([{label:t("police.col.category")},{label:t("police.ytd.colYtd",{year:d.year}),num:true},{label:t("police.ytd.colSame",{year:prev}),num:true},{label:t("police.col.change"),num:true}],
-    d.rows.map(x=>[catName(x.category),num(x.ytd),num(x.prior),x.prior?cmp(ratio(x.ytd,x.prior),CONTEXT_CATS.includes(x.category)?"context":"lower-better"):esc(t("police.new"))]),{label:t("police.ytd.byCat")})});
-  let dist="";
-  if(d.districts?.length){
-    const rows=d.districts.map(x=>({label:distLabel(x.category),v:x.ytd,tick:x.prior,txt:`${num(x.ytd)}, ${x.prior?pct(ratio(x.ytd,x.prior),{signed:true}):t("police.new")}`}));
-    const top=[...rows].sort((a,b)=>b.v-a.v)[0];
-    const title=t("police.dist.title",{name:top.label,year:d.year});
-    dist=panel({title:t("police.dist.panel"),info:infoBtn("ops-district"),body:chartFrame({title,sub:t("police.dist.sub",{year:d.year}),label:title+": "+rows.map(x=>x.label+" "+num(x.v)).join(", "),
-      chart:`<div class="ps-ranks-wide">${rankedBars(rows)}</div><p class="ui-caption ps-legend">${esc(t("police.dist.legend",{year:d.year,prev}))}</p>`,
-      table:table([{label:t("police.col.district")},{label:t("police.ytd.colYtd",{year:d.year}),num:true},{label:t("police.ytd.colSame",{year:prev}),num:true},{label:t("police.col.change"),num:true}],d.districts.map(x=>[esc(distLabel(x.category)),num(x.ytd),num(x.prior),x.prior?cmp(ratio(x.ytd,x.prior),"lower-better"):esc(t("police.new"))])),
-      source:t("police.ytd.source")})});
-  }
-  return`<div class="ps-block">${head}</div>`+figureRow(cells)+tbl+dist+note(t("police.ytd.note"))+`<p class="ui-caption ps-src">${esc(t("ps.sourceLine",{src:t("police.ytd.source")}))} ${link(s.page,t("ps.openSource"))}</p>`;
 }
 
 function mix(o){

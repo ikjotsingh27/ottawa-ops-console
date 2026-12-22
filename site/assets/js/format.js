@@ -43,16 +43,11 @@ export function wait(v) {
 }
 /* "0.2°C" from the feed: English keeps it, French uses a comma and a no-break space before °C. */
 export function temp(text) {
+  if (typeof text === "number") text = `${text}°C`;
   const m = String(text ?? "").match(/^\s*([-−+]?\d+(?:[.,]\d+)?)\s*°?\s*C\s*$/i);
   if (!m) return String(text ?? "");
   const v = m[1].replace("−", "-");
   return locale === "fr-CA" ? v.replace(".", ",") + " °C" : v.replace(",", ".") + "°C";
 }
 
-/* ---- Legacy names, used by views that have not been rebuilt yet ---- */
-export const fmt = num;
 export const ratio = (cy, py) => (py ? (cy - py) / py : 0);
-export const pctTxt = (r) => { const v = Math.round(r * 1000) / 10; return (v > 0 ? "+" : "") + (Number.isInteger(v) ? v : v.toFixed(1)) + "%"; };
-export const nextRun = (iso) => { const tm = Date.parse(iso); if (!tm) return t("time.soon"); const n = tm + 2 * 36e5; return Date.now() > n + 10 * 6e4 ? t("time.dueNow") : new Date(n).toLocaleTimeString(locale, {timeZone: TZ, hour: "numeric", minute: "2-digit"}); };
-export const ago = (iso) => age(iso);
-export const waitTxt = wait;

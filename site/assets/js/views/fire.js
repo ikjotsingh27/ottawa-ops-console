@@ -22,7 +22,7 @@ export function vFire(){
   const mixChart=chartFrame({title:mTitle,sub:t("fire.mix.sub"),label:mTitle+": "+mixRows.map(r=>r[0]+" "+num(r[1])).join(", "),
     chart:rankedBars(mixRows.map(([label,v],i)=>({label,v,accent:i===0,txt:`${num(v)}, ${share(v/f.incidents)}`}))),
     table:table([{label:t("fire.mix.col")},{label:t("police.col.count"),num:true},{label:t("police.col.share"),num:true}],mixRows.map(([l,v])=>[esc(l),num(v),share(v/f.incidents)])),source:t("fire.mix.source")});
-  return wrap(pageHeader({title:t("view.ps-fire.title"),agency:t("agency.ofs"),bottom:t("view.ps-fire.bottom"),source:y.src,asOf:t("fire.asOf"),info:infoBtn("ps-fire")})
+  return wrap(pageHeader({title:t("view.ps-fire.title"),bottom:t("view.ps-fire.bottom"),source:y.src,asOf:t("fire.asOf"),info:infoBtn("ps-fire")})
    +stack(figs+columns([[6,panel({title:t("fire.trend.panel"),info:infoBtn("fire-trend"),body:trendChart+`<p class="ps-note">${esc(t("fire.trend.note"))}</p>`})],[6,panel({title:t("fire.mix.panel"),info:infoBtn("fire-mix"),body:mixChart+`<p class="ps-note">${esc(t("fire.mix.note",{risk:f.maxRisk,base:f.maxRiskBase}))}</p>`})]])
    +columns([[6,note(t("fire.count.three",{calls:num(y.calls),incidents:num(y.incidents),apparatus:num(f.apparatus)}))],[6,note(t("fire.count.revised",{prior:num(y.callsPrior),old:num(f.calls)}))]])
    +srcCaption(y)));

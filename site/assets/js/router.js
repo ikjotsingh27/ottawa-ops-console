@@ -1,10 +1,11 @@
-/* Navigation (go, hash and popstate) and the render cycle. Hooks are registered by app.js so the router never imports the event layer. */
+/* Navigation and the render cycle. The link holds the page, tab, open item and filters. Hooks are registered by app.js so the router never imports the event layer. */
 import {t} from "./i18n/index.js";
-import {infoBtn} from "./info.js";
-import {ROUTES, validView, viewLabel} from "./routes.js";
-import {renderRail, updateLang} from "./shell.js";
-import {S} from "./state.js";
+import {makeLink, parseLink} from "./link.js";
+import {deskOf, needsLab, validView, viewLabel} from "./routes.js";
+import {renderNav, updateLang} from "./shell.js";
+import {S, ctx} from "./state.js";
 import {$, applyVars, esc, labelStackCells} from "./ui.js";
+import {Idiomorph} from "./vendor/idiomorph.js";
 import {vAbout} from "./views/about.js";
 import {vBrief} from "./views/brief.js";
 import {vBylaw} from "./views/bylaw.js";
@@ -13,51 +14,70 @@ import {vFeed} from "./views/feed.js";
 import {vFire} from "./views/fire.js";
 import {vHome} from "./views/home.js";
 import {vModule} from "./views/module.js";
+import {vModules, vSocOverview} from "./views/soc-overview.js";
 import {vPara} from "./views/para.js";
-import {vPlace} from "./views/place.js";
 import {vPolice} from "./views/police.js";
 import {vQueue} from "./views/queue.js";
-import {vSocOverview} from "./views/soc-overview.js";
 import {vSources} from "./views/sources.js";
 
-export {ROUTES, validView, viewLabel};
-export const hooks={afterRender(){},closeSearch(){}};
+const VIEWS={home:vHome,about:vAbout,"ps-live":vLive,"ps-police":vPolice,"ps-fire":vFire,"ps-para":vPara,"ps-bylaw":vBylaw,"ps-brief":vBrief,"ps-sources":vSources,"soc-overview":vSocOverview,"soc-queue":vQueue,"soc-feed":vFeed,"soc-modules":vModules};
+export const hooks={afterRender(){},closeSearch(){},openItem(){},closeItem(){},ensureLab(){}};
+export const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+
 /* Focus lands on the page h1 after a route change (tabindex -1 so it takes focus but is not a tab stop). */
-export function focusH1(){const h=$("#main h1");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}
-let navIdx=0;
-/* Call once at start-up: marks the first history entry (so back and forward can be told apart from a typed hash), sends nonsense hashes to Home and returns the view. */
-export function initRoute(){
-  const raw=location.hash.slice(1),v=validView(raw)?raw:"home";
-  try{history.replaceState({i:0},"",raw&&v!==raw?"#home":location.href)}catch{}
-  return v;
+export function focusH1(){const h=$("#main h1");if(h)h.focus({preventScroll:true})}
+const itemId=()=>S.drawer?ctx.ITEMS.find(i=>i.k===S.drawer)?.code:S.panel||(S.view==="soc-queue"&&S.sel.finding?ctx.ITEMS.find(i=>i.k===S.sel.finding)?.code:"")||"";
+export const here=()=>makeLink({view:S.view,tab:S.tab[S.view],item:itemId(),query:S.q[S.view]});
+/* Writes the state to the address bar. push adds a history step, otherwise the current one is replaced. */
+export function sync(push=false){
+  const url=here(),old=location.hash||"#home";
+  if(url!==old)try{history[push?"pushState":"replaceState"]({step:push||!!history.state?.step},"",url)}catch{}
+  updateLang();
 }
-export function go(v,opts={}){
-  if(!validView(v))v="home";S.view=v;if(opts.tab)S.tab[v]=opts.tab;
-  if(location.hash.slice(1)!==v){try{history.pushState({i:++navIdx},"","#"+v)}catch{location.hash=v}}
-  render();focusH1();if(!opts.keepScroll)window.scrollTo({top:0});hooks.closeSearch();
+function apply(l){
+  S.view=l.view;
+  if(l.tab)S.tab[l.view]=l.tab;else delete S.tab[l.view];
+  S.q[l.view]={...l.query};
 }
-/* Back, forward and typed hashes. A history entry made by go() carries state: those (back and forward) keep the scroll position; a typed hash scrolls to the top. */
+/* Call once at start-up. Returns the item named in the link, if any. */
+export function initRoute(){const l=parseLink(location.hash);apply(l);try{history.replaceState({},"",makeLink(l))}catch{}return l.item}
+/* o: {tab, query, keepScroll}. */
+export function go(v,o={}){
+  if(!validView(v))v="home";
+  const same=S.view===v;
+  apply({view:v,tab:o.tab||"",query:o.query||{}});S.sel.finding=null;sync(true);
+  const show=()=>{render();focusH1();if(!o.keepScroll)window.scrollTo({top:0})};
+  if(!same&&document.startViewTransition&&!calm())document.startViewTransition(show);else show();
+  hooks.closeSearch();
+}
+/* Back, forward and typed links. */
 function onNav(e){
-  const raw=location.hash.slice(1)||"home",ok=validView(raw),v=ok?raw:"home";
-  if(!ok){try{history.replaceState(history.state,"","#home")}catch{}}
-  if(ok&&v===S.view)return;
-  S.view=v;render();focusH1();
-  if(!(e.type==="popstate"&&e.state))window.scrollTo({top:0});
+  const l=parseLink(location.hash),was=S.view;
+  if(here()===makeLink(l))return;
+  hooks.closeItem();
+  const item=l.item;apply(l);render();
+  if(was!==S.view){focusH1();if(!(e.type==="popstate"&&e.state))window.scrollTo({top:0})}
+  if(item)hooks.openItem(item);
   hooks.closeSearch();
 }
 window.addEventListener("popstate",onNav);window.addEventListener("hashchange",onNav);
-/* A view normally renders its own h1 (pageHeader does). If one does not, show the view name as the h1. */
-function ensureH1(root,v){if(!root.querySelector("h1")){const view=root.querySelector(".view")||root;view.insertAdjacentHTML("afterbegin",`<h1 class="ui-h1-fallback" tabindex="-1">${esc(viewLabel(v))}</h1>`)}root.querySelector("h1").setAttribute("tabindex","-1")}
+
+let shown="";
 export function render(){
-  renderRail();
-  const v=S.view;let h="";
-  if(v==="home")h=vHome();else if(v==="about")h=vAbout();else if(v==="ps-live")h=vLive();else if(v==="soc-feed")h=vFeed();else if(v==="ps-brief")h=vBrief();else if(v==="ps-police")h=vPolice();else if(v==="ps-fire")h=vFire();else if(v==="ps-para")h=vPara();else if(v==="ps-bylaw")h=vBylaw();else if(v==="ps-place")h=vPlace();else if(v==="ps-sources")h=vSources();
-  else if(v==="soc-overview")h=vSocOverview();else if(v==="soc-queue")h=vQueue();else{const m=v.match(/^soc-m(\d+)$/);h=vModule(+m[1])}
-  /* Legacy views get an info button on their h1; views built with pageHeader() place their own. */
-  if(!h.includes("ui-page-head")){const e=h.indexOf("</h1>");if(e>=0&&!h.slice(0,e).includes("data-info="))h=h.slice(0,e)+infoBtn(/^soc-m/.test(v)?"module":v)+h.slice(e)}
-  const main=$("#main");main.innerHTML=`<div class="view">${h}</div>`;ensureH1(main,v);
+  renderNav();
+  const v=S.view,m=v.match(/^soc-m(\d+)$/),wait=needsLab(v)&&!ctx.labReady;
+  if(wait)hooks.ensureLab();
+  let h=wait?`<header class="ui-page-head"><h1 tabindex="-1">${esc(viewLabel(v))}</h1><p class="ui-small" role="status">${esc(t("nav.loadingLab"))}</p></header>`:m?vModule(+m[1]):VIEWS[v]();
+  h=`<div class="view${v==="home"?" is-full":""}">${h}</div>`;
+  const main=$("#main");
+  /* Same page: change only what differs, so focus, scroll and open menus stay put. */
+  if(shown===v)Idiomorph.morph(main,h,{morphStyle:"innerHTML",ignoreActiveValue:true,callbacks:{beforeAttributeUpdated:(name,node)=>!(name==="open"&&node.tagName==="DETAILS")}});
+  else main.innerHTML=h;
+  shown=v;
+  main.querySelector("h1")?.setAttribute("tabindex","-1");
+  document.body.dataset.desk=deskOf(v);
   document.title=t("title.suffix",{view:viewLabel(v)});
-  updateLang();
-  hooks.afterRender();
+  updateLang();hooks.afterRender();
   labelStackCells(main);applyVars(main);
 }
+export {validView, viewLabel};

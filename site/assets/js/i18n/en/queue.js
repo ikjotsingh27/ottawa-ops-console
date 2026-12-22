@@ -1,8 +1,6 @@
 export default {
   "queue.title": "Triage queue",
   "queue.bottom": "{open} of {total} lab findings are still open, worst first. Open one, read the evidence, then set its state.",
-  "queue.source": "The 13 SOC lab modules",
-  "queue.filters": "Filter the queue",
   "queue.find": "Find in queue",
   "queue.findPh": "Code, name, technique",
   "queue.module": "Module",
@@ -21,4 +19,6 @@ export default {
   "info.soc-queue.source": "The 13 SOC lab modules.",
   "info.soc-queue.cadence": "Static content. Your triage states save in this browser.",
   "info.soc-queue.read": "Filter, open a finding, read the evidence, then set it to acknowledged or resolved.",
+  "queue.pane": "Selected finding",
+  "queue.keys": "Up and down move. A acknowledges. R resolves.",
 };
