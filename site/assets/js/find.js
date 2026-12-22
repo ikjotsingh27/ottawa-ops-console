@@ -7,7 +7,7 @@ import {SECTIONS} from "./routes.js";
 export const fold=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/’/g,"'");
 const kw=k=>{const v=t("search.kw."+k);return v.startsWith("search.kw.")?"":v};
 /* Entry: {kind, title, sub, keys (other words people use), text (searched as plain text), to: {view, tab, query, item, ind, panel, open}}. */
-export function buildIndex({city,police,live={},lab,wards,lang="en",names=[]}){
+export function buildIndex({city,police,live={},lab,wards,places=[],lang="en",names=[]}){
   const out=[],add=(kind,title,sub,to,keys="",text="")=>{if(title)out.push({kind,title,sub:sub||"",to,keys,text})};
   for(const v of ["home",...SECTIONS.ps,...SECTIONS.soc,"about"])add("page",t("nav."+v),t("search.kindPage"),{view:v},kw(v));
   for(let n=1;n<=13;n++)add("page",lab?.find(m=>m.num===n)?.title||t(`mod.${n}.short`),t("drawer.module",{n}),{view:"soc-m"+n});
@@ -23,6 +23,8 @@ export function buildIndex({city,police,live={},lab,wards,lang="en",names=[]}){
     for(let c=0;c<CAT_COUNT;c++)add("offence",t("cat."+c),t("search.reports",{n:num(count(police,"now",c)),year:police.year}),{view:"ps-police",query:{cat:String(c)}},kw("cat."+c));
     for(const [n,w] of Object.entries(wards||{}))add("ward",lang==="fr"?w.nameFr:w.name,t("search.reports",{n:num(count(police,"now",null,+n)),year:police.year}),{view:"ps-police",query:{ward:n}},`${t("crime.ward")} ${n}`);
   }
+  const wn=n=>lang==="fr"?wards[n]?.nameFr:wards[n]?.name;
+  if(police&&wards)for(const p of places)if(p.w)add("place",lang==="fr"&&p.fr||p.n,t(p.w.length>1?"search.inWards":"search.inWard",{list:p.w.map(wn).join(", ")}),{view:"ps-police",query:{at:fold(p.n).replace(/[^a-z]+/g,"-"),...(p.w.length===1?{ward:String(p.w[0])}:{})}},[p.n,p.fr,p.k].filter(Boolean).join(" "));
   const w=live.weather,r=live.traffic,k=live.kev,c=live.cyber;
   if(w?.temp!=null)add("live",t("cond.weather.title"),`${temp(w.temp)}, ${w.condition}`,{panel:"weather"},kw("weather"));
   for(const x of names)add("live",x.name,wait(x.travellers),{panel:"border"},kw("border"));
@@ -41,7 +43,7 @@ function score(e,q,qs){
   if(hit(tw))return 2;if(hit(all))return 3;
   return q.length>2&&e.text&&fold(e.text).includes(q)?4:null;
 }
-const KIND={page:0,ward:1,number:2,offence:3,live:4,finding:5};
+const KIND={page:0,place:1,ward:2,number:3,offence:4,live:5,finding:6};
 export function find(query,index,limit=12){
   const q=fold(query).trim(),qs=words(q);if(!qs.length)return[];
   return index.map((e,i)=>[score(e,q,qs),KIND[e.kind],i,e]).filter(x=>x[0]!=null).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]).slice(0,limit).map(x=>x[3]);

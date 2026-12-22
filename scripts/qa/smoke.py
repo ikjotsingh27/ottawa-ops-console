@@ -25,6 +25,43 @@ def need(cond, msg):
         raise AssertionError(msg)
 
 
+def phone_checks(br, base):
+    """Taps, on a phone sized screen: search results and the map."""
+    ctx = br.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page = ctx.new_page()
+    box = lambda: [float(v) for v in page.get_attribute("main .map", "viewBox").split()]
+
+    def search():
+        page.goto(base + "/#home"); page.wait_for_selector("main .lb .pl", state="attached")
+        page.locator("#qbtn").tap(); page.fill("#qs", "nepean"); page.wait_for_selector("#results-s [role=option]"); page.wait_for_timeout(800)
+        page.locator("#results-s [role=option]").first.tap(); page.wait_for_selector(".px-map .mc")
+        need("at=nepean" in page.url and "Nepean" in page.inner_text(".mc"), "the place did not open: " + page.url)
+        page.locator(".mc [data-ward]").first.tap(); page.wait_for_timeout(300)
+        need("ward=" in page.url, "the ward button did not filter")
+
+    def moving():
+        page.goto(base + "/#home"); page.reload(); page.wait_for_selector("main .lb .pl", state="attached"); page.wait_for_timeout(800)
+        page.locator("main .map").evaluate("e => e.scrollIntoView({block: 'center'})")
+        b = page.locator("main .map").bounding_box(); x, y = b["x"] + 200, b["y"] + 120; cdp = ctx.new_cdp_session(page)
+        touch = lambda kind, pts: cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": i, "y": j, "id": n} for n, (i, j) in enumerate(pts)]})
+        whole, top = box(), page.evaluate("scrollY")
+        touch("touchStart", [(x - 20, y), (x + 20, y)])
+        for i in range(1, 11): touch("touchMove", [(x - 20 - i * 8, y), (x + 20 + i * 8, y)])
+        touch("touchEnd", []); page.wait_for_timeout(300); near = box()
+        need(near[2] < whole[2] / 3, "a pinch did not zoom in")
+        touch("touchStart", [(x, y)])
+        for i in range(1, 11): touch("touchMove", [(x - i * 8, y)])
+        touch("touchEnd", []); page.wait_for_timeout(300)
+        need(box()[0] > near[0] and abs(page.evaluate("scrollY") - top) < 2, "a drag did not move the map, or it moved the page")
+        need(not page.locator(".mc").count(), "a drag chose something")
+        page.locator('[data-zoom="city"]').tap(); page.wait_for_timeout(700)
+        need(abs(box()[2] - whole[2]) < 1, "Whole city did not go back")
+
+    check("phone: a tapped search result opens", search)
+    check("phone: pinch, drag and Whole city on the map", moving)
+    ctx.close()
+
+
 def faults(a, base):
     """Each case loads the page with something broken and expects no page errors, a readable page and, where noted, a notice or an EN tag."""
     live = json.load(open(a.live))
@@ -317,6 +354,7 @@ def main():
         check("triage state persists (ops-console-v1)", triage)
         for name, fn in site_checks(page, base): check(name, fn)
         ctx.close()
+        phone_checks(br, base)
         br.close()
     for name, ok, detail in results:
         print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail else ""))

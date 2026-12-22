@@ -10,10 +10,11 @@ const en = js.filter((f) => dict(f, '"footer.scope":"Published')), fr = js.filte
 const checks = [
   ["index.html", fs.statSync("dist/index.html").size, 6 * KB],
   ["fr/index.html", fs.statSync("dist/fr/index.html").size, 6 * KB],
-  ["all CSS", sum(walk("dist/assets/css", ".css")), 45 * KB],
+  ["all CSS", sum(walk("dist/assets/css", ".css")), 50 * KB],
   ["JavaScript code (no dictionaries)", sum(js.filter((f) => !en.includes(f) && !fr.includes(f))), 170 * KB],
   ["English dictionary", sum(en), 90 * KB],
   ["French dictionary", sum(fr), 90 * KB],
+  ["map data", fs.statSync("dist/basemap.json").size, 150 * KB],
   ["French data files", fs.statSync("dist/city.fr.json").size + fs.statSync("dist/lab.fr.json").size, 350 * KB],
 ];
 let bad = 0;

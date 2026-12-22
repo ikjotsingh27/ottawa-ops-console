@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { band, breaks, legend } from "../site/assets/js/map.js";
+import { labels } from "../site/assets/js/map-view.js";
 import { project } from "../site/assets/js/geo.js";
 import { biggestMove, slice, weekly } from "../site/assets/js/police-data.js";
 
@@ -21,3 +22,19 @@ test("tiny counts are not compared", () => assert.equal(slice(P(), H, { cat: 3, 
 test("only whole weeks are drawn", () => { assert.equal(weekly(P(), "was", 3, 12).length, 52); assert.equal(weekly(P(), "now", 3, 12).length, 50); });
 test("years come from the history file", () => assert.deepEqual(slice(P(), H, { cat: 3, ward: 12 }).years, [[2024, 400], [2025, 380]]));
 test("biggest move by reports added or removed", () => { assert.equal(biggestMove(P(), -1).cat, 3); assert.equal(biggestMove(P(), 1).cat, 0); });
+test("no two names overlap, and Nepean and Gatineau are named on a phone", () => {
+  const base = JSON.parse(fs.readFileSync("site/basemap.json", "utf8"));
+  globalThis.innerWidth = 390;
+  const names = (view, px) => [...labels(base, view, px).matchAll(/<text class="pl[^"]*" transform="translate\(([-\d.]+) ([-\d.]+)\)[^>]*>([^<]+)/g)].map((m) => ({ x: +m[1] * px, y: +m[2] * px, n: m[3] }));
+  for (const [view, px] of [[[500, 364, 1016], 358 / 1016], [[603, 166, 175], 358 / 175], [[560, 260, 400], 358 / 400]]) {
+    const l = names(view, px);
+    for (const a of l) for (const b of l) if (a !== b) assert.ok(Math.abs(a.y - b.y) >= 12 || Math.abs(a.x - b.x) >= (a.n.length + b.n.length) * 2.7, `${a.n} and ${b.n}`);
+  }
+  const city = names([500, 364, 1016], 358 / 1016).map((x) => x.n);
+  for (const n of ["Nepean", "Gatineau", "Kanata", "Barrhaven", "Stittsville"]) assert.ok(city.includes(n), n);
+});
+test("every place in Ottawa points to a ward", () => {
+  const { places } = JSON.parse(fs.readFileSync("site/basemap.json", "utf8"));
+  for (const n of ["Nepean", "Gloucester", "Vanier", "Orléans", "Westboro", "Manotick"]) assert.ok(places.find((p) => p.n === n).w.length, n);
+  assert.ok(places.every((p) => !p.w || p.w.length));
+});

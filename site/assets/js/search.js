@@ -30,8 +30,8 @@ export function closeSheet({restore=true}={}){
 export function focusSearch(){if(fieldVisible()){sch.from=document.activeElement;$("#q").focus()}else openSheet($("#qbtn"))}
 
 /* The index follows the live data and the lab, so it is rebuilt for each search. It takes a few milliseconds. */
-const index=()=>buildIndex({city:ctx.D?.ott,police:ctx.POLICE,wards:ctx.WARDS,lab:ctx.labReady?ctx.D.soc:null,lang,names:localCrossings(),live:Object.fromEntries(["weather","traffic","kev","cyber"].map(k=>[k,feed(k)?.data]))});
-const GROUPS=["page","ward","number","offence","live","finding"];
+const index=()=>buildIndex({city:ctx.D?.ott,police:ctx.POLICE,wards:ctx.WARDS,places:ctx.BASE?.places,lab:ctx.labReady?ctx.D.soc:null,lang,names:localCrossings(),live:Object.fromEntries(["weather","traffic","kev","cyber"].map(k=>[k,feed(k)?.data]))});
+const GROUPS=["page","place","ward","number","offence","live","finding"];
 const TRY=["ps-police","ps-live","soc-queue"];
 export function doSearch(){
   const {input,box}=els(),q=input.value.trim();

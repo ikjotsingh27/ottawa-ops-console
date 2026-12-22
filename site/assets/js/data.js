@@ -57,3 +57,6 @@ export const loadLab = (root, lang) => (lab ??= load(root, "lab", lang).catch((e
 /* These two are extras: without them the pages still work and leave the police or map parts out. */
 export const loadPolice = async (root) => { const [now, history] = await Promise.all(["police.json", "police-history.json"].map((f) => get(root, f, {cache: "no-cache"}).catch(() => null))); return now && {...now, history}; };
 export const loadWards = (root) => get(root, "wards.json").catch(() => null);
+/* Rivers, roads and place names for the map, then the small streets once someone moves in close. */
+export const loadBase = (root) => get(root, "basemap.json").catch(() => null);
+export const loadStreets = (root) => get(root, "streets.json").catch(() => null);

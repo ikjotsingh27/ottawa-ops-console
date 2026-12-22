@@ -59,4 +59,4 @@
  --shadow-overlay: 0 16px 40px rgba(0, 0, 0, .55);
 }
 /* The dark band on Home and the map panel: navy in both themes. */
-.wall, .px-map{ --paper: #0F1C2E; --panel: #16263B; --rule: #2A3B52; --rule-strong: #67799A; --viz-base: #67799A; }
+.wall, .px-map{ --m-out: #18283D; --m-land: #2B4259; --m-water: #0B1727; --m-road: #7890AB; --m-hwy: #C6D6E8; --paper: #0F1C2E; --panel: #16263B; --rule: #2A3B52; --rule-strong: #67799A; --viz-base: #67799A; }

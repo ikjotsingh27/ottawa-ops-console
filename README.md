@@ -8,7 +8,7 @@
 
 Open Home and one sentence says whether anything unusual is happening in Ottawa. Everything under it opens into more detail.
 
-- **Public safety.** Live weather, border waits and road events. Crimes reported to Ottawa Police this year, on a ward map with filters for 13 offences and 24 wards. The published picture for fire, paramedics, 9-1-1 and by-law. A briefing written from the figures, and the sources behind them.
+- **Public safety.** Live weather, border waits and road events. Crimes reported to Ottawa Police this year, on a map of Ottawa with its rivers, main roads and neighbourhoods, and filters for 13 offences and 24 wards. The published picture for fire, paramedics, 9-1-1 and by-law. A briefing written from the figures, and the sources behind them.
 - **Cyber defence.** A practice lab built around one simulated break-in: 13 modules with working tools (detection rule tester, log search, YARA scanner, hunts, indicator lookup, sandbox and forensic timelines, phishing classifier), a triage queue with the evidence beside it, and a live threat feed.
 
 One search covers pages, numbers, wards, live events and lab findings. Filters, tabs and open items are kept in the link, so any view can be shared. Every chart has a table and a CSV download. There are day and night colours.
@@ -25,6 +25,8 @@ Two ways, so one outage never empties the page:
 2. **A scheduled copy.** `.github/workflows/live-data.yml` runs `scripts/fetch-live.mjs` through the day for the feeds that do not answer browsers (CBSA, the Cyber Centre and CISA), and keeps a backup of the rest. There are four schedule slots an hour because GitHub delays or drops many scheduled runs. A guard step skips a run when the data is under 100 minutes old.
 
 A failing feed keeps its last good data and shows its real age. If a feed fails for 6 hours or more, the job opens a GitHub issue and closes it when the feed recovers.
+
+**The map** is drawn from three small files with no map library or outside tiles. `scripts/build_map.py` makes them from open data: ward limits from Ottawa Police, land and roads from Statistics Canada, rivers and neighbourhoods from the City of Ottawa. Small streets load only when someone zooms in.
 
 **Police figures** come from the Ottawa Police crime map through `scripts/fetch-police.mjs`, which counts reports by offence, ward, week and hour into `site/police.json`. It checks that the data really is Ottawa's. In January, when the feed restarts, the finished year stays up until the new one has four weeks of data.
 

@@ -1,11 +1,12 @@
 /* Entry point: delegated event listeners and start-up. */
-import {loadCity, loadLab, loadPolice, loadWards} from "./data.js";
+import {loadBase, loadCity, loadLab, loadPolice, loadStreets, loadWards} from "./data.js";
 import {refreshDirect} from "./direct.js";
 import {PANELS, closeDrawer, drawerOpen, findingText, openItem, openPanel} from "./drawer.js";
 import {closeInfo, infoOpen, openInfo} from "./info.js";
 import {loadLive} from "./live.js";
 import {csvOf} from "./charts.js";
-import {moveWard, zoomMap} from "./map.js";
+import {moveWard, placeOf} from "./map.js";
+import {flyBox, flyPreset, onStreets, paint, setView, step, viewFor} from "./map-view.js";
 import {go, hooks, initRoute, render, sync} from "./router.js";
 import {closeSearch, closeSheet, doSearch, focusSearch, openSheet, pickResult, sch, searchKey} from "./search.js";
 import {mountShell, toggleTheme, updateStatus} from "./shell.js";
@@ -23,13 +24,14 @@ import {sitrep} from "./views/home.js";
 import {reportText} from "./views/module.js";
 import "./views/panels.js";
 import {queueList, queueWide} from "./views/queue.js";
+import {feed} from "./views/shared.js";
 
 const ROOT=new URL("../../",import.meta.url);
 mountShell();
 hooks.closeSearch=closeSearch;
 hooks.closeItem=()=>{closeInfo({restore:false});closeDrawer()};
 hooks.openItem=openLinked;
-hooks.afterRender=()=>{if(S.sel.eqAuto&&$("#eq")){S.sel.eqAuto=false;runEnrich(S.sel.eq)}};
+hooks.afterRender=()=>{showPlace();paint();if(S.sel.eqAuto&&$("#eq")){S.sel.eqAuto=false;runEnrich(S.sel.eq)}};
 
 /* ============ LAB DATA ============ */
 /* Loads the lab once, then draws the page that was waiting for it. */
@@ -63,7 +65,7 @@ async function showFinding(k,from){
 function closeAll(){const pushed=history.state?.step;closeDrawer();if(pushed)history.back();else sync()}
 
 /* ============ EVENTS ============ */
-const ACTS="[data-info],[data-role],[data-tpri],[data-go],[data-act],[data-tab],[data-panel],[data-open],[data-ind],[data-srcg],[data-set],[data-zoom],[data-ward],[data-qsev],[data-qst],[data-msev],[data-setst],[data-dtab],[data-enrich],[data-lqs],[data-hunt],[data-sbx],[data-vmove],[data-phs],[data-ri],[data-item]";
+const ACTS="[data-info],[data-role],[data-tpri],[data-go],[data-act],[data-tab],[data-panel],[data-open],[data-ind],[data-srcg],[data-set],[data-zoom],[data-mz],[data-ev],[data-ward],[data-qsev],[data-qst],[data-msev],[data-setst],[data-dtab],[data-enrich],[data-lqs],[data-hunt],[data-sbx],[data-vmove],[data-phs],[data-ri],[data-item]";
 /* Sets one filter. "" clears it. Kept in the link. */
 function setQ(key,value){const q=Q();if(value===""||value==null)delete q[key];else q[key]=String(value);sync();render()}
 document.addEventListener("click",e=>{
@@ -84,7 +86,9 @@ document.addEventListener("click",e=>{
  if(d.setst){triage(d.k,d.setst);return}
  if(d.ind){S.sel.ind=d.ind;render();if(innerWidth<1100)$(".ps-side")?.scrollIntoView({block:"start"});return}
  if(d.srcg){S.sel.srcGroup=d.srcg;render();return}
- if(d.zoom){zoomMap(d.zoom,()=>setQ("zoom",d.zoom==="city"?"":d.zoom));return}
+ if(d.zoom){setQ("zoom",d.zoom==="city"?"":d.zoom);flyPreset(d.zoom);return}
+ if(d.mz){if(d.mz==="close"){const w=S.sel.mw;S.sel.ev=S.sel.mw=null;render();(w&&$("#w-"+w)||$("#main .map .w[tabindex='0']"))?.focus({preventScroll:true})}else step(d.mz);return}
+ if(d.ev){const e=feed("traffic")?.data?.events?.[+d.ev];S.sel.mw=null;S.sel.ev=S.sel.ev===e?.headline?null:e?.headline;render();return}
  if(d.ward){pickWard(d.ward);return}
  if(d.set){const [k,v=""]=d.set.split(":");setQ(k,v);return}
  if(d.qst){S.tab["soc-queue"]=d.qst==="all"?"":d.qst;S.qfilter.n=25;S.sel.finding=null;sync(true);render();return}
@@ -111,8 +115,18 @@ document.addEventListener("click",e=>{
  else if(a==="vreset"){P.vulnOrder=null;save();render()}
  else if(a==="run-det")runDet();else if(a==="run-logs")runLogs();else if(a==="run-yara")runYara();else if(a==="run-hunt")runHunt();else if(a==="run-enrich")runEnrich();else if(a==="run-phish")runPhish();
 });
-/* A ward on Home opens Police set to that ward. On the Police page it filters, and a second tap clears it. */
-function pickWard(w){if(S.view==="home"){const m=Q().map;go("ps-police",{query:{ward:w,...(m==="change"?{map:m}:{})}})}else setQ("ward",Q().ward===w?"":w)}
+/* A ward on Home shows its numbers under the map. On the Police page it filters, and a second tap clears it. */
+function pickWard(w){if(S.view==="home"){S.sel.ev=null;S.sel.mw=S.sel.mw===w?null:w;render();return}if(S.view==="ps-police")delete Q().at;setQ("ward",Q().ward===w?"":w)}
+/* A ward or place named in the link is brought into view once, then the map stays where the visitor leaves it. */
+let placed="";
+function showPlace(){
+ if(S.view!=="ps-police"||!ctx.WARDS)return;const q=Q(),p=placeOf(q.at||""),ids=q.ward?[q.ward]:p?.w||[],id=ids.join();
+ if(id===placed)return;const first=!placed;placed=id;if(!ids.length)return;
+ const b=ids.map(n=>ctx.WARDS[n]?.box).filter(Boolean);if(!b.length)return;
+ const all=[0,1].map(i=>Math.min(...b.map(x=>x[i]))).concat([2,3].map(i=>Math.max(...b.map(x=>x[i]))));
+ if(first)setView("ps-police",viewFor(all));else setTimeout(()=>flyBox(all));
+}
+onStreets(async()=>{ctx.STREETS=await loadStreets(ROOT);if(ctx.STREETS)render()});
 function triage(k,s){setStatus(k,s);if(drawerOpen())openItem(k);if(!/^soc-m/.test(S.view)||S.tab[S.view]!=="tool")render()}
 function saveCsv(btn){
   const f=btn.closest("[data-chart]"),a=document.createElement("a");
@@ -165,12 +179,12 @@ function queueKeys(e){
  return true;
 }
 $("#q").addEventListener("focus",()=>{ensureLab();if($("#q").value.trim().length>=2)doSearch()});
-document.addEventListener("click",e=>{if(!e.target.closest(".ui-search"))closeSearch();if(!e.target.closest("#pop")&&!e.target.closest("[data-info]"))closeInfo({restore:false})},true);
-let wide=innerWidth;window.addEventListener("resize",()=>{closeInfo({restore:false});if((wide<720)!==(innerWidth<720)||(wide<1100)!==(innerWidth<1100)){wide=innerWidth;if(ctx.D)render()}});
+document.addEventListener("click",e=>{if(!e.target.closest(".ui-search,#sheet"))closeSearch();if(!e.target.closest("#pop")&&!e.target.closest("[data-info]"))closeInfo({restore:false})},true);
+let wide=innerWidth;window.addEventListener("resize",()=>{closeInfo({restore:false});if((wide<720)!==(innerWidth<720)||(wide<1100)!==(innerWidth<1100)){wide=innerWidth;if(ctx.D)render()}else paint()});
 
 /* Chart tips: any element with data-tip. The same numbers are in the chart's table. */
 const tip=$("#tip");
-document.addEventListener("pointermove",e=>{const el=e.target.closest?.("[data-tip]");if(!el){tip.classList.remove("is-on");return}tip.textContent=el.dataset.tip;tip.classList.add("is-on");const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+14))+"px";tip.style.top=Math.max(8,e.clientY-r.height-14)+"px"},{passive:true});
+document.addEventListener("pointermove",e=>{const el=e.target.closest?.("[data-tip]");if(!el||(e.pointerType==="touch"&&el.closest(".map"))){tip.classList.remove("is-on");return}tip.textContent=el.dataset.tip;tip.classList.add("is-on");const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+14))+"px";tip.style.top=Math.max(8,e.clientY-r.height-14)+"px"},{passive:true});
 document.addEventListener("scroll",()=>tip.classList.remove("is-on"),{passive:true});
 
 /* ============ BOOT ============ */
@@ -184,6 +198,7 @@ async function refresh(){last=Date.now();const direct=refreshDirect();await load
  const item=initRoute();await Promise.race([live,new Promise(r=>setTimeout(r,1500))]);
  [ctx.WARDS,ctx.POLICE]=await Promise.all([wards,police]);
  render();if(item)openLinked(item);
+ loadBase(ROOT).then(b=>{ctx.BASE=b;if(b)render()});
  setInterval(refresh,600000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-last>600000)refresh()});
 })();

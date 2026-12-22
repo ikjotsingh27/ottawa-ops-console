@@ -262,6 +262,7 @@ def per_view(br, root, views, strict, lang):
     warns = []
     for v in views:
         page.goto(root + "#" + v)
+        page.wait_for_selector("main h1", timeout=10000)
         page.wait_for_timeout(500)
         r = page.evaluate(NAMES_JS)
 

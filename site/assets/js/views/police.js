@@ -3,7 +3,7 @@ import {day, num, pct, ratio, share} from "../format.js";
 import {infoBtn} from "../info.js";
 import {t} from "../i18n/index.js";
 import {hourGrid, hourName, line, weekStart, weekday, yearBars} from "../charts.js";
-import {legend, seg, wardMap, wardName, zoomSeg} from "../map.js";
+import {legend, placeName, placeOf, seg, wardMap, wardName, zoomSeg} from "../map.js";
 import {CAT_COUNT, CITY_ONLY, changeOf, count, slice} from "../police-data.js";
 import {Q, S, ctx} from "../state.js";
 import {button, change, chartFrame, columns, curTab, esc, figureRow, notice, pageHeader, panel, pill, rankedBars, table, tabPanel, tabs} from "../ui.js";
@@ -28,7 +28,7 @@ function pick(){
   const q=Q("ps-police"),p=ctx.POLICE,cat=int(q.cat,CAT_COUNT-1),ward=int(q.ward,24)||null,s=slice(p,p.history,{cat,ward}),w=s.cityOnly?null:ward;
   const name=cat==null?t("crime.all"):t("cat."+cat),v={name:w?t("crime.in",{name,ward:wardName(w)}):name,now:num(s.now),was:num(s.was),date:asOf(),prev:p.year-1,pct:s.change==null?"":pct(Math.abs(s.change))};
   const lede=t(s.change==null?"crime.few":Math.abs(s.change)<.005?"crime.same":s.change>0?"crime.up":"crime.down",v);
-  return{p,cat,ward:w,s,name:v.name,lede,mode:q.map==="change"?"change":"count",zoom:q.zoom==="centre"?"centre":"city",all:q.all==="1",cityOnly:s.cityOnly};
+  return{p,cat,ward:w,s,name:v.name,lede,mode:q.map==="change"?"change":"count",zoom:q.zoom==="centre"?"centre":"city",all:q.all==="1",at:placeOf(q.at||""),cityOnly:s.cityOnly};
 }
 const dash=(now,was)=>{const r=changeOf(now,was);return r==null?`<span class="ui-caption">${esc(t("police.few"))}</span>`:cmp(r,"lower-better")};
 function explorer(x){
@@ -39,7 +39,9 @@ function explorer(x){
    <div class="ui-field"><label class="ui-label" for="f-ward">${esc(t("crime.ward"))}</label><select class="ui-input" id="f-ward" data-q="ward"${x.cityOnly?" disabled":""}>${opt("",t("crime.city"),!ward)}${byName.map(([n,l])=>opt(n,l,n===ward)).join("")}</select></div>
    ${cat!=null||ward?`<a class="ui-link px-clear" href="#ps-police" data-go="ps-police">${esc(t("crime.clear"))}</a>`:""}
    <p class="px-tot"><span><b>${num(s.now)}</b> ${esc(t("crime.toDate",{year:yr}))}</span><span><b>${num(s.was)}</b> ${esc(t("crime.sameDays",{year:prev}))}</span></p></div>`;
-  const map=x.cityOnly?panel({title:t("crime.mapTitle"),body:`<p>${esc(t("crime.cityOnly"))}</p>`}):panel({theme:"dark",cls:"px-map",body:`<div class="mp-head">${seg(t("map.shows"),[["count",t("map.count")],["change",t("map.change")]],mode,v=>`data-set="map:${v==="count"?"":v}"`)}${zoomSeg(zoom)}</div>${wardMap({mode,cat,ward,zoom})}${legend(mode,cat)}`});
+  /* Names people use, such as Nepean, are not wards. This says which wards to read. */
+  const at=x.at?`<div class="mc"><div><b>${esc(placeName(x.at))}</b><span>${esc(t(x.at.w.length>1?"map.inWards":"map.inWard"))}</span><span class="ui-wrap">${x.at.w.map(n=>`<button type="button" class="ui-chip" data-ward="${n}" aria-pressed="${n===ward}">${esc(wardName(n))}</button>`).join("")}</span></div></div>`:"";
+  const map=x.cityOnly?panel({title:t("crime.mapTitle"),body:`<p>${esc(t("crime.cityOnly"))}</p>`}):panel({theme:"dark",cls:"px-map",body:`<div class="mp-head">${seg(t("map.shows"),[["count",t("map.count")],["change",t("map.change")]],mode,v=>`data-set="map:${v==="count"?"":v}"`)}${zoomSeg(zoom)}</div>${wardMap({mode,cat,ward,zoom,wards:x.at?.w})}${at}${legend(mode,cat)}<p class="ui-caption">${esc(t("map.howWard"))} ${esc(t("map.credit"))}</p>`});
   const rows=ids.map(n=>({n,now:count(p,"now",cat,n),was:count(p,"was",cat,n)})).sort((a,b)=>b.now-a.now),mx=rows[0].now||1,shown=x.all?rows:rows.slice(0,innerWidth<720?6:12);
   if(ward&&!shown.some(r=>r.n===ward))shown.push(rows.find(r=>r.n===ward));
   const list=panel({title:t("crime.byWard"),body:`<p class="ui-caption">${esc(t("crime.counts"))}</p><div class="wl">${shown.map(r=>`<button type="button" id="wr-${r.n}" data-ward="${r.n}" aria-pressed="${r.n===ward}"><span>${esc(wardName(r.n))}</span><span class="wl-b" data-w="${(r.now/mx*100).toFixed(1)}"></span><span class="wl-n">${num(r.now)}</span><span class="wl-c">${changeOf(r.now,r.was)==null?esc(t("police.fewShort")):esc(pct(changeOf(r.now,r.was),{signed:true}))}</span></button>`).join("")}</div>

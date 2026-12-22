@@ -3,10 +3,10 @@ import {age, clock, day, num, pct, temp, wait} from "../format.js";
 import {liveWarnings} from "../feeds/weather.js";
 import {t, tn} from "../i18n/index.js";
 import {infoBtn} from "../info.js";
-import {legend, seg, wardMap, zoomSeg} from "../map.js";
+import {card as mapCard, legend, seg, wardMap, wardName, zoomSeg} from "../map.js";
 import {biggestMove, slice} from "../police-data.js";
 import {line, target, yearBars} from "../charts.js";
-import {P, Q, ctx, labCounts} from "../state.js";
+import {P, Q, S, ctx, labCounts} from "../state.js";
 import {L, SEVS, button, chip, esc, icon, notice, sevBadge, sparkline} from "../ui.js";
 import {statusLine} from "./status.js";
 import {story} from "./story.js";
@@ -37,11 +37,19 @@ function readings(){
     +`</div>`;
 }
 const MODES=()=>[["roads",t("map.roads")],["count",t("map.crime")],["change",t("map.change")]];
+/* What was tapped on the map: a road event, or a ward with its numbers and the way to more. */
+function tapped(events){
+  const e=S.sel.ev&&events.find(x=>x.headline===S.sel.ev),w=S.sel.mw;
+  if(e)return mapCard(e.headline,esc([t("cond.roads.kind."+e.kind),e.priority==="HIGH"?t("map.high"):"",e.closure].filter(Boolean).join(", ")),`<button type="button" class="ui-link" data-panel="roads" aria-haspopup="dialog">${esc(t("map.allRoads"))}</button>`);
+  if(!w||!ctx.WARDS[w])return"";
+  const p=ctx.POLICE,s=p&&slice(p,null,{ward:+w}),q="ward="+w;
+  return mapCard(wardName(w),s?esc(t(s.change==null?"map.wardNowFew":"map.wardNow",{n:num(s.now),date:asOfDay(),change:s.change==null?"":pct(s.change,{signed:true}),prev:p.year-1})):"",p?`<a href="#ps-police?${q}" data-go="ps-police" data-q="${q}">${esc(t("map.openWard"))}</a>`:"");
+}
 function mapBlock(){
   if(!ctx.WARDS)return"";
   const q=Q("home"),mode=ctx.POLICE&&["count","change"].includes(q.map)?q.map:"roads",zoom=q.zoom==="centre"?"centre":"city",ev=feed("traffic")?.data?.events||[];
   const cap=mode==="roads"?tn("map.capRoads",ev.filter(e=>e.x!=null).length):t(mode==="count"?"map.capCount":"map.capChange",{date:asOfDay(),year:ctx.POLICE.year,prev:ctx.POLICE.year-1});
-  return`<div class="mp"><div class="mp-head">${seg(t("map.shows"),ctx.POLICE?MODES():MODES().slice(0,1),mode,v=>`data-set="map:${v==="roads"?"":v}"`)}${zoomSeg(zoom)}</div>${wardMap({mode,zoom,events:ev})}${legend(mode)}<p class="ui-caption">${esc(cap)}${ctx.POLICE?" "+esc(t("map.tap")):""}</p></div>`;
+  return`<div class="mp"><div class="mp-head">${seg(t("map.shows"),ctx.POLICE?MODES():MODES().slice(0,1),mode,v=>`data-set="map:${v==="roads"?"":v}"`)}${zoomSeg(zoom)}</div>${wardMap({mode,zoom,events:ev,ward:+S.sel.mw||null})}${tapped(ev)}${legend(mode)}<p class="ui-caption">${esc(cap)} ${esc(t("map.how"))} ${esc(t("map.credit"))}</p></div>`;
 }
 function wall(){
   const s=status(),live=ctx.LIVE?.generatedAt||L("weather")?.fetchedAt,mark=s.level==="watch"?icon("alert"):"";

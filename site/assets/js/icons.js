@@ -9,6 +9,8 @@ export const ICONS={
   diamond:wrap('<path d="M8 1 15 8 8 15 1 8z" fill="currentColor"/>'),
   tri:wrap('<path d="M8 1.8 15 14H1z" fill="currentColor"/>'),
   dot:wrap('<circle cx="8" cy="8" r="6.5" fill="currentColor"/>'),
+  plus:wrap('<path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+  minus:wrap('<path d="M2.5 8h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   search:wrap('<circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
   up:wrap('<path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'),
   down:wrap('<path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'),
