@@ -8,7 +8,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ["site/live.json", "site/history.json", "site/police.json", "site/police-history.json"]
 
 concurrency:
   group: live-data
@@ -21,6 +20,9 @@ jobs:
     permissions:
       contents: write
       issues: write
+      actions: write
+    env:
+      DATA: site/live.json site/history.json site/police.json site/police-history.json
     outputs:
       skip: ${{ steps.guard.outputs.skip }}
     steps:
@@ -29,6 +31,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+
+      # The last good readings live on the "data" branch, as a single commit, so main holds only code.
+      # If that branch cannot be read, the copies on main are the starting point.
+      - name: Get the last good data
+        run: |
+          if git fetch --depth=1 origin data; then git restore --source=FETCH_HEAD --worktree -- $DATA; else echo "No data branch yet"; fi
 
       - name: Skip if data is already fresh
         id: guard
@@ -42,23 +50,28 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         run: node scripts/fetch-live.mjs
 
-      - name: Save live data to the repo
+      # A commit with no parent replaces the branch, so it never grows.
+      - name: Save live data to the data branch
         if: steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "ops-console-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/live.json site/history.json site/police.json site/police-history.json
-          if git diff --cached --quiet; then
-            echo "No data change"
-          else
-            git commit -m "Live data $(date -u +%Y-%m-%dT%H:%MZ)"
-            pushed=no
-            for i in 1 2 3; do
-              if git pull --rebase origin main && git push origin HEAD:main; then pushed=yes; break; fi
-              echo "push attempt $i failed, retrying"; sleep 5
-            done
-            if [ "$pushed" != "yes" ]; then echo "Could not push live data after 3 tries"; exit 1; fi
-          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/data-index"
+          git add -f $DATA
+          commit=$(git commit-tree "$(git write-tree)" -m "Live data $(date -u +%Y-%m-%dT%H:%MZ)")
+          for i in 1 2 3; do
+            if git push --force origin "$commit:refs/heads/data"; then exit 0; fi
+            echo "push attempt $i failed, retrying"; sleep 5
+          done
+          echo "Could not save live data after 3 tries"; exit 1
+
+      # GitHub pauses schedules on a repo with no activity for 60 days. This keeps the schedule on.
+      - name: Keep the schedule on
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/live-data.yml/enable"
 
       - name: Open or close the feed health issue
         if: steps.guard.outputs.skip != 'true'

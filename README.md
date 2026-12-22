@@ -72,7 +72,8 @@ npx --yes --package=esbuild@0.28.2 -- node scripts/build.mjs   # the bundled sit
 - Not a dispatch or SIEM feed. Police counts for the current year are preliminary and change as late reports arrive.
 - Ottawa Police cautions against relying on the crime map feed to compare periods. The site prints that caution beside the numbers, and never puts homicide on the map.
 - SOC content is lab material; triage states and timings are stored only in your browser.
-- GitHub may delay scheduled runs at busy times, and pauses schedules on repos with no activity for 60 days. The data commits keep this repo active.
+- GitHub may delay scheduled runs at busy times, and pauses schedules on repos with no activity for 60 days. Each run turns the schedule back on, so the pause never starts.
+- Live readings are saved to the `data` branch, which always holds one commit. The copies of `live.json`, `history.json`, `police.json` and `police-history.json` on `main` are only a starting point.
 
 ## Licence
 
