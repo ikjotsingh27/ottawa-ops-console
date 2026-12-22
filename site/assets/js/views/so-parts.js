@@ -1,4 +1,4 @@
-/* Timeline of timed evidence lines for the SOC overview. The time parsing is copied from shared.js (timeline), the markup is new. */
+/* Timeline of timed evidence lines for the SOC overview. */
 import {t} from "../i18n/index.js";
 import {esc, icon, linkify} from "../ui.js";
 

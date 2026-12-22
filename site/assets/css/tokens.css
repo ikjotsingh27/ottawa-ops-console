@@ -11,6 +11,8 @@
  --warn: #B3261E; --warn-wash: #FBE8E6;
  --sev-critical: #B3261E; --sev-high: #B4500A; --sev-medium: #8A5D00; --sev-low: #5B6B80;
  --viz-accent: #006F94; --viz-base: #8593A8; --viz-grid: #E3E8EE; --viz-axis: #A7B2C2;
+ --q0: #E4EAF0; --q1: #8DB9C9; --q2: #66A2B7; --q3: #3B89A3; --q4: #006F94; --q5: #004A66;
+ --dn2: #006F94; --dn1: #8FC0D2; --mid: #DDE3EA; --up1: #E9B98A; --up2: #B4500A; --few: #C9D2DC;
  --shadow-overlay: 0 16px 40px rgba(15, 28, 46, .18);
 
  --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
@@ -19,11 +21,11 @@
 
  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-pill: 999px;
- --bar-h: 64px; --rail-w: 232px; --content-max: 1120px;
+ --bar-h: 60px; --sub-h: 44px; --content-max: 1320px; --pad: 32px;
  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 600ms; --ease: cubic-bezier(.2, .7, .2, 1);
 }
 [data-theme="light"] { color-scheme: light; }
-@media (max-width: 719px) { :root { --bar-h: 56px; } }
+@media (max-width: 719px) { :root { --bar-h: 52px; --pad: 16px; } }
 @media (prefers-color-scheme: dark) {
  :root:where(:not([data-theme="light"])) {
  --paper: #0C131C; --panel: #121B26; --panel-2: #192433;
@@ -35,6 +37,8 @@
  --warn: #FF7A6E; --warn-wash: #3A1A1A;
  --sev-critical: #FF7A6E; --sev-high: #F59A52; --sev-medium: #E3B341; --sev-low: #9AA8BA;
  --viz-accent: #3AA9C9; --viz-base: #5E6F87; --viz-grid: #1E2A39; --viz-axis: #3A4A5F;
+ --q0: #1B2838; --q1: #2F586D; --q2: #316F89; --q3: #3789A5; --q4: #52AEC8; --q5: #93E2F2;
+ --dn2: #5CCBE0; --dn1: #3789A5; --mid: #42566D; --up1: #B5723F; --up2: #F59A52; --few: #2C3D54;
  --shadow-overlay: 0 16px 40px rgba(0, 0, 0, .55);
  }
 }
@@ -50,5 +54,9 @@
  --warn: #FF7A6E; --warn-wash: #3A1A1A;
  --sev-critical: #FF7A6E; --sev-high: #F59A52; --sev-medium: #E3B341; --sev-low: #9AA8BA;
  --viz-accent: #3AA9C9; --viz-base: #5E6F87; --viz-grid: #1E2A39; --viz-axis: #3A4A5F;
+ --q0: #1B2838; --q1: #2F586D; --q2: #316F89; --q3: #3789A5; --q4: #52AEC8; --q5: #93E2F2;
+ --dn2: #5CCBE0; --dn1: #3789A5; --mid: #42566D; --up1: #B5723F; --up2: #F59A52; --few: #2C3D54;
  --shadow-overlay: 0 16px 40px rgba(0, 0, 0, .55);
 }
+/* The dark band on Home and the map panel: navy in both themes. */
+.wall, .px-map{ --paper: #0F1C2E; --panel: #16263B; --rule: #2A3B52; --rule-strong: #67799A; --viz-base: #67799A; }

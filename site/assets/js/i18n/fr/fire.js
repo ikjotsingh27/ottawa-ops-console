@@ -1,6 +1,5 @@
 export default {
   "view.ps-fire.title": "Incendies",
-  "agency.ofs": "Service des incendies d'Ottawa",
   "view.ps-fire.bottom": "Les appels ont augmenté de 9 % en 2025, mais les incidents de moins de 1 %. Environ le tiers des incidents sont encore de fausses alarmes.",
   "fire.asOf": "Rapport annuel de 2025, mai 2026",
   "fire.fig.incidents": "Incidents, 2025",

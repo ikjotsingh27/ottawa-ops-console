@@ -1,6 +1,5 @@
 export default {
   "view.ps-fire.title": "Fire",
-  "agency.ofs": "Ottawa Fire Services",
   "view.ps-fire.bottom": "Calls rose 9% in 2025, but incidents rose less than 1%. About a third of incidents are still false alarms.",
   "fire.asOf": "2025 annual report, May 2026",
   "fire.fig.incidents": "Incidents, 2025",

@@ -20,34 +20,31 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Accueil de la Console unifiée des opérations, avec les conditions en direct à Ottawa">
 <meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem("ops-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..700&family=Atkinson+Hyperlegible+Mono:wght@400..500&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400&display=swap">
-<link rel="stylesheet" href="../assets/css/tokens.css?v=20261204">
-<link rel="stylesheet" href="../assets/css/base.css?v=20261204">
-<link rel="stylesheet" href="../assets/css/components.css?v=20261204">
-<link rel="stylesheet" href="../assets/css/views.css?v=20261204">
-<link rel="modulepreload" href="../assets/js/app.js">
-<link rel="modulepreload" href="../assets/js/router.js">
-<link rel="modulepreload" href="../assets/js/ui.js">
-<link rel="modulepreload" href="../assets/js/i18n/index.js">
+<link rel="stylesheet" href="../assets/css/tokens.css?v=20261222">
+<link rel="stylesheet" href="../assets/css/base.css?v=20261222">
+<link rel="stylesheet" href="../assets/css/components.css?v=20261222">
+<link rel="stylesheet" href="../assets/css/views.css?v=20261222">
+<link rel="preload" href="../city.json" as="fetch" crossorigin>
+<link rel="preload" href="../police.json" as="fetch" crossorigin>
 </head>
 <body class="ui-root">
 <a class="ui-skip" id="skip" href="#main">Passer au contenu</a>
 <div id="page">
   <header class="ui-top" id="top"></header>
-  <div class="ui-shell">
-    <div class="ui-deskrow" id="deskrow"></div>
-    <nav class="ui-rail" id="rail" aria-label="Sections"></nav>
-    <main class="ui-main" id="main" tabindex="-1"><p>Chargement de la console…</p></main>
-  </div>
+  <nav class="ui-sub" id="sub" hidden></nav>
+  <main class="ui-main" id="main" tabindex="-1"><p>Chargement de la console…</p></main>
   <footer class="ui-footer-wrap" id="foot"></footer>
+  <nav class="ui-tabbar" id="tabbar"></nav>
 </div>
 <div class="ui-drawer" id="drawer"><div class="ui-drawer-bg" data-act="close"></div><div class="ui-drawer-pane" id="pane" role="dialog" aria-modal="true" aria-labelledby="dh" tabindex="-1"></div></div>
 <div class="ui-pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="poph"></div>
+<div class="ui-tip" id="tip" aria-hidden="true"></div>
 <div class="ui-sheet" id="sheet" role="dialog" aria-modal="true"></div>
-<noscript><p class="ui-noscript">Cette console exige JavaScript. Les données publiées se trouvent dans data.json.</p></noscript>
-<script>window.DATA=/*__DATA__*/null;</script>
+<noscript><p class="ui-noscript">Cette console exige JavaScript. Les données publiées se trouvent dans city.json.</p></noscript>
 <script type="module" src="../assets/js/app.js"></script>
 </body>
 </html>

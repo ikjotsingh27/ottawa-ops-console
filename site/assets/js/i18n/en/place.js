@@ -1,6 +1,4 @@
 export default {
-  "view.ps-place.title": "Place and context",
-  "view.ps-place.bottom": "City totals are the wrong scale for most safety questions. Move down a scale with the sources that publish it, and never treat a map dot as an address.",
   "place.source": "Ottawa Neighbourhood Study, Ottawa Police Service by ward, Statistics Canada",
   "place.scale": "Scale {n}",
   "place.city": "City",
@@ -21,8 +19,5 @@ export default {
   "place.csi.ottawa": "Ottawa",
   "place.csi.canada": "Canada",
   "place.csi.source": "Source: Statistics Canada, released July 2026",
-  "place.wards.title": "Reports by ward, {year} to {date}",
-  "place.wards.sub": "Counts, not rates. Downtown wards take in visitors and workers as well as residents.",
-  "place.wards.col": "Ward",
-  "place.wards.none": "No ward given",
+  "place.bottom": "City totals are the wrong scale for most safety questions. Move down a scale, and never treat a dot on a map as an address.",
 };

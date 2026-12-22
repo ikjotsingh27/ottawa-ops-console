@@ -6,6 +6,7 @@ import {infoBtn} from "../info.js";
 import {S, ctx} from "../state.js";
 import {L, chartFrame, chip, columns, esc, figureRow, gauge, icon, pageHeader, panel, rankedBars, sparkline, table} from "../ui.js";
 import {asOfText, feedNotice, liveBanner, srcLine} from "./conditions-parts.js";
+import {crossings, feed} from "./shared.js";
 
 const PRI={HIGH:"high",MEDIUM:"medium",LOW:"low"};
 const SEVICON={high:"tri",medium:"dot",low:"hollow"};
@@ -22,18 +23,14 @@ function weatherText(wd){
   };
 }
 function incidentText(e){
-  return{
-    title:e.headline||e.sub||t("cond.roads.incident"),
-    facts:[e.main,e.cross1&&t("cond.roads.at",{x:e.cross1}),e.area,e.closure].filter(Boolean),
-    message:e.message?String(e.message).slice(0,180):"",
-  };
+  return{title:e.headline||t("cond.roads.incident"),facts:[t("cond.roads.kind."+e.kind),e.area,e.closure].filter(Boolean),message:e.message&&e.message!==e.headline?String(e.message).slice(0,180):""};
 }
 /* CBSA gives "2026-12-02 20:50 AST": keep its zone, show the time in the page's style. */
 function stamp(s){const m=String(s||"").match(/(\d{2}):(\d{2})\s*([A-Za-z]{2,5})?/);return m?t("cond.border.stamp",{h:m[1],m:m[2],tz:m[3]||""}).trim():String(s||"")}
 
 /* ---------- panels ---------- */
-function weatherPanel(){
-  const s=L("weather"),wd=s?.data;let body;
+export function weatherBody(){
+  const wd=feed("weather")?.data;let body;
   if(!wd)body=`<p class="ui-small">${esc(t("cond.weather.none"))}</p>`;
   else{
     const w=weatherText(wd);
@@ -44,14 +41,14 @@ function weatherPanel(){
     const fc=w.forecast.length?`<h3 class="cv-h3">${esc(t("cond.weather.forecast"))}</h3><dl class="cv-fc">${w.forecast.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
     body=`${alerts}${cur}${pairs}${obs}${fc}`;
   }
-  return panel({title:t("cond.weather.title"),info:infoBtn("live-weather"),gauge:gauge(s,{compact:true}),body:`<div class="cv-body">${feedNotice("weather")}${body}${srcLine("weather")}</div>`});
+  return`<div class="cv-body">${feedNotice("weather")}${body}${srcLine("weather")}</div>`;
 }
-function borderPanel(){
-  const s=L("border"),bd=s?.data,all=bd?.crossings||[];
+export function borderBody(){
+  const all=crossings();
   const local=all.filter(c=>c.local);
   const hist=ctx.HIST?.border||[];
   const head=[{label:t("cond.border.crossing")},{label:t("cond.border.travellers"),num:true},{label:t("cond.border.commercial"),num:true},{label:t("cond.border.trend")},{label:t("cond.border.updated")}];
-  const rows=local.map(c=>[`<b>${esc(c.name)}</b>`,esc(wait(c.travellers)),esc(wait(c.commercial)),sparkline(hist.map(h=>h.w?.[c.name]).map(v=>isNum(v)?v:null)),esc(stamp(c.updated))]);
+  const rows=local.map(c=>[`<b>${esc(c.name)}</b>`,esc(wait(c.travellers)),esc(wait(c.commercial)),sparkline(hist.map(h=>h.w?.[c.key]).map(v=>isNum(v)?v:null)),esc(stamp(c.updated))]);
   const busiest=all.filter(c=>isNum(c.travellers)).sort((a,b)=>b.travellers-a.travellers).slice(0,5);
   let rank="";
   if(busiest.length){
@@ -59,13 +56,13 @@ function borderPanel(){
     rank=`<h3 class="cv-h3">${esc(t("cond.rank.h"))}</h3>${chartFrame({title,sub:t("cond.rank.sub"),label:t("cond.rank.aria",{title,n:busiest.length}),chart:rankedBars(busiest.map(c=>({label:c.name,v:c.travellers,txt:wait(c.travellers)}))),table:table([{label:t("cond.border.crossing")},{label:t("cond.rank.col"),num:true}],busiest.map(c=>[esc(c.name),esc(wait(c.travellers))]),{stack:false,label:title}),source:t("cond.rank.source")})}`;
   }
   const body=local.length?`<div class="cv-scroll">${table(head,rows,{label:t("cond.border.title")})}</div>`:`<p class="ui-small">${esc(t("cond.border.none"))}</p>`;
-  return panel({title:t("cond.border.title"),info:infoBtn("live-border"),gauge:gauge(s,{compact:true}),body:`<div class="cv-body"><p class="ui-small cv-sub">${esc(t("cond.border.sub"))}</p>${feedNotice("border")}${body}${rank}${srcLine("border")}</div>`});
+  return`<div class="cv-body"><p class="ui-small cv-sub">${esc(t("cond.border.sub"))}</p>${feedNotice("border")}${body}${rank}${srcLine("border")}</div>`;
 }
-function roadsPanel(){
-  const s=L("traffic"),td=s?.data,tp=S.sel.tpri||"all";let body;
+export function roadsBody(){
+  const td=feed("traffic")?.data,tp=S.sel.tpri||"all";let body;
   if(!td)body=`<p class="ui-small">${esc(t("cond.roads.nodata"))}</p>`;
   else{
-    const c=td.counts||{},list=(td.incidents||[]).filter(e=>tp==="all"||e.priority===tp),shown=list.slice(0,15);
+    const c=td.counts||{},list=(td.events||[]).filter(e=>tp==="all"||e.priority===tp),shown=list.slice(0,15);
     const figs=figureRow([
       {label:t("cond.roads.incidents"),value:num(c.incidents??0),ctx:t("cond.roads.incidentsCtx")},
       {label:t("cond.roads.high"),value:num(c.highPriority??0),ctx:t("cond.roads.highCtx")},
@@ -77,16 +74,19 @@ function roadsPanel(){
     const more=list.length>shown.length?`<p class="ui-caption">${esc(t("cond.roads.showing",{shown:num(shown.length),total:num(list.length)}))}</p>`:"";
     body=`${figs}${chips}${rows?`<ul class="cv-incs">${rows}</ul>${more}`:`<p class="ui-small">${esc(t(tp==="all"?"cond.roads.noneAll":"cond.roads.none"))}</p>`}`;
   }
-  return panel({title:t("cond.roads.title"),info:infoBtn("live-traffic"),gauge:gauge(s,{compact:true}),body:`<div class="cv-body">${feedNotice("traffic")}${body}${srcLine("traffic")}</div>`});
+  return`<div class="cv-body">${feedNotice("traffic")}${body}${srcLine("traffic")}</div>`;
 }
+
+const FEED={weather:"weather",border:"border",roads:"traffic"};
+const part=(id,info,body)=>panel({title:t(`cond.${id}.title`),info:infoBtn(info),gauge:gauge(L(FEED[id]),{compact:true}),body});
 
 export function vLive(){
   const head=(bottom,asOf)=>pageHeader({title:t("nav.ps-live"),bottom,source:t("cond.sources"),asOf,info:infoBtn("ps-live")});
   if(!ctx.LIVE)return`<div class="cv-stack">${head(t("cond.b.noData"))}${liveBanner()}</div>`;
-  const wd=L("weather")?.data,bd=L("border")?.data,td=L("traffic")?.data,parts=[];
+  const wd=feed("weather")?.data,td=feed("traffic")?.data,parts=[];
   if(wd)parts.push(liveWarnings(wd.warnings).length?tn("cond.b.alerts",liveWarnings(wd.warnings).length):t("cond.b.alertsNone"));
-  const waits=(bd?.crossings||[]).filter(c=>c.local&&isNum(c.travellers)).map(c=>c.travellers);
+  const waits=crossings().filter(c=>c.local&&isNum(c.travellers)).map(c=>c.travellers);
   if(waits.length)parts.push(t("cond.b.border",{wait:wait(Math.max(...waits))}));
   if(td)parts.push(td.counts?.highPriority?tn("cond.b.roads",td.counts.highPriority):t("cond.b.roadsNone"));
-  return`<div class="cv-stack">${head(parts.join(" ")||t("cond.b.noData"),asOfText())}${liveBanner()}${columns([[6,weatherPanel()],[6,borderPanel()],[12,roadsPanel()]])}</div>`;
+  return`<div class="cv-stack">${head(parts.join(" ")||t("cond.b.noData"),asOfText())}${liveBanner()}${columns([[6,part("weather","live-weather",weatherBody())],[6,part("border","live-border",borderBody())],[12,part("roads","live-traffic",roadsBody())]])}</div>`;
 }

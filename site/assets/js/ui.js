@@ -1,7 +1,7 @@
 /* UI helpers: escaping, cross reference links, and the component set (status, panels, figures, tables, tabs, charts, overlays, toast and copy). */
 import {ICONS, glyph} from "./icons.js";
 import {freshness} from "./freshness.js";
-import {age, ageMin, ago, clock, day, fmt, num, pct, share} from "./format.js";
+import {age, clock, day, num, pct, share} from "./format.js";
 import {t, tn} from "./i18n/index.js";
 import {MODSHORT} from "./routes.js";
 import {S, ctx, statusOf} from "./state.js";
@@ -17,7 +17,7 @@ export function iocsOf(i){const set=new Set();for(const m of (i.title+"\n"+i.ev)
 export const L=id=>ctx.LIVE?.sources?.[id]||null;
 
 /* ====================================================================================
-   Component helpers (blueprint Components section). Each returns an HTML string except
+   Component helpers. Each returns an HTML string except
    toast, copy, applyVars and tabKeys. All classes start with ui-. No style attributes:
    widths, heights and fills go in data-w, data-h, data-fill, data-t and data-n, and
    applyVars(root) turns them into CSS custom properties after render().
@@ -39,8 +39,8 @@ const PILLS={fresh:["ok","check"],met:["ok","check"],resolved:["ok","check"],rel
 export function pill(state,label){const [tone,ic]=PILLS[state]||["","hollow"];return`<span class="${cx("ui-pill",tone&&"is-"+tone)}">${icon(ic)}${esc(label??t("state."+state))}</span>`}
 const SEVICON={critical:"diamond",high:"tri",medium:"dot",low:"hollow"};
 export function sevBadge(sev,label){return`<span class="ui-sev is-${esc(sev)}">${icon(SEVICON[sev]||"hollow")}${esc(label??t("sev."+sev))}</span>`}
-/* Data-age gauge. source: a live.json source or null. opts: {compact, fillIn, now}. */
-export function gauge(source,{compact=false,fillIn=false,now=Date.now()}={}){
+/* Data-age gauge. source: a live.json source or null. opts: {compact, now}. */
+export function gauge(source,{compact=false,now=Date.now()}={}){
   const f=freshness(source,now);let state=f.state,text,detail;
   if(!source||!source.fetchedAt){text=t("gauge.none");detail=t("gauge.detailNone")}
   else{
@@ -50,20 +50,20 @@ export function gauge(source,{compact=false,fillIn=false,now=Date.now()}={}){
   }
   const fill=f.ageMin==null?0:Math.max(0,1-f.ageMin/360)*100;
   const ic={fresh:"check",ageing:"half",stale:"alert"}[state];
-  return`<span class="${cx("ui-gauge","is-"+state,compact&&"is-compact",fillIn&&"is-fill-in")}" title="${esc(detail)}"><span class="ui-gauge-track"><span class="ui-gauge-fill" data-fill="${fill.toFixed(1)}"></span></span><span class="ui-gauge-text">${icon(ic)}${esc(text)}</span><span class="ui-sr">${esc(detail)}</span></span>`;
+  return`<span class="${cx("ui-gauge","is-"+state,compact&&"is-compact")}" title="${esc(detail)}"><span class="ui-gauge-track"><span class="ui-gauge-fill" data-fill="${fill.toFixed(1)}"></span></span><span class="ui-gauge-text">${icon(ic)}${esc(text)}</span><span class="ui-sr">${esc(detail)}</span></span>`;
 }
 
 /* ---- content ---- */
 export function infoButton(key,title){return`<button class="ui-info" data-info="${esc(key)}" aria-label="${esc(t("ui.aboutSection",{title}))}" aria-expanded="false">${ICONS.info}</button>`}
-/* o: {title, agency, bottom, source, asOf, info (button html)}. */
+/* o: {title, bottom (the main point in one sentence), note, source, asOf, info (button html)}. */
 export function pageHeader(o){
   const prov=[o.source&&["ui.source",o.source],o.asOf&&["ui.asOf",o.asOf]].filter(Boolean);
-  return`<header class="ui-page-head"><div class="ui-h1-line"><h1 tabindex="-1">${esc(o.title)}</h1>${o.info||""}</div>${o.agency?`<p class="ui-agency">${esc(o.agency)}</p>`:""}${o.bottom?`<div class="ui-bottom"><div class="ui-bottom-label">${esc(t("ui.bottomLine"))}</div><p class="ui-bottom-text">${esc(o.bottom)}</p></div>`:""}${prov.length?`<dl class="ui-prov">${prov.map(([k,v])=>`<div><dt>${esc(t(k))}:</dt> <dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}</header>`;
+  return`<header class="ui-page-head"><div class="ui-h1-line"><h1 tabindex="-1">${esc(o.title)}</h1>${o.info||""}</div>${o.bottom?`<p class="ui-lede">${esc(o.bottom)}</p>`:""}${o.note?`<p class="ui-note">${esc(o.note)}</p>`:""}${prov.length?`<dl class="ui-prov">${prov.map(([k,v])=>`<div><dt>${esc(t(k))}:</dt> <dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}</header>`;
 }
 /* o: {title, level=2, info, gauge, actions, body (html), cls}. */
 export function panel(o){
   const lvl=o.level||2,head=o.title||o.actions||o.gauge?`<div class="ui-panel-head"><div class="ui-panel-title">${o.title?`<h${lvl}>${esc(o.title)}</h${lvl}>`:""}${o.info||""}</div><div class="ui-panel-actions">${o.gauge||""}${o.actions||""}</div></div>`:"";
-  return`<section class="${cx("ui-panel",o.cls)}">${head}${o.body||""}</section>`;
+  return`<section class="${cx("ui-panel",o.cls)}"${o.theme?` data-theme="${o.theme}"`:""}>${head}${o.body||""}</section>`;
 }
 /* Change line: only coloured when polarity is "lower-better". */
 export function change(ratio,{polarity="context",year}={}){
@@ -73,15 +73,15 @@ export function change(ratio,{polarity="context",year}={}){
   const tone=polarity==="lower-better"?(up?"is-bad":"is-good"):"";
   return`<span class="${cx("ui-change",tone)}">${icon(up?"up":"down")}${esc(words)}</span>`;
 }
-/* cells: [{label, value, ctx, change (html), gauge (html)}]; opts.board for the large Home figures. */
-export function figureRow(cells,{board=false}={}){
+/* cells: [{label, value, ctx, change (html), gauge (html)}]. */
+export function figureRow(cells){
   const n=Math.min(Math.max(cells.length,1),4);
-  return`<div class="ui-figures" data-n="${n}">${cells.map(c=>`<div class="${cx("ui-figure",board&&"is-board")}"><span class="ui-figure-label">${esc(c.label)}</span><span class="ui-figure-value">${esc(c.value)}</span>${c.ctx?`<span class="ui-figure-ctx">${esc(c.ctx)}</span>`:""}${c.change||""}${c.gauge||""}</div>`).join("")}</div>`;
+  return`<div class="ui-figures" data-n="${n}">${cells.map(c=>`<div class="ui-figure"><span class="ui-figure-label">${esc(c.label)}</span><span class="ui-figure-value">${esc(c.value)}</span>${c.ctx?`<span class="ui-figure-ctx">${esc(c.ctx)}</span>`:""}${c.change||""}${c.gauge||""}</div>`).join("")}</div>`;
 }
 /* it: a finding from ctx.ITEMS. The whole row is one button. */
-export function findingRow(it){
+export function findingRow(it,{current=false}={}){
   const st=statusOf(it.k);
-  return`<button class="ui-row" data-open="${esc(it.k)}"><span class="ui-sev is-${esc(it.sev)}">${icon(SEVICON[it.sev]||"hollow")}<span class="ui-sr">${esc(t("sev."+it.sev))}</span></span><span><span class="ui-row-title">${esc(it.title)}</span><span class="ui-row-facts"><span class="ui-mono">${esc(it.code)}</span><span class="ui-mono" lang="en">${esc(it.tech)}</span><span lang="en">${esc(it.tactic)}</span><span>${esc(MODSHORT[it.num]||"")}</span></span></span>${pill(st)}</button>`;
+  return`<button type="button" class="ui-row" id="fr-${esc(it.k.replace(":","-"))}" data-open="${esc(it.k)}"${current?' aria-current="true"':""}><span class="ui-sev is-${esc(it.sev)}">${icon(SEVICON[it.sev]||"hollow")}<span class="ui-sr">${esc(t("sev."+it.sev))}</span></span><span><span class="ui-row-title">${esc(it.title)}</span><span class="ui-row-facts"><span class="ui-mono">${esc(it.code)}</span><span class="ui-mono" lang="en">${esc(it.tech)}</span><span lang="en">${esc(it.tactic)}</span><span>${esc(MODSHORT[it.num]||"")}</span></span></span>${pill(st)}</button>`;
 }
 /* head: [{label, num}], rows: [[cell html] | {cells, selected}], o: {stack=true, label}. Cell html is trusted: escape it first. */
 export function table(head,rows,{stack=true,label,stackAlways=false}={}){
@@ -116,9 +116,9 @@ export function tabKeys(e){
 }
 
 /* ---- charts ---- */
-/* Wrapper: title states the finding, sub gives the unit, source line, a "Show as table" toggle. chartHtml gets role=img; tableHtml is a real table. */
+/* Wrapper for a chart (chart: HTML bars, or svg: a labelled SVG). title states the finding, sub gives the unit, source line, a "Show as table" toggle and a CSV download of that table. */
 export function chartFrame(o){
-  return`<figure class="ui-chart" data-chart><div class="ui-chart-title">${esc(o.title)}</div>${o.sub?`<div class="ui-chart-sub">${esc(o.sub)}</div>`:""}<div data-chart-view><div role="img" aria-label="${esc(o.label||o.title)}">${o.chart}</div></div>${o.table?`<div data-chart-table hidden>${o.table}</div>`:""}${o.source?`<figcaption class="ui-caption">${esc(o.source)}</figcaption>`:""}${o.table?`<button type="button" class="ui-btn is-quiet" data-chart-toggle aria-pressed="false">${esc(t("ui.showTable"))}</button>`:""}</figure>`;
+  return`<figure class="ui-chart" data-chart>${o.title?`<div class="ui-chart-title">${esc(o.title)}</div>`:""}${o.sub?`<div class="ui-chart-sub">${esc(o.sub)}</div>`:""}<div data-chart-view>${o.svg||`<div role="img" aria-label="${esc(o.label||o.title)}">${o.chart}</div>`}</div>${o.table?`<div data-chart-table hidden>${o.table}</div>`:""}${o.source?`<figcaption class="ui-caption">${esc(o.source)}</figcaption>`:""}${o.table?`<div class="ui-chart-acts"><button type="button" class="ui-link" data-chart-toggle aria-pressed="false">${esc(t("ui.showTable"))}</button><button type="button" class="ui-link" data-csv>${esc(t("ui.csv"))}</button></div>`:""}</figure>`;
 }
 export function toggleChart(btn){const f=btn.closest("[data-chart]");const on=btn.getAttribute("aria-pressed")!=="true";btn.setAttribute("aria-pressed",String(on));btn.textContent=t(on?"ui.showChart":"ui.showTable");f.querySelector("[data-chart-view]").hidden=on;f.querySelector("[data-chart-table]").hidden=!on}
 /* Columns, one per year. rows: [{label, v}]. The latest (or opts.accent index) is accent; only it and the highest print their value. */

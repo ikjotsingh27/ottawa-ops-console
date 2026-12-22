@@ -5,6 +5,7 @@ import state from "./en/state.js";
 import err from "./en/err.js";
 import toast from "./en/toast.js";
 import ui from "./en/ui.js";
+import map from "./en/map.js";
 import home from "./en/home.js";
 import conditions from "./en/conditions.js";
 import brief from "./en/brief.js";
@@ -29,6 +30,7 @@ export default {
   ...err,
   ...toast,
   ...ui,
+  ...map,
   ...home,
   ...conditions,
   ...brief,

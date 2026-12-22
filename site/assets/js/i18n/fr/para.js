@@ -1,6 +1,5 @@
 export default {
   "view.ps-para.title": "Paramédics",
-  "agency.ops2": "Service paramédic d'Ottawa",
   "view.ps-para.bottom": "Le niveau zéro a presque disparu en 2025, mais les appels mettant la vie en danger ont encore raté la cible de 8 minutes.",
   "para.asOf": "Rapport annuel de 2025, juin 2026",
   "para.minutes": "{n} min",

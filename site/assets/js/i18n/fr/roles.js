@@ -7,7 +7,7 @@ export default {
   "role.em.3.t": "État des flux", "role.em.3.d": "Vérifiez que chaque source est à jour avant votre breffage",
   "role.board.label": "Membre de la commission de police",
   "role.board.why": "Tendances et reddition de comptes : le cumul de l'année, le portrait de 2025 et les mises en garde à citer.",
-  "role.board.0.t": "Cumul de 2026", "role.board.0.d": "Comparaison en direct avec les mêmes jours de l'an dernier",
+  "role.board.0.t": "Crimes signalés, {year}", "role.board.0.d": "Par infraction et par quartier, comparés aux mêmes jours de l'an dernier",
   "role.board.1.t": "Indicateurs", "role.board.1.d": "2025 (préliminaire) comparé à 2024",
   "role.board.2.t": "Synthèse", "role.board.2.d": "Trois points et le rapport de situation",
   "role.board.3.t": "Avant de citer", "role.board.3.d": "Les chiffres à ne pas mélanger",

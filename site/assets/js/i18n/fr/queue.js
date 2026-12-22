@@ -1,8 +1,6 @@
 export default {
   "queue.title": "File de triage",
   "queue.bottom": "{open} constats du laboratoire sur {total} sont encore ouverts, du plus grave au moins grave. Ouvrez-en un, lisez les preuves, puis réglez son état.",
-  "queue.source": "Les 13 modules du laboratoire SOC",
-  "queue.filters": "Filtrer la file",
   "queue.find": "Chercher dans la file",
   "queue.findPh": "Code, nom, technique",
   "queue.module": "Module",
@@ -21,4 +19,6 @@ export default {
   "info.soc-queue.source": "Les 13 modules du laboratoire SOC.",
   "info.soc-queue.cadence": "Contenu statique. Vos états de triage sont enregistrés dans ce navigateur.",
   "info.soc-queue.read": "Filtrez, ouvrez un constat, lisez les preuves, puis réglez-le à pris en charge ou résolu.",
+  "queue.pane": "Constat choisi",
+  "queue.keys": "Haut et bas pour se déplacer. A pour prendre en charge. R pour résoudre.",
 };

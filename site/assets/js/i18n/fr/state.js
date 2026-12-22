@@ -15,12 +15,7 @@ export default {
   "state.inLab": "Dans le labo",
   "gauge.updated": "Mis à jour {age}",
   "gauge.down": "Flux en panne, dernières données {age}",
-  "gauge.downNone": "Flux en panne",
   "gauge.none": "Non connecté",
   "gauge.detail": "Dernière lecture à {time}, le {date}.",
   "gauge.detailNone": "Aucune lecture pour le moment.",
-  "findings.open.one": "{n} constat ouvert",
-  "findings.open.other": "{n} constats ouverts",
-  "findings.critOpen.one": "{n} constat critique ouvert",
-  "findings.critOpen.other": "{n} constats critiques ouverts",
 };

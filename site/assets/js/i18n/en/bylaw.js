@@ -1,6 +1,5 @@
 export default {
   "view.ps-bylaw.title": "By-law",
-  "agency.bylaw": "By-law and Regulatory Services",
   "view.ps-bylaw.bottom": "Demand hit a record in 2025, and every priority response target was still met.",
   "bylaw.asOf": "2025 annual report, April 2026",
   "bylaw.plus": "{n}+",

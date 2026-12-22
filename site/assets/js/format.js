@@ -50,8 +50,4 @@ export function temp(text) {
   return locale === "fr-CA" ? v.replace(".", ",") + " °C" : v.replace(",", ".") + "°C";
 }
 
-export const fmt = num;
 export const ratio = (cy, py) => (py ? (cy - py) / py : 0);
-export const pctTxt = (r) => { const v = Math.round(r * 1000) / 10; return (v > 0 ? "+" : "") + (Number.isInteger(v) ? v : v.toFixed(1)) + "%"; };
-export const ago = (iso) => age(iso);
-export const waitTxt = wait;

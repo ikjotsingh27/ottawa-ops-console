@@ -15,12 +15,7 @@ export default {
   "state.inLab": "In lab",
   "gauge.updated": "Updated {age}",
   "gauge.down": "Feed down, showing data from {age}",
-  "gauge.downNone": "Feed down",
   "gauge.none": "Not connected",
   "gauge.detail": "Last read {time}, {date}.",
   "gauge.detailNone": "No reading yet.",
-  "findings.open.one": "{n} open finding",
-  "findings.open.other": "{n} open findings",
-  "findings.critOpen.one": "{n} critical finding open",
-  "findings.critOpen.other": "{n} critical findings open",
 };

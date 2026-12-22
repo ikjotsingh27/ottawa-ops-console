@@ -8,6 +8,7 @@ import {enList, link, stack, wrap} from "./ps-parts.js";
 
 const GROUPS=["all","police","city","ons","reports"];
 const trk=(k,fallback)=>{const v=t(k);return v===k?fallback:v};
+export const feedName=(id,s)=>trk("feed."+id+".name",s.name);
 export function vSources(){
   const o=O(),list=[["lib",t("sources.tab.lib")],["live",t("sources.tab.live")],["cav",t("sources.tab.cav")]],cur=curTab("ps-sources",list);
   const g=S.sel.srcGroup||"all",q=(S.sel.srcQ||"").toLowerCase();
@@ -25,6 +26,6 @@ export function vSources(){
 function liveTable(){
   const srcs=Object.entries(ctx.LIVE?.sources||{});
   if(!srcs.length)return liveMissing();
-  const rows=srcs.map(([id,s])=>[`<b>${esc(trk("feed."+id+".name",s.name))}</b><br>${link(s.page,t("sources.openFeed"))}`,esc(trk("feed."+id+".cadence",s.cadence)),gauge(s,{compact:true})+(s.ok?"":`<br><span class="ui-caption" lang="en">${esc((s.error||"").slice(0,140))}</span>`)]);
+  const rows=srcs.map(([id,s])=>[`<b>${esc(feedName(id,s))}</b><br>${link(s.page,t("sources.openFeed"))}`,esc(trk("feed."+id+".cadence",s.cadence)),gauge(s,{compact:true})+(s.ok?"":`<br><span class="ui-caption" lang="en">${esc((s.error||"").slice(0,140))}</span>`)]);
   return panel({body:table([{label:t("sources.col.feed")},{label:t("sources.col.cadence")},{label:t("sources.col.status")}],rows,{label:t("sources.tab.live"),stackAlways:true})})+`<p class="ps-note">${esc(t("sources.liveNote"))}</p>`;
 }

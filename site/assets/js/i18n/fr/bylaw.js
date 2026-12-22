@@ -1,6 +1,5 @@
 export default {
   "view.ps-bylaw.title": "Règlements municipaux",
-  "agency.bylaw": "Services des règlements municipaux",
   "view.ps-bylaw.bottom": "La demande a atteint un sommet en 2025, et toutes les cibles d'intervention prioritaire ont quand même été respectées.",
   "bylaw.asOf": "Rapport annuel de 2025, avril 2026",
   "bylaw.plus": "{n}+",

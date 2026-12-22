@@ -50,13 +50,13 @@ test("wait builds text from minutes", () => {
 
 test("tn plurals: French treats 0 and 1 as singular", () => {
   setLang("fr");
-  assert.equal(tn("findings.open", 0), "0 constat ouvert");
-  assert.equal(tn("findings.open", 1), "1 constat ouvert");
-  assert.equal(tn("findings.open", 2), "2 constats ouverts");
+  assert.equal(tn("queue.shown", 0), "0 constat affiché");
+  assert.equal(tn("queue.shown", 1), "1 constat affiché");
+  assert.equal(tn("queue.shown", 2), "2 constats affichés");
   setLang("en");
-  assert.equal(tn("findings.open", 0), "0 open findings");
-  assert.equal(tn("findings.open", 1), "1 open finding");
-  assert.equal(tn("findings.open", 2), "2 open findings");
+  assert.equal(tn("queue.shown", 0), "0 findings shown");
+  assert.equal(tn("queue.shown", 1), "1 finding shown");
+  assert.equal(tn("queue.shown", 2), "2 findings shown");
 });
 
 test("t fills placeholders and falls back to English", () => {

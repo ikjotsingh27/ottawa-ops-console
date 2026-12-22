@@ -1,6 +1,5 @@
 export default {
   "view.ps-para.title": "Paramedics",
-  "agency.ops2": "Ottawa Paramedic Service",
   "view.ps-para.bottom": "Level Zero nearly vanished in 2025, but life threatening calls missed the 8 minute target again.",
   "para.asOf": "2025 annual report, June 2026",
   "para.minutes": "{n} min",

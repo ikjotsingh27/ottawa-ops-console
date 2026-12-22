@@ -7,7 +7,7 @@ export default {
   "role.em.3.t": "Feed status", "role.em.3.d": "Check every source is fresh before you brief",
   "role.board.label": "Police board member",
   "role.board.why": "Trends and accountability: year to date, the 2025 picture, and the caveats to cite.",
-  "role.board.0.t": "2026 year to date", "role.board.0.d": "Live comparison with the same days last year",
+  "role.board.0.t": "Reported crime, {year}", "role.board.0.d": "By offence and ward, against the same days last year",
   "role.board.1.t": "Indicators", "role.board.1.d": "2025 preliminary against 2024",
   "role.board.2.t": "Briefing", "role.board.2.d": "Three points and the situation report",
   "role.board.3.t": "Before you cite", "role.board.3.d": "Which numbers not to mix",
