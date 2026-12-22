@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { liveWarnings, parseAir, parseWeather } from "../site/assets/js/feeds/weather.js";
+import { statusLine } from "../site/assets/js/views/status.js";
 
 const v = (en, fr = en) => ({ value: { en, fr } });
 const now = new Date("2026-12-22T18:00:00Z");
@@ -26,3 +27,8 @@ test("weather: expired warnings are left out", () => {
 test("weather: no wind chill is null, not 0", () => assert.equal(parseWeather(reply({ windChill: undefined }), "en", now).windChill, null));
 test("weather: an unknown reply throws", () => assert.throws(() => parseWeather({})));
 test("air quality: rounded, and null when missing", () => { assert.equal(parseAir({ features: [{ properties: { aqhi: 1.57 } }] }), 2); assert.equal(parseAir({}), null); });
+test("weather: the A and B labels are dropped, and the headline names a kind once", () => {
+  const list = [{ title: "A - SPECIAL WEATHER STATEMENT" }, { title: "B - SPECIAL WEATHER STATEMENT" }];
+  assert.deepEqual(liveWarnings(list).map((w) => w.title), ["SPECIAL WEATHER STATEMENT", "SPECIAL WEATHER STATEMENT"]);
+  assert.deepEqual(statusLine({ warnings: list }).alerts, ["Special weather statement in effect."]);
+});

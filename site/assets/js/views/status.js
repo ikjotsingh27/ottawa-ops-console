@@ -8,9 +8,10 @@ const calmCase=s=>{const x=String(s).trim();return x===x.toUpperCase()?x.charAt(
 /* o: {warnings, border: [{name, travellers}], roads: [event]}, each null when that feed is missing. Returns {level: "calm"|"watch"|"none", alerts: [text], calm: text}. */
 export function statusLine({warnings,border,roads},now=new Date()){
   const alerts=[],calm=[];
+  /* Two of the same kind are named once. The weather panel lists each. */
   if(warnings){
     const w=liveWarnings(warnings,now);
-    if(w.length)alerts.push(...w.slice(0,2).map(x=>t("status.warning",{title:calmCase(x.title)})));else calm.push(t("status.noWarning"));
+    if(w.length)alerts.push(...[...new Set(w.map(x=>t("status.warning",{title:calmCase(x.title)})))].slice(0,2));else calm.push(t("status.noWarning"));
   }
   if(border){
     const long=border.filter(c=>c.travellers>=LONG_WAIT).sort((a,b)=>b.travellers-a.travellers);

@@ -14,6 +14,7 @@ export function parseWeather(json,lang="en",now=new Date()){
     warnings:liveWarnings((Array.isArray(p.warnings)?p.warnings:[]).filter(w=>pick(w.type)!=="ended").map(w=>({title:pick(w.description)||"",url:pick(w.url)||"",expires:pick(w.expiryTime)||""})).filter(w=>w.title),now),
   };
 }
-/* Expired warnings stay in the feed, and a saved copy can be hours old, so pages filter again before showing any. */
-export const liveWarnings=(list,now=new Date())=>(list||[]).filter(w=>!w.expires||Date.parse(w.expires)>+now);
+/* Expired warnings stay in the feed, and a saved copy can be hours old, so pages filter again before showing any.
+   When two are out at once the feed labels them "A - " and "B - ", which means nothing to a reader. */
+export const liveWarnings=(list,now=new Date())=>(list||[]).filter(w=>!w.expires||Date.parse(w.expires)>+now).map(w=>({...w,title:w.title.replace(/^[A-Z] [-–] /,"")}));
 export function parseAir(json){const v=json?.features?.[0]?.properties?.aqhi;return typeof v==="number"?Math.max(1,Math.round(v)):null}
