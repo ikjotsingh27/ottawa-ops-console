@@ -76,13 +76,19 @@ jobs:
             gh issue close "$NUM" --comment "All feeds are updating again."
           fi
 
+      - name: Build the site
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/tools" esbuild@0.28.2
+          PATH="$RUNNER_TEMP/tools/node_modules/.bin:$PATH" node scripts/build.mjs
+
       - uses: actions/configure-pages@v6
         if: steps.guard.outputs.skip != 'true'
 
       - uses: actions/upload-pages-artifact@v5
         if: steps.guard.outputs.skip != 'true'
         with:
-          path: site
+          path: dist
 
   deploy:
     needs: update

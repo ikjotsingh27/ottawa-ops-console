@@ -1,8 +1,8 @@
 # Writes plain HTML versions of the public safety sections so search engines and
-# no-JavaScript readers get real text. All figures come from site/data.json.
+# no-JavaScript readers get real text. All figures come from site/city.json.
 import json, html, os
 SITE = "site"
-D = json.load(open(os.path.join(SITE, "data.json")))["ott"]
+D = json.load(open(os.path.join(SITE, "city.json")))["ott"]
 BASE = "https://ikjotsingh27.github.io/ottawa-ops-console/"
 n = lambda v: f"{v:,}"
 
